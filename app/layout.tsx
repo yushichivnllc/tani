@@ -9,11 +9,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({children}: {children: React.ReactNode}) {
  return (
- <html lang="vi" style={{ '--font-sans': '"Inter", sans-serif', '--font-mono': '"Space Mono", monospace' } as React.CSSProperties}>
+ <html lang="vi" style={{ '--font-sans': '"Nunito", "Segoe UI", sans-serif', '--font-mono': '"Baloo 2", "Segoe UI", sans-serif' } as React.CSSProperties}>
  <head>
  <link rel="preconnect" href="https://fonts.googleapis.com" />
  <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
- <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+ <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&family=Caveat:wght@400;600;700&display=swap" rel="stylesheet" />
  </head>
   <body suppressHydrationWarning className="font-sans text-[var(--terminal-ink)] antialiased pixel-shell">
  <Providers>

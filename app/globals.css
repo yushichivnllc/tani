@@ -1,70 +1,79 @@
 @import "tailwindcss";
 
 /* ============================================================
-   T-ANIME · Terminal Design System
-   Modern terminal aesthetic, dark-first with light fallback.
-   Tokens are overridden per `data-theme` so the toggle works.
+   T-ANIME · Pastel Paper Design System
+   Phong cách "giấy kẻ ô" dễ thương: nền pastel xanh mint,
+   mực xanh đậm, cỏ xanh lá, điểm nhấn vàng nắng / hồng bướm.
+   Dark-first bị thay bằng Light mặc định + chế độ đêm qua data-theme.
    ============================================================ */
+
 :root {
-  /* Core palette (dark terminal) */
-  --terminal-bg:            #040b0a;
-  --terminal-bg-2:          #071f1a;
-  --terminal-panel:         rgba(11, 22, 20, 0.92);
-  --terminal-panel-strong:  rgba(7, 15, 14, 0.98);
-  --terminal-surface:       rgba(15, 28, 25, 0.9);
-  --terminal-ink:           #ebfff9;
-  --terminal-ink-soft:      #ecfffb;
-  --terminal-muted:         #9abeb2;
-  --terminal-green:         #7ef7c7;   /* primary accent */
-  --terminal-cyan:          #7ad8ff;
-  --terminal-purple:        #bca7ff;
-  --terminal-border:        rgba(126, 247, 199, 0.18);
-  --terminal-border-soft:   rgba(126, 247, 199, 0.08);
-  --terminal-border-strong: rgba(126, 247, 199, 0.35);
-  --terminal-overlay:       rgba(4, 11, 10, 0.45);
-  --terminal-overlay-strong: rgba(4, 11, 10, 0.7);
-  --terminal-shadow:        rgba(0, 0, 0, 0.42);
-  --terminal-grid:          rgba(126, 247, 199, 0.09);
-  --terminal-glow:          rgba(126, 247, 199, 0.06);
-  --terminal-radius:        24px;
-  --terminal-panel-radius:  24px;
-  --terminal-font-mono:     "Space Mono", "SFMono-Regular", "Consolas", monospace;
-  --terminal-font-sans:     "Inter", "Segoe UI", sans-serif;
-  --terminal-body:          linear-gradient(180deg, #020807 0%, #061412 18%, #081915 100%);
-  --terminal-radial:        radial-gradient(circle_at_top, rgba(126,247,199,0.08), transparent 30%);
+  /* ── Core palette (pastel paper — mặc định) ── */
+  --terminal-bg:            #e3f4f0;   /* nền giấy xanh mint nhạt */
+  --terminal-bg-2:          #d5ede7;   /* mint đậm hơn chút */
+  --terminal-panel:         rgba(255, 255, 255, 0.88);
+  --terminal-panel-strong:  rgba(255, 255, 255, 0.97);
+  --terminal-surface:       rgba(242, 251, 248, 0.92);
+  --terminal-ink:           #123b32;   /* mực xanh rêu đậm (tiêu đề) */
+  --terminal-ink-soft:      #245a4c;
+  --terminal-muted:         #5c8a7c;   /* chữ phụ */
+  --terminal-green:         #2eb35f;   /* xanh cỏ — màu chính */
+  --terminal-cyan:          #37b2d4;   /* xanh trời */
+  --terminal-purple:        #e879b8;   /* hồng bướm */
+  --terminal-yellow:        #ffd23e;   /* vàng nắng */
+  --terminal-border:        rgba(26, 110, 90, 0.16);
+  --terminal-border-soft:   rgba(26, 110, 90, 0.08);
+  --terminal-border-strong: rgba(26, 110, 90, 0.32);
+  --terminal-overlay:       rgba(226, 245, 240, 0.5);
+  --terminal-overlay-strong:rgba(226, 245, 240, 0.78);
+  --terminal-shadow:        rgba(18, 89, 72, 0.14);
+  --terminal-grid:          rgba(30, 120, 105, 0.10);  /* kẻ ô giấy */
+  --terminal-glow:          rgba(46, 179, 95, 0.10);
+  --terminal-radius:        28px;
+  --terminal-panel-radius:  28px;
+  --terminal-font-mono:     "Baloo 2", "Segoe UI", sans-serif;
+  --terminal-font-sans:     "Nunito", "Segoe UI", sans-serif;
+  --terminal-font-hand:     "Caveat", cursive;
+  --terminal-body:          linear-gradient(180deg, #d9f0ea 0%, #e9f7f3 38%, #f4fbf8 100%);
+  --terminal-radial:        radial-gradient(circle at top, rgba(46,179,95,0.10), transparent 34%);
+
+  /* ── Music (hòa tông pastel) ── */
+  --music-primary: #37b2d4;
+  --music-accent:  #2eb35f;
+  --music-surface: rgba(255, 255, 255, 0.9);
 }
 
-/* Light terminal variant (warm, muted) — activated via data-theme */
-:root[data-theme="light"] {
-  --terminal-bg:            #f0eee5;
-  --terminal-bg-2:          #e3e0d6;
-  --terminal-panel:         rgba(244, 241, 230, 0.85);
-  --terminal-panel-strong:  rgba(240, 238, 229, 0.96);
-  --terminal-surface:       rgba(227, 224, 214, 0.9);
-  --terminal-ink:           #24221d;
-  --terminal-ink-soft:      #3b382f;
-  --terminal-muted:         #7a776a;
-  --terminal-green:         #2a9d7a;   /* mellow terminal green */
-  --terminal-cyan:          #2ab7ca;
-  --terminal-purple:        #8a7acc;
-  --terminal-border:        rgba(42, 157, 122, 0.22);
-  --terminal-border-soft:   rgba(42, 157, 122, 0.10);
-  --terminal-overlay:       rgba(240, 238, 229, 0.5);
-  --terminal-overlay-strong: rgba(240, 238, 229, 0.75);
-  --terminal-shadow:        rgba(0, 0, 0, 0.12);
-  --terminal-grid:          rgba(42, 157, 122, 0.10);
-  --terminal-glow:          rgba(42, 157, 122, 0.06);
-  --terminal-body:          linear-gradient(180deg, #fbfaf7 0%, #f0eee5 40%, #e8e5da 100%);
-  --terminal-radial:        radial-gradient(circle_at_top, rgba(42,157,122,0.07), transparent 30%);
+/* ── Chế độ đêm (giữ tông xanh rêu dịu) ── */
+:root[data-theme="dark"] {
+  --terminal-bg:            #0c2a23;
+  --terminal-bg-2:          #10362c;
+  --terminal-panel:         rgba(13, 44, 36, 0.9);
+  --terminal-panel-strong:  rgba(11, 38, 31, 0.97);
+  --terminal-surface:       rgba(18, 52, 43, 0.9);
+  --terminal-ink:           #e7fbf1;
+  --terminal-ink-soft:      #cdeee1;
+  --terminal-muted:         #8db8aa;
+  --terminal-green:         #3fd189;
+  --terminal-cyan:          #5cc8e6;
+  --terminal-purple:        #f193c6;
+  --terminal-yellow:        #ffd95e;
+  --terminal-border:        rgba(120, 230, 190, 0.16);
+  --terminal-border-soft:   rgba(120, 230, 190, 0.08);
+  --terminal-border-strong: rgba(120, 230, 190, 0.32);
+  --terminal-overlay:       rgba(9, 30, 24, 0.5);
+  --terminal-overlay-strong:rgba(9, 30, 24, 0.78);
+  --terminal-shadow:        rgba(0, 0, 0, 0.35);
+  --terminal-grid:          rgba(120, 230, 190, 0.08);
+  --terminal-glow:          rgba(63, 209, 137, 0.10);
+  --terminal-body:          linear-gradient(180deg, #07211b 0%, #0b2c24 40%, #0e3229 100%);
+  --terminal-radial:        radial-gradient(circle at top, rgba(63,209,137,0.10), transparent 34%);
+  --music-surface: rgba(13, 44, 36, 0.9);
+  color-scheme: dark;
 }
 
 html {
   scroll-behavior: smooth;
-  /* ensure the accent color reacts to theme for native widgets */
-  color-scheme: dark;
-}
-:root[data-theme="light"] {
-  html { color-scheme: light; }
+  color-scheme: light;
 }
 
 body {
@@ -75,17 +84,30 @@ body {
   letter-spacing: 0.01em;
 }
 
+/* ── Nền giấy kẻ ô (graph paper) ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(0deg,  transparent 0 27px, var(--terminal-grid) 27px 28px),
+    repeating-linear-gradient(90deg, transparent 0 27px, var(--terminal-grid) 27px 28px);
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0.9), rgba(0,0,0,0.55));
+}
+
 * {
   box-sizing: border-box;
 }
 
 ::selection {
-  background: rgba(126, 247, 199, 0.25);
-  color: #f3fff9;
+  background: rgba(46, 179, 95, 0.28);
+  color: #0d2f26;
 }
-:root[data-theme="light"] ::selection {
-  background: rgba(42, 157, 122, 0.22);
-  color: #f0fff4;
+:root[data-theme="dark"] ::selection {
+  background: rgba(63, 209, 137, 0.32);
+  color: #eafff5;
 }
 
 button, input, select, a {
@@ -96,12 +118,18 @@ button {
   font-family: inherit;
 }
 
+/* ── Chữ viết tay (handwritten accent) ── */
+.font-hand {
+  font-family: var(--terminal-font-hand);
+  letter-spacing: 0.01em;
+}
+
 /* ── Shell / background helpers ── */
 .pixel-shell {
-  background: linear-gradient(180deg, rgba(126,247,199,0.04), rgba(126,247,199,0));
+  background: linear-gradient(180deg, rgba(46,179,95,0.06), rgba(46,179,95,0));
 }
-:root[data-theme="light"] .pixel-shell {
-  background: linear-gradient(180deg, rgba(42,157,122,0.04), rgba(42,157,122,0));
+:root[data-theme="dark"] .pixel-shell {
+  background: linear-gradient(180deg, rgba(63,209,137,0.05), rgba(63,209,137,0));
 }
 
 .terminal-bg   { background-color: var(--terminal-bg); }
@@ -109,116 +137,134 @@ button {
 .terminal-panel {
   background: var(--terminal-panel);
   border: 1px solid var(--terminal-border);
-  box-shadow: 0 18px 60px var(--terminal-shadow);
-  backdrop-filter: blur(12px);
+  box-shadow: 0 18px 44px var(--terminal-shadow);
+  backdrop-filter: blur(14px);
 }
 
 .pixel-panel { background: var(--terminal-panel); }
 
+/* ── Nút bo tròn "đất nặn" (claymorphic) ── */
 .pixel-button {
   position: relative;
   border: 1px solid var(--terminal-border);
-  background: rgba(11, 20, 18, 0.82);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 10px 22px var(--terminal-shadow), inset 0 -2px 0 rgba(26,110,90,0.08);
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
 }
-:root[data-theme="light"] .pixel-button {
-  background: rgba(244, 241, 230, 0.82);
-  box-shadow: 0 6px 16px var(--terminal-shadow);
+:root[data-theme="dark"] .pixel-button {
+  background: rgba(16, 54, 44, 0.85);
+  box-shadow: 0 10px 22px var(--terminal-shadow), inset 0 -2px 0 rgba(0,0,0,0.18);
 }
 .pixel-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 18px 28px rgba(0, 0, 0, 0.28);
-  border-color: var(--terminal-border);
-}
-:root[data-theme="light"] .pixel-button:hover {
-  box-shadow: 0 8px 20px var(--terminal-shadow);
+  box-shadow: 0 16px 28px var(--terminal-shadow);
+  border-color: var(--terminal-green);
 }
 .pixel-button:active {
   transform: translateY(1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 6px 14px var(--terminal-shadow);
 }
 
+/* ── Nhãn dán sticker bo tròn ── */
 .pixel-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  border: 1px solid var(--terminal-border);
-  background: var(--terminal-surface);
-  box-shadow: inset 0 0 18px var(--terminal-glow), 0 0 20px var(--terminal-glow);
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  border: 2px solid var(--terminal-border-strong);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6px 14px var(--terminal-shadow);
+  font-weight: 800;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  padding: 0.42rem 0.72rem;
+  padding: 0.42rem 0.85rem;
   border-radius: 9999px;
   color: var(--terminal-green);
   font-family: var(--terminal-font-mono);
 }
+:root[data-theme="dark"] .pixel-badge {
+  background: rgba(16, 54, 44, 0.92);
+}
 
 .pixel-title {
-  letter-spacing: 0.08em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   font-family: var(--terminal-font-mono);
-  font-weight: 900;
-  color: var(--terminal-green);
+  font-weight: 800;
+  color: var(--terminal-ink);
 }
 
+/* ── Thẻ giấy mềm ── */
 .soft-card {
   border: 1px solid var(--terminal-border);
-  background: linear-gradient(180deg, rgba(8,17,15,0.96), rgba(12,22,20,0.9));
-  box-shadow: 0 18px 40px rgba(0,0,0,0.28), inset 0 0 0 1px var(--terminal-border);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 18px 40px var(--terminal-shadow), inset 0 0 0 1px rgba(255,255,255,0.6);
   border-radius: 28px;
 }
-:root[data-theme="light"] .soft-card {
-  background: linear-gradient(180deg, rgba(244,241,230,0.92), rgba(227,224,214,0.88));
-  box-shadow: 0 12px 32px var(--terminal-shadow), inset 0 0 0 1px var(--terminal-border);
+:root[data-theme="dark"] .soft-card {
+  background: linear-gradient(180deg, rgba(16,52,43,0.94), rgba(13,44,36,0.9));
+  box-shadow: 0 18px 40px var(--terminal-shadow), inset 0 0 0 1px var(--terminal-border);
 }
 
-/* ── Terminal input / focused glow ── */
+/* ── Ô input bo tròn ── */
 .terminal-input {
-  background: rgba(11, 20, 18, 0.82);
+  background: rgba(255, 255, 255, 0.9);
   border: 1px solid var(--terminal-border);
   color: var(--terminal-ink);
-  font-family: var(--terminal-font-mono);
+  font-family: var(--terminal-font-sans);
   outline: none;
   transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
 }
 .terminal-input::placeholder { color: var(--terminal-muted); }
 .terminal-input:focus {
   border-color: var(--terminal-green);
-  box-shadow: 0 0 0 3px var(--terminal-glow);
+  box-shadow: 0 0 0 4px var(--terminal-glow);
 }
-:root[data-theme="light"] .terminal-input {
-  background: rgba(244,241,230,0.85);
+:root[data-theme="dark"] .terminal-input {
+  background: rgba(16, 54, 44, 0.85);
 }
 
 .focus-terminal {
-  outline: 2px solid var(--terminal-green);
+  outline: 3px solid var(--terminal-green);
   outline-offset: 2px;
 }
 
-/* ── Scrollbars (themed) ── */
+/* ── Scrollbars (hợp tông pastel) ── */
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
-
-::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
+.scrollbar-none::-webkit-scrollbar { display: none; }
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
-::-webkit-scrollbar-track { background: rgba(5, 12, 11, 0.9); }
-::-webkit-scrollbar-thumb {
-  background: rgba(126, 247, 199, 0.25);
-  border: 2px solid rgba(5, 12, 11, 0.9);
+
+.custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(46, 179, 95, 0.35);
   border-radius: 9999px;
 }
-::-webkit-scrollbar-thumb:hover { background: rgba(126, 247, 199, 0.38); }
-:root[data-theme="light"] ::-webkit-scrollbar-track { background: rgba(227,224,214,0.9); }
-:root[data-theme="light"] ::-webkit-scrollbar-thumb {
-  background: rgba(42, 157, 122, 0.28);
-  border: 2px solid rgba(227,224,214,0.9);
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(46, 179, 95, 0.55);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.55); }
+::-webkit-scrollbar-thumb {
+  background: rgba(46, 179, 95, 0.4);
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(46, 179, 95, 0.6); }
+:root[data-theme="dark"] ::-webkit-scrollbar-track { background: rgba(12, 42, 35, 0.85); }
+:root[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: rgba(63, 209, 137, 0.4);
+  border: 2px solid rgba(12, 42, 35, 0.85);
 }
 
 /* ── Music Player: M3 Animations ── */
@@ -238,8 +284,8 @@ button {
 }
 
 @keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 8px var(--music-primary, #2ab7ca); }
-  50%       { box-shadow: 0 0 24px var(--music-primary, #2ab7ca); }
+  0%, 100% { box-shadow: 0 0 8px var(--music-primary, #37b2d4); }
+  50%       { box-shadow: 0 0 24px var(--music-primary, #37b2d4); }
 }
 
 .music-slider::-webkit-slider-thumb {
@@ -247,8 +293,8 @@ button {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--music-accent, #2ab7ca);
-  box-shadow: 0 0 0 4px rgba(42, 183, 202, 0.25);
+  background: var(--music-accent, #2eb35f);
+  box-shadow: 0 0 0 4px rgba(46, 179, 95, 0.25);
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -257,11 +303,11 @@ button {
 .music-scrollbar::-webkit-scrollbar { width: 4px; }
 .music-scrollbar::-webkit-scrollbar-track { background: transparent; }
 .music-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(42, 183, 202, 0.3);
+  background: rgba(46, 179, 95, 0.3);
   border-radius: 2px;
 }
 .music-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(42, 183, 202, 0.6);
+  background: rgba(46, 179, 95, 0.6);
 }
 
 /* ── Skeleton shimmer (loading states) ── */
@@ -278,7 +324,7 @@ select:focus-visible,
 [tabindex]:focus-visible {
   outline: 2px solid var(--terminal-green);
   outline-offset: 2px;
-  border-radius: 8px;
+  border-radius: 12px;
 }
 
 /* ── Image fade-in on load ── */
@@ -292,8 +338,23 @@ img {
   transform: translateZ(0);
 }
 
+/* ── Nhãn dán nghiêng nhẹ (sticker) ── */
+.sticker {
+  box-shadow: 0 6px 14px var(--terminal-shadow);
+  border-radius: 9999px;
+}
+.sticker-tilt { transform: rotate(-3deg); }
+.sticker-tilt-r { transform: rotate(3deg); }
+
 /* ── Anti-Ads toast slide ── */
 @keyframes ad-toast-in {
   0%   { transform: translate(-50%, -12px); opacity: 0; }
   100% { transform: translate(-50%, 0); opacity: 1; }
 }
+
+/* ── Nhấp nháy nhẹ cho doodle ── */
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50%      { transform: translateY(-8px) rotate(4deg); }
+}
+.doodle-float { animation: float-soft 5s ease-in-out infinite; }

@@ -50,9 +50,9 @@ const MusicPageContent = () => {
       <aside className="w-[220px] shrink-0 flex flex-col p-4 gap-4 sticky top-0 h-screen border-r border-[var(--terminal-border-strong)] hidden md:flex bg-[var(--terminal-bg-2)] z-[100]">
         
         {/* Logo */}
-        <div className="flex items-center gap-3 p-2 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(0,0,0,0.2)] bg-[var(--terminal-panel)] mb-2">
+        <div className="flex items-center gap-3 p-2 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(18,89,72,0.09)] bg-[var(--terminal-panel)] mb-2">
           <div className="w-10 h-10 flex items-center justify-center border-r border-[var(--terminal-border-strong)]" style={{ background: accentColor }}>
-            <Music2 size={20} className="text-[var(--terminal-bg-2)]" />
+            <Music2 size={20} className="text-white" />
           </div>
           <div>
             <div className="font-black text-sm tracking-widest uppercase">Tani Music</div>
@@ -71,7 +71,7 @@ const MusicPageContent = () => {
                 className={`flex items-center gap-3 px-3 py-3 font-bold text-sm text-left w-full border border-[var(--terminal-border-strong)] transition-all
                   ${isActive 
                     ? 'translate-x-[2px] translate-y-[2px] shadow-none' 
-                    : 'shadow-[0_6px_16px_rgba(0,0,0,0.2)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none'
+                    : 'shadow-[0_6px_16px_rgba(18,89,72,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none'
                   }`}
                 style={{ background: isActive ? 'rgba(122,216,255,0.12)' : 'var(--terminal-panel)' }}
               >
@@ -103,7 +103,7 @@ const MusicPageContent = () => {
         <div className="mt-auto">
           <button
             onClick={() => setIsMusicSettingsOpen(true)}
-            className="flex items-center gap-2 px-3 py-3 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] font-bold text-sm w-full shadow-[0_6px_16px_rgba(0,0,0,0.2)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
+            className="flex items-center gap-2 px-3 py-3 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] font-bold text-sm w-full shadow-[0_6px_16px_rgba(18,89,72,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
           >
             <Settings2 size={20} />
             Cài đặt
@@ -115,14 +115,14 @@ const MusicPageContent = () => {
       <main className="flex-1 overflow-x-hidden relative">
         {/* Mobile Header */}
         <div className="md:hidden flex items-center gap-3 p-4 sticky top-0 z-50 border-b-2 border-[var(--terminal-border-strong)] bg-[var(--terminal-bg-2)]">
-          <div className="w-8 h-8 flex items-center justify-center border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(0,0,0,0.2)]" style={{ background: accentColor }}>
-            <Music2 size={16} className="text-[var(--terminal-bg-2)]" />
+          <div className="w-8 h-8 flex items-center justify-center border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(18,89,72,0.09)]" style={{ background: accentColor }}>
+            <Music2 size={16} className="text-white" />
           </div>
           <span className="font-black text-sm tracking-widest uppercase">Tani Music</span>
           <div className="flex-1" />
           <button
             onClick={() => setIsMusicSettingsOpen(true)}
-            className="p-2 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_6px_16px_rgba(0,0,0,0.2)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+            className="p-2 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_6px_16px_rgba(18,89,72,0.09)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
           >
             <Settings2 size={16} />
           </button>
@@ -155,7 +155,7 @@ const MusicPageContent = () => {
           className="p-4 md:p-8 md:pt-8 pt-[60px]"
         >
           {/* Breadcrumb */}
-          <div className="flex items-center gap-2 mb-6 text-sm border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] px-3 py-1.5 w-max shadow-[0_6px_16px_rgba(0,0,0,0.2)]">
+          <div className="flex items-center gap-2 mb-6 text-sm border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] px-3 py-1.5 w-max shadow-[0_6px_16px_rgba(18,89,72,0.09)]">
             <Music2 size={14} />
             <ChevronRight size={14} />
             <span className="font-bold uppercase tracking-widest" style={{ color: 'var(--terminal-cyan)' }}>
@@ -171,7 +171,7 @@ const MusicPageContent = () => {
                 <h2 className="text-3xl font-black uppercase tracking-tight">Playlist</h2>
                 <button
                   onClick={() => setIsCreatePlaylistOpen(true)}
-                  className="flex items-center gap-2 px-5 py-2.5 border border-[var(--terminal-border-strong)] font-bold shadow-[0_6px_16px_rgba(0,0,0,0.2)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all w-max"
+                  className="flex items-center gap-2 px-5 py-2.5 border border-[var(--terminal-border-strong)] font-bold shadow-[0_6px_16px_rgba(18,89,72,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all w-max"
                   style={{ background: accentColor }}
                 >
                   <Plus size={18} /> Tạo Playlist Mới
@@ -183,7 +183,7 @@ const MusicPageContent = () => {
                 className="flex items-center gap-5 p-6 border border-[var(--terminal-border-strong)] border-dashed bg-[var(--terminal-panel)] hover:bg-[var(--terminal-border-soft)] transition-colors"
               >
                 <div className="w-14 h-14 flex items-center justify-center border border-[var(--terminal-border-strong)]" style={{ background: accentColor }}>
-                  <ListMusic size={28} className="text-[var(--terminal-bg-2)]" />
+                  <ListMusic size={28} className="text-white" />
                 </div>
                 <div className="text-left flex-1">
                   <div className="font-black text-lg">Quản lý Playlist</div>

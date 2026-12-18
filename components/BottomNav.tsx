@@ -21,7 +21,7 @@ export const BottomNav = () => {
   if (isWatchPartyOpen) return null;
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[85%] max-w-[380px] h-[64px] bg-[#091613]/95 border border-[#7ef7c7]/20 shadow-[0_0_28px_rgba(126,247,199,0.1)] z-[900] flex items-center justify-around px-2 md:hidden rounded-[18px]">
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[85%] max-w-[380px] h-[64px] bg-white/92 border-2 border-white shadow-[0_12px_32px_rgba(18,89,72,0.16)] z-[900] flex items-center justify-around px-2 md:hidden rounded-[22px] backdrop-blur-xl">
       {navItems.map((item) => {
         const Icon = item.icon;
         const isActive = pathname === item.path || (item.path !== '/' && pathname.startsWith(item.path));
@@ -31,14 +31,12 @@ export const BottomNav = () => {
           <Link 
             key={item.id} 
             href={item.path}
-            className={`w-12 h-12 flex items-center justify-center rounded-[14px] border transition-all duration-300 relative group ${
+            className={`w-12 h-12 flex items-center justify-center rounded-[16px] border transition-all duration-300 relative group ${
               isActive
-                ? isChatTab
-                  ? 'bg-[#7ef7c7] text-[#07130f] border-[#7ef7c7] translate-y-[-2px] shadow-[0_0_24px_rgba(126,247,199,0.24)]'
-                  : 'bg-[#112a27] text-[#ecfffb] border-[#7ef7c7]/30 translate-y-[-2px] shadow-[0_0_18px_rgba(126,247,199,0.12)]'
+                ? 'bg-[#2eb35f] text-white border-[#2eb35f] translate-y-[-2px] shadow-[0_10px_20px_rgba(46,179,95,0.35)]'
                 : isChatTab
-                  ? 'text-[#7ef7c7] border-[#7ef7c7]/20 hover:bg-[#112c29]'
-                  : 'text-[#96c9bb] border-[#7ef7c7]/10 hover:bg-[#112620]'
+                  ? 'text-[#1e9e5b] border-transparent hover:bg-[#eafaf1]'
+                  : 'text-[#5c8a7c] border-transparent hover:bg-[#eafaf1] hover:text-[#1e9e5b]'
             }`}
           >
             <Icon size={24} className={`relative z-10 transition-transform ${isActive ? 'scale-110 fill-current' : 'group-hover:scale-110'}`} />

@@ -134,16 +134,16 @@ export const SearchResults = ({ query }: { query: string }) => {
  }, [hasMore, isFetching, isInitialLoad, fetchResults]);
 
  return (
- <section className="mt-4 rounded-[28px] border border-[#7ef7c7]/12 bg-[linear-gradient(180deg,rgba(8,17,15,0.96),rgba(11,20,18,0.9))] p-10 shadow-[0_18px_42px_rgba(0,0,0,0.22)] max-md:p-6 max-md:mx-4 min-h-[500px]">
+ <section className="mt-4 rounded-[28px] border-2 border-white bg-white/85 p-10 shadow-[0_18px_42px_rgba(18,89,72,0.12)] max-md:p-6 max-md:mx-4 min-h-[500px]">
  <div className="flex items-center gap-4 mb-8 max-md:mb-6">
- <div className="w-12 h-12 rounded-full border border-[#7ef7c7]/25 bg-[#07130f] flex items-center justify-center text-[#7ef7c7] shadow-[0_0_20px_rgba(126,247,199,0.12)]">
+ <div className="w-12 h-12 rounded-full border-2 border-white bg-[#eafaf1] flex items-center justify-center text-[#1e9e5b] shadow-[0_8px_18px_rgba(18,89,72,0.12)]">
  <Search size={24} />
  </div>
  <div>
- <h2 className="text-[1.8rem] max-md:text-[1.4rem] font-black text-[#ebfff9] font-mono tracking-widest uppercase">
+ <h2 className="text-[1.8rem] max-md:text-[1.4rem] font-black text-[#123b32] font-mono tracking-widest uppercase">
  [ KẾT QUẢ TÌM KIẾM ]
  </h2>
- <p className="text-[0.95rem] text-[#9abeb2] font-bold mt-1 font-mono uppercase">
+ <p className="text-[1.3rem] text-[#2c93b8] font-hand mt-0.5">
  {query ? `Hiển thị kết quả cho "${query}"` : 'Vui lòng nhập từ khóa tìm kiếm'}
  </p>
  </div>
@@ -152,46 +152,46 @@ export const SearchResults = ({ query }: { query: string }) => {
  {/* Filter UI */}
  {movies.length > 0 && (
  <div className="flex flex-wrap items-center gap-4 mb-8">
- <div className="relative flex items-center bg-[#07130f] border border-[#7ef7c7]/15 rounded-[14px] px-5 py-3 hover:border-[#7ef7c7]/35 hover:-translate-y-1 transition-all">
- <Filter size={18} className="text-[#7ef7c7] mr-2.5" />
+ <div className="relative flex items-center bg-white border border-[#2eb35f]/15 rounded-[14px] px-5 py-3 hover:border-[#2eb35f]/35 hover:-translate-y-1 transition-all">
+ <Filter size={18} className="text-[#1e9e5b] mr-2.5" />
  <select 
  value={selectedGenre} 
  onChange={(e) => setSelectedGenre(e.target.value)}
- className="bg-transparent border-none text-[0.95rem] font-bold text-[#ebfff9] font-mono uppercase outline-none cursor-pointer appearance-none pr-4"
+ className="bg-transparent border-none text-[0.95rem] font-bold text-[#123b32] font-mono uppercase outline-none cursor-pointer appearance-none pr-4"
  >
- <option value="" className="text-[#ebfff9] bg-[#07130f]">[ Tất cả thể loại ]</option>
- {availableGenres.map(g => <option key={g} value={g} className="text-[#ebfff9] bg-[#07130f]">{g}</option>)}
+ <option value="" className="text-[#123b32] bg-white">[ Tất cả thể loại ]</option>
+ {availableGenres.map(g => <option key={g} value={g} className="text-[#123b32] bg-white">{g}</option>)}
  </select>
  </div>
 
- <div className="relative flex items-center bg-[#07130f] border border-[#7ef7c7]/15 rounded-[14px] px-5 py-3 hover:border-[#7ef7c7]/35 hover:-translate-y-1 transition-all">
- <Calendar size={18} className="text-[#7ef7c7] mr-2.5" />
+ <div className="relative flex items-center bg-white border border-[#2eb35f]/15 rounded-[14px] px-5 py-3 hover:border-[#2eb35f]/35 hover:-translate-y-1 transition-all">
+ <Calendar size={18} className="text-[#1e9e5b] mr-2.5" />
  <select 
  value={selectedYear} 
  onChange={(e) => setSelectedYear(e.target.value)}
- className="bg-transparent border-none text-[0.95rem] font-bold text-[#ebfff9] font-mono uppercase outline-none cursor-pointer appearance-none pr-4"
+ className="bg-transparent border-none text-[0.95rem] font-bold text-[#123b32] font-mono uppercase outline-none cursor-pointer appearance-none pr-4"
  >
- <option value="" className="text-[#ebfff9] bg-[#07130f]">[ Tất cả năm ]</option>
- {availableYears.map(y => <option key={y} value={y} className="text-[#ebfff9] bg-[#07130f]">{y}</option>)}
+ <option value="" className="text-[#123b32] bg-white">[ Tất cả năm ]</option>
+ {availableYears.map(y => <option key={y} value={y} className="text-[#123b32] bg-white">{y}</option>)}
  </select>
  </div>
 
- <div className="relative flex items-center bg-[#07130f] border border-[#7ef7c7]/15 rounded-[14px] px-5 py-3 hover:border-[#7ef7c7]/35 hover:-translate-y-1 transition-all">
- <Monitor size={18} className="text-[#7ef7c7] mr-2.5" />
+ <div className="relative flex items-center bg-white border border-[#2eb35f]/15 rounded-[14px] px-5 py-3 hover:border-[#2eb35f]/35 hover:-translate-y-1 transition-all">
+ <Monitor size={18} className="text-[#1e9e5b] mr-2.5" />
  <select 
  value={selectedQuality} 
  onChange={(e) => setSelectedQuality(e.target.value)}
- className="bg-transparent border-none text-[0.95rem] font-bold text-[#ebfff9] font-mono uppercase outline-none cursor-pointer appearance-none pr-4"
+ className="bg-transparent border-none text-[0.95rem] font-bold text-[#123b32] font-mono uppercase outline-none cursor-pointer appearance-none pr-4"
  >
- <option value="" className="text-[#ebfff9] bg-[#07130f]">[ Mọi chất lượng ]</option>
- {availableQualities.map(q => <option key={q} value={q} className="text-[#ebfff9] bg-[#07130f]">{q}</option>)}
+ <option value="" className="text-[#123b32] bg-white">[ Mọi chất lượng ]</option>
+ {availableQualities.map(q => <option key={q} value={q} className="text-[#123b32] bg-white">{q}</option>)}
  </select>
  </div>
  </div>
  )}
 
  {isInitialLoad && isFetching ? (
- <div className="flex flex-col items-center justify-center py-20 border border-[var(--terminal-border)] rounded-[16px] shadow-[0_10px_30px_rgba(0,0,0,0.18)] bg-[var(--terminal-bg-2)]/40">
+ <div className="flex flex-col items-center justify-center py-20 border border-[var(--terminal-border)] rounded-[16px] shadow-[0_10px_30px_rgba(18,89,72,0.08)] bg-[var(--terminal-bg-2)]/40">
  <div className="w-12 h-12 border-4 border-[var(--terminal-border)] border-t-[var(--terminal-green)] rounded-full animate-spin mb-4"></div>
  <div className="text-[var(--terminal-green)] font-bold font-mono uppercase tracking-widest">[ ĐANG TÌM KIẾM DỮ LIỆU... ]</div>
  </div>
@@ -211,7 +211,7 @@ export const SearchResults = ({ query }: { query: string }) => {
  ))}
  </div>
  ) : (
- <div className="flex flex-col items-center justify-center py-16 text-center bg-[var(--terminal-panel)] border border-dashed border-[var(--terminal-border-strong)] rounded-[16px] shadow-[0_10px_30px_rgba(0,0,0,0.18)]">
+ <div className="flex flex-col items-center justify-center py-16 text-center bg-[var(--terminal-panel)] border border-dashed border-[var(--terminal-border-strong)] rounded-[16px] shadow-[0_10px_30px_rgba(18,89,72,0.08)]">
  <Filter size={48} className="text-[var(--terminal-green)] mb-4 opacity-50" />
  <h3 className="text-lg font-black font-mono uppercase tracking-widest text-[var(--terminal-ink)] mb-2">[ KHÔNG CÓ KẾT QUẢ LỌC ]</h3>
  <p className="text-[var(--terminal-muted)] max-w-[400px] font-mono font-bold">Không tìm thấy phim nào thỏa mãn bộ lọc hiện tại trong số các kết quả đã tải.</p>
@@ -230,8 +230,8 @@ export const SearchResults = ({ query }: { query: string }) => {
  )}
  </>
  ) : (
- <div className="flex flex-col items-center justify-center py-20 text-center border border-dashed border-[var(--terminal-border-strong)] rounded-[16px] shadow-[0_10px_30px_rgba(0,0,0,0.18)] bg-[var(--terminal-bg-2)]/40">
- <div className="w-20 h-20 rounded-[16px] border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_10px_30px_rgba(0,0,0,0.18)] flex items-center justify-center text-[var(--terminal-green)] mb-6">
+ <div className="flex flex-col items-center justify-center py-20 text-center border border-dashed border-[var(--terminal-border-strong)] rounded-[16px] shadow-[0_10px_30px_rgba(18,89,72,0.08)] bg-[var(--terminal-bg-2)]/40">
+ <div className="w-20 h-20 rounded-[16px] border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_10px_30px_rgba(18,89,72,0.08)] flex items-center justify-center text-[var(--terminal-green)] mb-6">
  <Search size={32} />
  </div>
  <h3 className="text-xl font-black font-mono tracking-widest uppercase text-[var(--terminal-ink)] mb-2">

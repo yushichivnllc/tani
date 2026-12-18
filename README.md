@@ -32,6 +32,16 @@ Các endpoint đang dùng (`lib/api.ts`):
 Áp dụng cho cả trình duyệt dùng hls.js (Chrome/Edge/Firefox/Android) lẫn
 Safari (làm sạch playlist trước khi gán cho `<video>`).
 
+## Thiết kế UX/UI — phong cách "giấy kẻ ô"
+
+- Nền pastel xanh mint + họa tiết **giấy kẻ ô** (graph paper), mực xanh rêu đậm
+- Font bo tròn dễ thương: **Baloo 2** (tiêu đề) · **Nunito** (nội dung) · **Caveat** (chữ viết tay trang trí)
+- Thẻ phim "nhãn dán" (sticker): viền trắng, bóng mềm, chip rating/năm/tập nghiêng nhẹ
+- Thanh tìm kiếm bo tròn kiểu poster (thanh đậm + ô trắng + nút tròn xanh)
+- Doodle bướm hồng / hoa mặt cười / kẹp giấy (`components/Doodles.tsx`)
+- Chế độ **sáng pastel** là mặc định, kèm chế độ đêm xanh rêu (nút ở sidebar)
+
+
 ## Chạy dự án
 
 ```bash
