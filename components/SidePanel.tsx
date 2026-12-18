@@ -3,6 +3,7 @@
 import React from 'react';
 import { useAppContext } from '@/lib/store';
 import { X, Heart, History, Download, Trash, User, Bookmark } from 'lucide-react';
+import { resolveImage, FALLBACK_POSTER, onImgError } from '@/lib/api';
 
 export const SidePanel = () => {
   const { isSidePanelOpen, closeSidePanel, sidePanelTab, favorites, history, downloads, removeFromList, userProfile, setCurrentMovieSlug } = useAppContext();
@@ -69,12 +70,12 @@ export const SidePanel = () => {
                 onClick={() => handleItemClick(item.slug)}
               >
                 <div className="w-16 h-[90px] rounded-[14px] border border-[var(--terminal-border)] overflow-hidden shrink-0">
-                  <img
-                    src={item.thumb_url.startsWith('http') ? item.thumb_url : `https://img.ophim.live/uploads/movies/${item.thumb_url}`}
-                    alt={item.name}
-                    className="w-full h-full object-cover"
-                    onError={(e) => { (e.target as HTMLImageElement).src = 'https://via.placeholder.com/64x90/07130f/7ef7c7'; }}
-                  />
+ <img
+ src={resolveImage(item.thumb_url) || FALLBACK_POSTER}
+ alt={item.name}
+ className="w-full h-full object-cover"
+ onError={onImgError}
+ />
                 </div>
                 <div className="flex-1 flex flex-col justify-center gap-1.5 overflow-hidden">
                   <div className="text-base font-black text-[var(--terminal-ink)] line-clamp-2 leading-[1.2] uppercase">{item.name}</div>

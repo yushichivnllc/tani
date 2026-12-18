@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Search, Database, Bell, ArrowRight, Moon, Sun } from 'lucide-react';
-import { getApiItems, isApiSuccess, searchMovies } from '@/lib/api';
+import { getApiItems, isApiSuccess, searchMovies, normalizeMovies, onImgError } from '@/lib/api';
 import { useAppContext } from '@/lib/store';
 
 export const Header = () => {
@@ -48,7 +48,7 @@ export const Header = () => {
  try {
  const data = await searchMovies(searchQuery);
  if (isApiSuccess(data)) {
- setSearchResults(getApiItems(data));
+ setSearchResults(normalizeMovies(getApiItems(data)));
  } else {
  setSearchResults([]);
  }
@@ -122,7 +122,7 @@ export const Header = () => {
  <Search size={20} className="text-[#7ef7c7] shrink-0 max-md:w-4 max-md:h-4" />
  <input 
  type="text" 
- placeholder="Tìm kiếm hàng ngàn bộ Anime..." 
+ placeholder="Tìm phim, anime, chiếu rạp..." 
  className="bg-transparent border-none text-[#ecfffb] w-full outline-none text-[15px] font-medium placeholder:text-[#96c9bb]/70 font-mono"
  value={searchQuery}
  onChange={(e) => {
@@ -144,16 +144,16 @@ export const Header = () => {
  searchResults.slice(0, 5).map((item) => (
  <div key={item._id} className="flex gap-4 p-3 rounded-[14px] border-b border-[#7ef7c7]/10 cursor-pointer transition-all hover:bg-[#112620]" onClick={() => handleSelectMovie(item.slug)}>
  <div className="w-14 h-20 rounded-[12px] bg-[#091613] border border-[#7ef7c7]/20 overflow-hidden shrink-0">
- <img src={`https://img.ophim.live/uploads/movies/${item.thumb_url}`} alt={item.name} className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLImageElement).src = 'https://via.placeholder.com/54x76/1F2937/00D1F5'; }} />
+ <img src={item.thumb_url || item.poster_url} alt={item.name} className="w-full h-full object-cover" onError={onImgError} />
  </div>
  <div className="flex flex-col justify-center overflow-hidden">
  <div className="text-base font-bold text-[#ecfffb] whitespace-nowrap overflow-hidden text-ellipsis">{item.name}</div>
- <div className="text-[0.8rem] text-[#96c9bb] mt-1.5 font-mono">{item.origin_name}</div>
+ <div className="text-[0.8rem] text-[#96c9bb] mt-1.5 font-mono whitespace-nowrap overflow-hidden text-ellipsis">{item.origin_name || item.year || ''}</div>
  </div>
  </div>
  ))
  ) : (
- <div className="p-10 text-center text-[0.95rem] text-[#96c9bb] font-semibold">Không tìm thấy Anime.</div>
+ <div className="p-10 text-center text-[0.95rem] text-[#96c9bb] font-semibold">Không tìm thấy phim.</div>
  )
  ) : (
  recentSearches.length > 0 ? (

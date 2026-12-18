@@ -263,3 +263,37 @@ button {
 .music-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(42, 183, 202, 0.6);
 }
+
+/* ── Skeleton shimmer (loading states) ── */
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── Focus visibility polish ── */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--terminal-green);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ── Image fade-in on load ── */
+img {
+  transition: opacity 0.3s ease;
+}
+
+/* ── Smooth card micro-interactions ── */
+.movie-card {
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+/* ── Anti-Ads toast slide ── */
+@keyframes ad-toast-in {
+  0%   { transform: translate(-50%, -12px); opacity: 0; }
+  100% { transform: translate(-50%, 0); opacity: 1; }
+}

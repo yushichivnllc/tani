@@ -41,7 +41,7 @@ interface AppContextType {
   };
   setNotificationSettings: (settings: { newEpisodes: boolean; recommendations: boolean; systemUpdates: boolean }) => void;
   currentMovieSlug: string | null;
-  setCurrentMovieSlug: (slug: string) => void;
+  setCurrentMovieSlug: (slug: string | null) => void;
   recentSearches: string[];
   addRecentSearch: (query: string) => void;
   clearRecentSearches: () => void;

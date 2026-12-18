@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, Search, Filter, Calendar, Monitor } from 'lucide-react';
-import { getApiItems, isApiSuccess, searchMovies } from '@/lib/api';
+import { getApiItems, isApiSuccess, searchMovies, normalizeMovies, getPagination } from '@/lib/api';
 import { useAppContext } from '@/lib/store';
 import { MovieCard } from '@/components/ExploreSection';
 
@@ -72,9 +72,9 @@ export const SearchResults = ({ query }: { query: string }) => {
  const data = await searchMovies(query, pageNum);
  const items = getApiItems(data);
  if (isApiSuccess(data) && items.length > 0) {
- setMovies(prev => isNewQuery ? items : [...prev, ...items]);
+ setMovies(prev => isNewQuery ? normalizeMovies(items) : [...prev, ...normalizeMovies(items)]);
  
- const pagination = data.data.params?.pagination;
+ const pagination = getPagination(data);
  if (pagination && pagination.totalPages !== undefined) {
  setHasMore(pagination.currentPage < pagination.totalPages);
  } else {
@@ -214,7 +214,7 @@ export const SearchResults = ({ query }: { query: string }) => {
  <div className="flex flex-col items-center justify-center py-16 text-center bg-[var(--terminal-panel)] border border-dashed border-[var(--terminal-border-strong)] rounded-[16px] shadow-[0_10px_30px_rgba(0,0,0,0.18)]">
  <Filter size={48} className="text-[var(--terminal-green)] mb-4 opacity-50" />
  <h3 className="text-lg font-black font-mono uppercase tracking-widest text-[var(--terminal-ink)] mb-2">[ KHÔNG CÓ KẾT QUẢ LỌC ]</h3>
- <p className="text-[var(--terminal-muted)] max-w-[400px] font-mono font-bold">Không tìm thấy anime nào thỏa mãn bộ lọc hiện tại trong số các kết quả đã tải.</p>
+ <p className="text-[var(--terminal-muted)] max-w-[400px] font-mono font-bold">Không tìm thấy phim nào thỏa mãn bộ lọc hiện tại trong số các kết quả đã tải.</p>
  </div>
  )}
  
@@ -240,11 +240,11 @@ export const SearchResults = ({ query }: { query: string }) => {
  <p className="text-[var(--terminal-muted)] font-mono font-bold">
  {query ? (
  <>
- Rất tiếc, chúng tôi không tìm thấy anime nào phù hợp với từ khóa &quot;{query}&quot;.<br />
+ Rất tiếc, chúng tôi không tìm thấy phim nào phù hợp với từ khóa &quot;{query}&quot;.<br />
  Vui lòng thử lại với từ khóa khác.
  </>
  ) : (
- 'Nhập tên anime bạn muốn tìm vào thanh tìm kiếm phía trên.'
+ 'Nhập tên phim bạn muốn tìm vào thanh tìm kiếm phía trên.'
  )}
  </p>
  </div>

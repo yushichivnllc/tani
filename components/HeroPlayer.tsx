@@ -1,24 +1,32 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { PlayCircle, Heart, Download, Share2, Star, Clock, MonitorPlay, Cast, Play, Pause, Volume2, VolumeX, Maximize, Minimize, Settings, Subtitles, SkipForward, Users, RotateCcw, RotateCw, Check } from 'lucide-react';
+import { PlayCircle, Heart, Download, Share2, Star, Clock, MonitorPlay, Cast, Play, Pause, Volume2, VolumeX, Maximize, Minimize, Settings, Subtitles, SkipForward, Users, RotateCcw, RotateCw, Check, Shield, ShieldAlert, AlertTriangle, RefreshCw, Calendar, Globe, Layers, X } from 'lucide-react';
 import { useAppContext } from '@/lib/store';
-import { fetchMovieDetails } from '@/lib/api';
+import { fetchMovieDetails, resolveImage, FALLBACK_POSTER, type Server } from '@/lib/api';
+import { adGuardedHlsConfig, cleanPlaylist, subscribeAdBlockStats, resetAdBlockStats, isAdUrl, type AdBlockStats } from '@/lib/hlsAdBlock';
 import Hls from 'hls.js';
 
 const EP_CHUNK_SIZE = 100;
 
 export const HeroPlayer = () => {
- const { currentMovieSlug, favorites, toggleFavorite, history, addToHistory, updateHistoryProgress, updateHistorySnapshot, addDownload, setIsWatchPartyOpen, roomId, sendP2PMessage, setVideoSyncCallback, unreadCount } = useAppContext();
+ const { currentMovieSlug, setCurrentMovieSlug, favorites, toggleFavorite, history, addToHistory, updateHistoryProgress, updateHistorySnapshot, addDownload, setIsWatchPartyOpen, roomId, sendP2PMessage, setVideoSyncCallback, unreadCount } = useAppContext();
  const [movieData, setMovieData] = useState<any>(null);
+ const [servers, setServers] = useState<Server[]>([]);
+ const [activeServerIdx, setActiveServerIdx] = useState(0);
  const [episodes, setEpisodes] = useState<any[]>([]);
  const [activeEpisode, setActiveEpisode] = useState<any>(null);
  const [currentEpChunk, setCurrentEpChunk] = useState(0);
  const [isLoading, setIsLoading] = useState(false);
+ const [loadError, setLoadError] = useState<string | null>(null);
  const [isDownloading, setIsDownloading] = useState(false);
  const [downloadProgress, setDownloadProgress] = useState(0);
  const [isAutoPlay, setIsAutoPlay] = useState(true);
  const [isShareCopied, setIsShareCopied] = useState(false);
+ const [isExpanded, setIsExpanded] = useState(false);
+ const [adStats, setAdStats] = useState<AdBlockStats>({ blockedStreams: 0, blockedSegments: 0, blockedRequests: 0 });
+ const [adToast, setAdToast] = useState(false);
+ const adToastShownRef = useRef(false);
 
  const handleShare = () => {
  const url = window.location.href;
@@ -176,49 +184,85 @@ export const HeroPlayer = () => {
  });
  }, [setVideoSyncCallback]);
 
+ // Anti-Ads stats subscription (per-episode)
+ useEffect(() => {
+ const unsub = subscribeAdBlockStats((s) => {
+ setAdStats(s);
+ if (s.blockedStreams > 0 && !adToastShownRef.current) {
+ adToastShownRef.current = true;
+ setAdToast(true);
+ setTimeout(() => setAdToast(false), 5000);
+ }
+ });
+ return unsub;
+ }, [activeEpisode]);
+
  useEffect(() => {
  const loadMovie = async () => {
  if (!currentMovieSlug) return;
  setIsLoading(true);
+ setLoadError(null);
  try {
- const data = await fetchMovieDetails(currentMovieSlug);
- if (data && data.movie) {
- setMovieData(data.movie);
- const rawEpisodes = Array.isArray(data.episodes)
-   ? data.episodes.flatMap((server: any) => Array.isArray(server?.server_data) ? server.server_data : [])
-   : [];
- const eps = rawEpisodes;
- setEpisodes(eps);
+ const { movie, episodes: serverList } = await fetchMovieDetails(currentMovieSlug);
+ if (movie && serverList.length > 0) {
+ setMovieData(movie);
+ setServers(serverList);
  
  const historyItem = history.find(h => h.slug === currentMovieSlug);
- let targetEp = eps.length > 0 ? eps[0] : null;
- let targetChunk = 0;
+ let targetServerIdx = 0;
+ let targetEpIndex = 0;
  
  if (historyItem && historyItem.epName) {
- const foundEpIndex = eps.findIndex((e: any) => e.name === historyItem.epName);
- if (foundEpIndex !== -1) {
- targetEp = eps[foundEpIndex];
- targetChunk = Math.floor(foundEpIndex / EP_CHUNK_SIZE);
+ outer: for (let s = 0; s < serverList.length; s++) {
+ const foundIdx = serverList[s].server_data.findIndex((e: any) => e.name === historyItem.epName);
+ if (foundIdx !== -1) {
+ targetServerIdx = s;
+ targetEpIndex = foundIdx;
+ break outer;
+ }
  }
  }
  
- setActiveEpisode(targetEp);
- setCurrentEpChunk(targetChunk);
+ setActiveServerIdx(targetServerIdx);
+ const eps = serverList[targetServerIdx].server_data;
+ setEpisodes(eps);
+ setActiveEpisode(eps[targetEpIndex] || eps[0] || null);
+ setCurrentEpChunk(Math.floor(targetEpIndex / EP_CHUNK_SIZE));
 
- const fallbackEpisodeName = targetEp?.name || 'Tập 1';
+ const fallbackEpisodeName = eps[targetEpIndex]?.name || eps[0]?.name || 'Tập 1';
  const alreadyInHistory = history.some(h => h.slug === currentMovieSlug);
  if (!alreadyInHistory) {
- addToHistory(data.movie, fallbackEpisodeName, 0);
+ addToHistory(movie, fallbackEpisodeName, 0);
  }
+ } else if (movie) {
+ setMovieData(movie);
+ setServers([]);
+ setEpisodes([]);
+ setActiveEpisode(null);
+ setLoadError('Phim này chưa có tập phim để phát.');
+ } else {
+ setLoadError('Không tìm thấy thông tin phim.');
  }
  } catch (error) {
  console.error(error);
+ setLoadError('Không thể tải dữ liệu phim. Kiểm tra kết nối mạng và thử lại.');
  } finally {
  setIsLoading(false);
  }
  };
  loadMovie();
  }, [currentMovieSlug]); // Intentionally not including history to avoid reloading when history changes
+
+ // Đổi server (Vietsub / Lồng tiếng / ...)
+ const handleSelectServer = (idx: number) => {
+ if (idx === activeServerIdx || !servers[idx]) return;
+ const eps = servers[idx].server_data;
+ setActiveServerIdx(idx);
+ setEpisodes(eps);
+ setActiveEpisode(eps[0] || null);
+ setCurrentEpChunk(0);
+ if (movieData && eps[0]) addToHistory(movieData, eps[0].name);
+ };
 
  const handleSelectEpisode = (idx: number) => {
  const ep = episodes[idx];
@@ -237,7 +281,7 @@ export const HeroPlayer = () => {
  const playNextEpisode = () => {
  if (!activeEpisode || episodes.length === 0) return;
  
- const currentIndex = episodes.findIndex(ep => ep.slug === activeEpisode.slug);
+ const currentIndex = episodes.indexOf(activeEpisode);
  if (currentIndex !== -1 && currentIndex < episodes.length - 1) {
  handleSelectEpisode(currentIndex + 1);
  }
@@ -248,15 +292,19 @@ export const HeroPlayer = () => {
  if (!activeEpisode?.link_m3u8 || !videoRef.current) return;
  const video = videoRef.current;
  let hls: Hls | null = null;
+ let revokedBlobUrl: string | null = null;
  
  setIsPlaying(false);
  setProgress(0);
  setIsBuffering(true);
  setSubtitleTracks([]);
  setCurrentSubtitleIdx(-1);
+ // Anti-Ads: thống kê riêng cho từng tập phim
+ adToastShownRef.current = false;
+ resetAdBlockStats();
 
  if (Hls.isSupported()) {
- hls = new Hls({ maxBufferLength: 30, maxMaxBufferLength: 60 });
+ hls = new Hls({ maxBufferLength: 30, maxMaxBufferLength: 60, ...adGuardedHlsConfig(Hls) });
  hlsRef.current = hls; // Store ref to interact later
  
  hls.loadSource(activeEpisode.link_m3u8);
@@ -276,6 +324,9 @@ export const HeroPlayer = () => {
  });
 
  hls.on(Hls.Events.ERROR, (event, data) => {
+ // Anti-Ads: request QC bị chặn — bỏ qua, không hồi phục/tải lại
+ const err: any = data.error;
+ if (err?.code === 410 || err?.adBlocked) return;
  if (data.fatal) {
  switch (data.type) {
  case Hls.ErrorTypes.NETWORK_ERROR: hls?.startLoad(); break;
@@ -285,8 +336,29 @@ export const HeroPlayer = () => {
  }
  });
  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
- // For Safari which has native HLS support
+ // Safari native HLS — làm sạch playlist trước khi phát (chặn QC trong m3u8)
+ (async () => {
+ try {
+ const res = await fetch(activeEpisode.link_m3u8);
+ let manifest = await res.text();
+ const cleaned = cleanPlaylist(manifest, activeEpisode.link_m3u8);
+ manifest = cleaned.text;
+ // Tuyệt đối hoá URI để blob URL hoạt động
+ const base = activeEpisode.link_m3u8;
+ manifest = manifest.split('\n').map((line: string) => {
+ const t = line.trim();
+ if (t && !t.startsWith('#')) {
+ try { return new URL(t, base).href; } catch { return line; }
+ }
+ return line;
+ }).join('\n');
+ const blobUrl = URL.createObjectURL(new Blob([manifest], { type: 'application/vnd.apple.mpegurl' }));
+ revokedBlobUrl = blobUrl;
+ video.src = blobUrl;
+ } catch {
  video.src = activeEpisode.link_m3u8;
+ }
+ })();
  video.addEventListener('loadedmetadata', () => {
  setIsBuffering(false);
  video.play().catch(e => console.log('Auto-play prevented:', e));
@@ -305,6 +377,7 @@ export const HeroPlayer = () => {
  if (hls) {
  hls.destroy();
  }
+ if (revokedBlobUrl) URL.revokeObjectURL(revokedBlobUrl);
  };
  }, [activeEpisode]);
 
@@ -503,6 +576,8 @@ export const HeroPlayer = () => {
  const fetchText = async (url: string) => { const res = await fetch(url); return await res.text(); };
  let manifest = await fetchText(m3u8Link);
  let baseUrl = m3u8Link.substring(0, m3u8Link.lastIndexOf('/') + 1);
+ // Anti-Ads: loại luồng QC khỏi manifest trước khi tải
+ manifest = cleanPlaylist(manifest, m3u8Link).text;
 
  if (manifest.includes('#EXT-X-STREAM-INF')) {
  const lines = manifest.split('\n'); let bestUrl = '';
@@ -510,14 +585,20 @@ export const HeroPlayer = () => {
  if (lines[i].includes('#EXT-X-STREAM-INF')) { let n = lines[i+1].trim(); if(n) bestUrl = n; }
  }
  if (bestUrl) {
- if (!bestUrl.startsWith('http')) bestUrl = baseUrl + bestUrl;
- manifest = await fetchText(bestUrl); baseUrl = bestUrl.substring(0, bestUrl.lastIndexOf('/') + 1);
+ if (!bestUrl.startsWith('http')) bestUrl = new URL(bestUrl, m3u8Link).href;
+ manifest = await fetchText(bestUrl);
+ manifest = cleanPlaylist(manifest, bestUrl).text;
+ baseUrl = bestUrl.substring(0, bestUrl.lastIndexOf('/') + 1);
  }
  }
 
  const tsUrls = [];
  for (let line of manifest.split('\n')) {
- line = line.trim(); if (line && !line.startsWith('#')) tsUrls.push(line.startsWith('http') ? line : baseUrl + line);
+ line = line.trim();
+ if (line && !line.startsWith('#')) {
+ const full = line.startsWith('http') ? line : new URL(line, baseUrl).href;
+ if (!isAdUrl(full)) tsUrls.push(full); // Anti-Ads: bỏ segment QC
+ }
  }
  if (tsUrls.length === 0) throw new Error("No TS");
 
@@ -596,7 +677,7 @@ export const HeroPlayer = () => {
  const metadata = new chrome.cast.media.GenericMediaMetadata();
  metadata.title = movieData?.name ? `${movieData.name} - Tập ${activeEpisode.name}` : `Tập ${activeEpisode.name}`;
  if (movieData?.thumb_url) {
- metadata.images = [new chrome.cast.Image(`https://img.ophim.live/uploads/movies/${movieData.thumb_url}`)];
+ metadata.images = [new chrome.cast.Image(resolveImage(movieData.thumb_url) || FALLBACK_POSTER)];
  }
  mediaInfo.metadata = metadata;
 
@@ -627,11 +708,11 @@ export const HeroPlayer = () => {
  onMouseMove={handleMouseMove}
  onMouseLeave={handleMouseLeave}
  >
-  {isLoading ? (
-  <div className="flex items-center justify-center w-full h-full absolute inset-0 z-10">
-  <div className="w-12 h-12 border-4 border-[var(--terminal-border)] border-t-[var(--terminal-cyan)] rounded-[12px] animate-spin"></div>
-  </div>
-  ) : activeEpisode ? (
+ {isLoading ? (
+ <div className="flex items-center justify-center w-full h-full absolute inset-0 z-10">
+ <div className="w-12 h-12 border-4 border-[var(--terminal-border)] border-t-[var(--terminal-cyan)] rounded-[12px] animate-spin"></div>
+ </div>
+ ) : activeEpisode ? (
  <>
  {/* Native Video Element */}
  <video 
@@ -818,8 +899,48 @@ export const HeroPlayer = () => {
  </div>
  </>
  ) : (
- <div className="flex items-center justify-center w-full h-full text-[var(--terminal-muted)]">
+ <div className="flex flex-col items-center justify-center w-full h-full text-[var(--terminal-muted)] gap-4 px-8 text-center">
+ {loadError ? (
+ <>
+ <AlertTriangle size={44} className="text-[var(--terminal-cyan)]" />
+ <p className="font-mono font-bold text-[0.95rem] max-w-[420px] leading-relaxed">{loadError}</p>
+ <button
+ onClick={() => {
+ setLoadError(null);
+ const slug = currentMovieSlug;
+ setCurrentMovieSlug(null);
+ setTimeout(() => setCurrentMovieSlug(slug), 60);
+ }}
+ className="flex items-center gap-2 px-6 py-3 rounded-[14px] bg-[var(--terminal-green)] text-[var(--terminal-bg-2)] font-black font-mono uppercase tracking-widest hover:-translate-y-0.5 transition-all shadow-[0_0_24px_rgba(126,247,199,0.18)]"
+ >
+ <RefreshCw size={18} /> [ THỬ LẠI ]
+ </button>
+ </>
+ ) : (
+ <>
  <MonitorPlay size={48} />
+ <p className="font-mono font-bold text-[0.9rem] uppercase tracking-widest">[ CHỌN MỘT TẬP ĐỂ BẮT ĐẦU ]</p>
+ </>
+ )}
+ </div>
+ )}
+
+ {/* Anti-Ads badge — trạng thái bảo vệ / số luồng QC đã chặn */}
+ <div className={`absolute top-4 left-4 z-40 flex items-center gap-2 px-3.5 py-2 rounded-[12px] border font-mono font-black text-[0.72rem] uppercase tracking-widest backdrop-blur-md transition-all duration-500 pointer-events-none ${adStats.blockedStreams > 0 ? 'bg-[var(--terminal-green)] text-[var(--terminal-bg-2)] border-[var(--terminal-green)] shadow-[0_0_24px_rgba(126,247,199,0.35)]' : 'bg-[var(--terminal-panel)]/85 text-[var(--terminal-green)] border-[var(--terminal-border)]'}`}>
+ {adStats.blockedStreams > 0 ? <ShieldAlert size={15} /> : <Shield size={15} />}
+ {adStats.blockedStreams > 0
+ ? `ĐÃ CHẶN ${adStats.blockedStreams} LUỒNG QC`
+ : 'ANTI-ADS · ĐANG BẢO VỆ'}
+ </div>
+
+ {/* Anti-Ads toast khi vừa chặn được quảng cáo */}
+ {adToast && (
+ <div className="absolute top-16 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-5 py-3 rounded-[14px] bg-[var(--terminal-panel)] border border-[var(--terminal-green)] shadow-[0_0_30px_rgba(126,247,199,0.3)] font-mono font-black text-[0.82rem] text-[var(--terminal-green)] uppercase tracking-widest animate-in slide-in-from-top-4 fade-in duration-300 pointer-events-none">
+ <ShieldAlert size={18} />
+ Đã chặn {adStats.blockedStreams} luồng quảng cáo trong luồng phát
+ <button className="pointer-events-auto text-[var(--terminal-muted)] hover:text-[var(--terminal-ink)] transition-colors" onClick={() => setAdToast(false)}>
+ <X size={16} />
+ </button>
  </div>
  )}
  </div>
@@ -844,10 +965,25 @@ export const HeroPlayer = () => {
  
  {/* Badges & Action Bar */}
  <div className="flex flex-col md:flex-row items-center justify-between w-full mt-1 gap-3 md:gap-4">
- <div className="flex gap-2 md:gap-4 flex-wrap justify-center md:justify-start">
- <span className="bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] px-3 md:px-5 py-1.5 md:py-2 border border-[var(--terminal-border)] rounded-[10px] text-[0.75rem] md:text-sm font-black font-mono uppercase shadow-[0_0_12px_rgba(126,247,199,0.08)]">{movieData?.type || movieData?.lang || 'ACTION'}</span>
- <span className="bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] px-3 md:px-5 py-1.5 md:py-2 border border-[var(--terminal-border)] rounded-[10px] text-[0.75rem] md:text-sm font-black font-mono uppercase shadow-[0_0_12px_rgba(126,247,199,0.08)]">16+</span>
- <span className="bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] px-3 md:px-5 py-1.5 md:py-2 border border-[var(--terminal-border)] rounded-[10px] text-[0.75rem] md:text-sm font-black font-mono uppercase shadow-[0_0_12px_rgba(126,247,199,0.08)] flex items-center gap-1.5"><Star size={14} className="fill-[var(--terminal-green)] text-[var(--terminal-green)]" /> {movieData?.tmdb?.vote_average || '4.1'}</span>
+ <div className="flex gap-2 md:gap-2.5 flex-wrap justify-center md:justify-start">
+ {movieData?.year ? (
+ <span className="bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] px-3 md:px-4 py-1.5 md:py-2 border border-[var(--terminal-border)] rounded-[10px] text-[0.75rem] md:text-sm font-black font-mono uppercase shadow-[0_0_12px_rgba(126,247,199,0.08)] flex items-center gap-1.5"><Calendar size={13} /> {movieData.year}</span>
+ ) : null}
+ {movieData?.time ? (
+ <span className="bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] px-3 md:px-4 py-1.5 md:py-2 border border-[var(--terminal-border)] rounded-[10px] text-[0.75rem] md:text-sm font-black font-mono uppercase shadow-[0_0_12px_rgba(126,247,199,0.08)] flex items-center gap-1.5"><Clock size={13} /> {movieData.time}</span>
+ ) : null}
+ {(movieData?.category || []).slice(0, 2).map((c: any) => (
+ <span key={c.slug || c.name} className="bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] px-3 md:px-4 py-1.5 md:py-2 border border-[var(--terminal-border)] rounded-[10px] text-[0.75rem] md:text-sm font-black font-mono uppercase shadow-[0_0_12px_rgba(126,247,199,0.08)] flex items-center gap-1.5"><Layers size={13} /> {c.name}</span>
+ ))}
+ {movieData?.country?.[0]?.name ? (
+ <span className="bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] px-3 md:px-4 py-1.5 md:py-2 border border-[var(--terminal-border)] rounded-[10px] text-[0.75rem] md:text-sm font-black font-mono uppercase shadow-[0_0_12px_rgba(126,247,199,0.08)] flex items-center gap-1.5"><Globe size={13} /> {movieData.country[0].name}</span>
+ ) : null}
+ <span className="bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] px-3 md:px-5 py-1.5 md:py-2 border border-[var(--terminal-border)] rounded-[10px] text-[0.75rem] md:text-sm font-black font-mono uppercase shadow-[0_0_12px_rgba(126,247,199,0.08)] flex items-center gap-1.5">
+ <Star size={14} className="fill-[var(--terminal-green)] text-[var(--terminal-green)]" />
+ {(movieData?.tmdb?.vote_average || movieData?.imdb?.vote_average)
+ ? Number(movieData?.tmdb?.vote_average || movieData?.imdb?.vote_average).toFixed(1)
+ : '—'}
+ </span>
  </div>
  
  <div className="flex items-center gap-4 md:gap-5">
@@ -873,8 +1009,23 @@ export const HeroPlayer = () => {
 <p className="text-[var(--terminal-muted)] font-mono font-bold text-[0.95rem] leading-[1.6]">
  {isLoading ? (
  <span className="block w-full h-16 bg-[var(--terminal-border-soft)] border border-[var(--terminal-border)] animate-pulse rounded-[10px]"></span>
- ) : movieData?.content ? movieData.content.replace(/<[^>]*>?/gm, '').substring(0, 180) + '... ' : 'ĐANG CẬP NHẬT NỘI DUNG PHIM... '}
- {movieData?.content && <span className="text-[var(--terminal-green)] font-black underline cursor-pointer hover:bg-[var(--terminal-border-soft)] hover:text-[var(--terminal-ink)] px-1">[ MORE ]</span>}
+ ) : (
+ <>
+ {(movieData?.content || '').replace(/<[^>]*>?/gm, '').trim()
+ ? (isExpanded
+ ? (movieData.content.replace(/<[^>]*>?/gm, '').trim() + ' ')
+ : (movieData.content.replace(/<[^>]*>?/gm, '').trim().substring(0, 180) + ((movieData.content.replace(/<[^>]*>?/gm, '').trim().length > 180) ? '... ' : ' ')))
+ : 'ĐANG CẬP NHẬT NỘI DUNG PHIM... '}
+ {movieData?.content && (movieData.content.replace(/<[^>]*>?/gm, '').trim().length > 180) && (
+ <button
+ onClick={() => setIsExpanded(v => !v)}
+ className="text-[var(--terminal-green)] font-black underline cursor-pointer hover:bg-[var(--terminal-border-soft)] hover:text-[var(--terminal-ink)] px-1"
+ >
+ {isExpanded ? '[ THU GỌN ]' : '[ MORE ]'}
+ </button>
+ )}
+ </>
+ )}
  </p>
  </div>
 
@@ -913,6 +1064,22 @@ export const HeroPlayer = () => {
  <div className="text-[1.4rem] font-black font-mono tracking-widest uppercase text-[var(--terminal-green)] flex items-center gap-2.5">
  <MonitorPlay size={24} className="font-bold" /> [ CHỌN TẬP ]
  </div>
+ {servers.length > 1 && (
+ <div className="flex gap-2 flex-wrap">
+ {servers.map((s, idx) => (
+ <button
+ key={`${s.server_name}-${idx}`}
+ onClick={() => handleSelectServer(idx)}
+ title={`Chuyển sang server ${s.server_name}`}
+ className={`px-3.5 py-2 rounded-[10px] border text-[0.75rem] font-black font-mono uppercase tracking-wider transition-all flex items-center gap-1.5 ${idx === activeServerIdx ? 'bg-[var(--terminal-green)] text-[var(--terminal-bg-2)] border-[var(--terminal-green)] shadow-[0_0_16px_rgba(126,247,199,0.18)]' : 'bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] border-[var(--terminal-border)] hover:border-[var(--terminal-border-strong)] hover:text-[var(--terminal-green)]'}`}
+ >
+ <Layers size={12} />
+ {s.server_name}
+ {s.is_ai && <span className="text-[0.6rem] px-1.5 py-0.5 rounded-[6px] bg-[var(--terminal-cyan)]/20 text-[var(--terminal-cyan)]">AI</span>}
+ </button>
+ ))}
+ </div>
+ )}
  <div className="flex gap-3 items-center w-full justify-between">
  <span className="text-[0.85rem] font-black font-mono uppercase bg-[var(--terminal-bg-2)] border border-[var(--terminal-border)] px-4 py-2.5 rounded-[10px] shadow-[0_0_12px_rgba(0,0,0,0.22)] text-[var(--terminal-ink)] whitespace-nowrap">
  [ {episodes.length} TẬP ]
@@ -944,10 +1111,10 @@ export const HeroPlayer = () => {
  <div className="flex-1 overflow-y-auto grid grid-cols-[repeat(auto-fill,minmax(56px,1fr))] gap-2.5 content-start pr-2 custom-scrollbar">
  {epsToRender.map((ep, idx) => {
  const realIdx = startIdx + idx;
- const isActive = activeEpisode && activeEpisode.slug === ep.slug;
+ const isActive = activeEpisode && activeEpisode === ep;
  return (
  <button 
- key={ep.slug}
+ key={`${ep.slug}-${realIdx}`}
  className={`px-1 py-3 rounded-[12px] border text-[0.9rem] font-black font-mono transition-all block text-center whitespace-nowrap overflow-hidden text-ellipsis w-full ${isActive ? 'bg-[var(--terminal-green)] text-[var(--terminal-bg-2)] border-[var(--terminal-border-strong)] shadow-[0_0_16px_rgba(126,247,199,0.12)] -translate-y-[1px]' : 'bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] border-[var(--terminal-border)] shadow-[0_2px_8px_rgba(0,0,0,0.22)] hover:translate-y-[-2px] hover:shadow-[0_0_16px_rgba(126,247,199,0.12)] hover:bg-[var(--terminal-green)] hover:text-[var(--terminal-bg-2)]'}`}
  title={ep.name}
  onClick={() => handleSelectEpisode(realIdx)}
