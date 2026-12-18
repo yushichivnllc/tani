@@ -56,11 +56,11 @@ export const MusicQueue = () => {
             {/* Header */}
             <div className="flex items-center justify-between p-5 border-b-2 border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)]">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(18,89,72,0.09)] flex items-center justify-center" style={{ background: accentColor }}>
+                <div className="w-10 h-10 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] flex items-center justify-center" style={{ background: accentColor }}>
                   <ListMusic size={20} className="text-white" />
                 </div>
                 <div>
-                  <h2 className="font-black text-lg uppercase tracking-tight text-[var(--terminal-ink)]">Hàng Đợi</h2>
+                  <h2 className="font-black text-lg tracking-tight text-[var(--terminal-ink)]">Hàng Đợi</h2>
                   <p className="text-xs font-bold opacity-70 text-[var(--terminal-ink)]">{queueTracks.length} BÀI</p>
                 </div>
               </div>
@@ -68,7 +68,7 @@ export const MusicQueue = () => {
                 {queueTracks.length > 0 && (
                   <motion.button
                     onClick={clearQueue}
-                    className="text-xs px-3 py-2 border border-[var(--terminal-border-strong)] font-black uppercase tracking-widest bg-[var(--terminal-panel)] text-[#ef4444] shadow-[0_6px_16px_rgba(18,89,72,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                    className="text-xs px-3 py-2 border border-[var(--terminal-border-strong)] font-black  bg-[var(--terminal-panel)] text-[#ef4444] shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
                     whileTap={{ scale: 0.95 }}
                   >
                     Xóa Hết
@@ -76,7 +76,7 @@ export const MusicQueue = () => {
                 )}
                 <motion.button
                   onClick={() => setIsQueueOpen(false)}
-                  className="p-2 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(18,89,72,0.09)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                  className="p-2 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
                   whileTap={{ scale: 0.9 }}
                 >
                   <X size={18} />
@@ -92,7 +92,7 @@ export const MusicQueue = () => {
                     <Music2 size={40} className="text-white" />
                   </div>
                   <div className="text-center text-[var(--terminal-ink)]">
-                    <div className="font-black uppercase tracking-widest">Hàng đợi trống</div>
+                    <div className="font-black ">Hàng đợi trống</div>
                     <div className="text-xs font-bold mt-1">Thêm nhạc vào list ngay thôi!</div>
                   </div>
                 </div>
@@ -103,7 +103,7 @@ export const MusicQueue = () => {
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.03 }}
-                    className="flex items-center gap-3 p-2 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] cursor-pointer group transition-all shadow-[0_6px_16px_rgba(18,89,72,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                    className="flex items-center gap-3 p-2 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] cursor-pointer group transition-all shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
                     style={{ background: currentTrackId === track.id ? 'rgba(122,216,255,0.12)' : 'var(--terminal-panel)' }}
                     onClick={() => playTrack(track.id, queue)}
                   >
@@ -124,7 +124,7 @@ export const MusicQueue = () => {
 
                     {/* Info */}
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-black truncate uppercase tracking-tight text-[var(--terminal-ink)]">
+                      <div className="text-sm font-black truncate tracking-tight text-[var(--terminal-ink)]">
                         {track.title}
                       </div>
                       <div className="text-xs font-bold opacity-70 flex items-center gap-2 text-[var(--terminal-ink)]">
@@ -135,7 +135,7 @@ export const MusicQueue = () => {
 
                     {/* Play icon on hover */}
                     <motion.button
-                      className="p-2 border border-[var(--terminal-border-strong)] opacity-0 group-hover:opacity-100 transition-opacity shrink-0 bg-[var(--terminal-panel)] shadow-[0_6px_16px_rgba(18,89,72,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                      className="p-2 border border-[var(--terminal-border-strong)] opacity-0 group-hover:opacity-100 transition-opacity shrink-0 bg-[var(--terminal-panel)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
                       style={{ color: 'var(--terminal-cyan)' }}
                       whileTap={{ scale: 0.9 }}
                       onClick={e => { e.stopPropagation(); playTrack(track.id, queue); }}
@@ -145,7 +145,7 @@ export const MusicQueue = () => {
 
                     {/* Remove */}
                     <motion.button
-                      className="p-2 border border-[var(--terminal-border-strong)] opacity-0 group-hover:opacity-100 transition-opacity shrink-0 bg-[var(--terminal-panel)] text-[#ef4444] shadow-[0_6px_16px_rgba(18,89,72,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                      className="p-2 border border-[var(--terminal-border-strong)] opacity-0 group-hover:opacity-100 transition-opacity shrink-0 bg-[var(--terminal-panel)] text-[#ef4444] shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
                       whileTap={{ scale: 0.9 }}
                       onClick={e => { e.stopPropagation(); removeFromQueue(i); }}
                     >

@@ -90,19 +90,19 @@ export const MusicSettings = () => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-            className="fixed inset-4 md:inset-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-[560px] md:max-h-[85vh] bg-[var(--terminal-bg-2)] border border-[var(--terminal-border-strong)] shadow-[0_14px_40px_rgba(18,89,72,0.13)] flex flex-col z-[3001]"
+            className="fixed inset-4 md:inset-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-[560px] md:max-h-[85vh] bg-[var(--terminal-bg-2)] border border-[var(--terminal-border-strong)] shadow-[0_14px_40px_rgba(43,108,230,0.13)] flex flex-col z-[3001]"
           >
             {/* Header */}
             <div className="flex items-center justify-between p-5 border-b border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)]">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(18,89,72,0.09)] flex items-center justify-center bg-[var(--terminal-panel)]">
+                <div className="w-10 h-10 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] flex items-center justify-center bg-[var(--terminal-panel)]">
                   <Settings2 size={20} className="text-[var(--terminal-ink)]" />
                 </div>
-                <h2 className="font-black text-xl uppercase tracking-tight text-[var(--terminal-ink)]">Cài Đặt Nhạc</h2>
+                <h2 className="font-black text-xl tracking-tight text-[var(--terminal-ink)]">Cài Đặt Nhạc</h2>
               </div>
               <motion.button
                 onClick={() => setIsMusicSettingsOpen(false)}
-                className="p-2 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(18,89,72,0.09)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
+                className="p-2 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
                 whileTap={{ scale: 0.9 }}
               >
                 <X size={20} strokeWidth={3} />
@@ -113,10 +113,10 @@ export const MusicSettings = () => {
             <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-8 bg-[var(--terminal-bg-2)]">
 
               {/* Color Theme */}
-              <section className="bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] shadow-[0_10px_30px_rgba(18,89,72,0.11)] p-5">
+              <section className="bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] shadow-[0_10px_30px_rgba(43,108,230,0.11)] p-5">
                 <div className="flex items-center gap-2 mb-4 border-b-2 border-[var(--terminal-border-strong)] pb-2">
                   <Palette size={20} className="text-[var(--terminal-ink)]" />
-                  <h3 className="font-black text-lg uppercase tracking-widest text-[var(--terminal-ink)]">Màu Sắc</h3>
+                  <h3 className="font-black text-lg  text-[var(--terminal-ink)]">Màu Sắc</h3>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   {THEMES.map(t => (
@@ -125,7 +125,7 @@ export const MusicSettings = () => {
                       onClick={() => setColorTheme(t.key)}
                       className="relative p-3 flex flex-col items-center justify-center gap-2 border border-[var(--terminal-border-strong)] transition-all bg-[var(--terminal-panel)]"
                       style={{
-                        boxShadow: colorTheme === t.key ? 'none' : '0 10px 30px rgba(18,89,72,0.11)',
+                        boxShadow: colorTheme === t.key ? 'none' : '0 10px 30px rgba(43,108,230,0.11)',
                         transform: colorTheme === t.key ? 'translate(4px, 4px)' : 'none',
                       }}
                       whileTap={{ scale: 0.95 }}
@@ -143,10 +143,10 @@ export const MusicSettings = () => {
               </section>
 
               {/* Volume */}
-              <section className="bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] shadow-[0_10px_30px_rgba(18,89,72,0.11)] p-5">
+              <section className="bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] shadow-[0_10px_30px_rgba(43,108,230,0.11)] p-5">
                 <div className="flex items-center gap-2 mb-4 border-b-2 border-[var(--terminal-border-strong)] pb-2">
                   <Volume2 size={20} className="text-[var(--terminal-ink)]" />
-                  <h3 className="font-black text-lg uppercase tracking-widest text-[var(--terminal-ink)]">Âm Lượng</h3>
+                  <h3 className="font-black text-lg  text-[var(--terminal-ink)]">Âm Lượng</h3>
                   <span className="ml-auto text-lg font-black text-[var(--terminal-ink)] bg-[var(--terminal-bg-2)] px-2 border border-[var(--terminal-border-strong)]">{volume}%</span>
                 </div>
                 <div className="relative h-6 border border-[var(--terminal-border-strong)] cursor-pointer bg-[var(--terminal-panel)]">
@@ -163,23 +163,23 @@ export const MusicSettings = () => {
               </section>
 
               {/* Config Management */}
-              <section className="bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] shadow-[0_10px_30px_rgba(18,89,72,0.11)] p-5">
+              <section className="bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] shadow-[0_10px_30px_rgba(43,108,230,0.11)] p-5">
                 <div className="flex items-center gap-2 mb-4 border-b-2 border-[var(--terminal-border-strong)] pb-2">
                   <RefreshCcw size={20} className="text-[var(--terminal-ink)]" />
-                  <h3 className="font-black text-lg uppercase tracking-widest text-[var(--terminal-ink)]">Dữ Liệu & Cấu Hình</h3>
+                  <h3 className="font-black text-lg  text-[var(--terminal-ink)]">Dữ Liệu & Cấu Hình</h3>
                 </div>
                 <div className="flex flex-col gap-3">
                   {/* Export JSON */}
                   <motion.button
                     onClick={exportConfig}
-                    className="flex items-center gap-4 p-4 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_6px_16px_rgba(18,89,72,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
+                    className="flex items-center gap-4 p-4 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
                     whileTap={{ scale: 0.98 }}
                   >
                     <div className="w-10 h-10 border border-[var(--terminal-border-strong)] flex items-center justify-center bg-[var(--terminal-bg-2)]">
                       <Download size={20} className="text-[var(--terminal-ink)]" />
                     </div>
                     <div className="flex-1 text-left">
-                      <div className="text-sm font-black uppercase tracking-tight text-[var(--terminal-ink)]">Tải Config (JSON)</div>
+                      <div className="text-sm font-black tracking-tight text-[var(--terminal-ink)]">Tải Config (JSON)</div>
                       <div className="text-xs font-bold opacity-70 text-[var(--terminal-ink)]">
                         {tracks.length} bài · {playlists.length} playlist
                       </div>
@@ -189,17 +189,17 @@ export const MusicSettings = () => {
                   {/* Import JSON */}
                   <motion.button
                     onClick={() => importFileRef.current?.click()}
-                    className="flex items-center gap-4 p-4 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_6px_16px_rgba(18,89,72,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
+                    className="flex items-center gap-4 p-4 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
                     whileTap={{ scale: 0.98 }}
                   >
                     <div className="w-10 h-10 border border-[var(--terminal-border-strong)] flex items-center justify-center bg-[var(--terminal-bg-2)]">
                       <Upload size={20} className="text-[var(--terminal-ink)]" />
                     </div>
                     <div className="flex-1 text-left">
-                      <div className="text-sm font-black uppercase tracking-tight text-[var(--terminal-ink)]">Khôi phục Config</div>
+                      <div className="text-sm font-black tracking-tight text-[var(--terminal-ink)]">Khôi phục Config</div>
                       <div className="text-xs font-bold opacity-70 text-[var(--terminal-ink)]">Tải lên file JSON backup</div>
                     </div>
-                    {importStatus === 'success' && <CheckCircle2 size={24} className="text-[#2eb35f]" />}
+                    {importStatus === 'success' && <CheckCircle2 size={24} className="text-[#3b7bf0]" />}
                     {importStatus === 'error' && <AlertCircle size={24} className="text-[#ef4444]" />}
                   </motion.button>
                   <input
@@ -213,14 +213,14 @@ export const MusicSettings = () => {
                   {/* Sync / Edit .txt */}
                   <motion.button
                     onClick={handleSyncTxt}
-                    className="flex items-center gap-4 p-4 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_6px_16px_rgba(18,89,72,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
+                    className="flex items-center gap-4 p-4 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
                     whileTap={{ scale: 0.98 }}
                   >
                     <div className="w-10 h-10 border border-[var(--terminal-border-strong)] flex items-center justify-center bg-[var(--terminal-bg-2)]">
                       <Edit3 size={20} className="text-[var(--terminal-ink)]" />
                     </div>
                     <div className="flex-1 text-left">
-                      <div className="text-sm font-black uppercase tracking-tight text-[var(--terminal-ink)]">Danh sách URLs (.TXT)</div>
+                      <div className="text-sm font-black tracking-tight text-[var(--terminal-ink)]">Danh sách URLs (.TXT)</div>
                       <div className="text-xs font-bold opacity-70 text-[var(--terminal-ink)]">Xem & Copy list nhạc hiện tại</div>
                     </div>
                     <FileText size={20} className="text-[var(--terminal-ink)]" />
@@ -237,8 +237,8 @@ export const MusicSettings = () => {
                     exit={{ opacity: 0, height: 0 }}
                     className="overflow-hidden"
                   >
-                    <div className="flex flex-col gap-3 p-4 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_10px_30px_rgba(18,89,72,0.11)]">
-                      <div className="text-sm font-black uppercase tracking-widest text-[var(--terminal-ink)]">
+                    <div className="flex flex-col gap-3 p-4 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_10px_30px_rgba(43,108,230,0.11)]">
+                      <div className="text-sm font-black  text-[var(--terminal-ink)]">
                         Link YouTube ({tracks.length} bài)
                       </div>
                       <textarea
@@ -252,7 +252,7 @@ export const MusicSettings = () => {
                           onClick={() => {
                             navigator.clipboard.writeText(editingTxt);
                           }}
-                          className="flex-1 py-3 border border-[var(--terminal-border-strong)] text-sm font-black uppercase tracking-widest shadow-[0_6px_16px_rgba(18,89,72,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all text-white"
+                          className="flex-1 py-3 border border-[var(--terminal-border-strong)] text-sm font-black  shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all text-white"
                           style={{ background: accentColor }}
                           whileTap={{ scale: 0.97 }}
                         >
@@ -260,7 +260,7 @@ export const MusicSettings = () => {
                         </motion.button>
                         <motion.button
                           onClick={() => setIsEditingTxt(false)}
-                          className="px-6 py-3 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] text-sm font-black uppercase tracking-widest shadow-[0_6px_16px_rgba(18,89,72,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
+                          className="px-6 py-3 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] text-sm font-black  shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
                           whileTap={{ scale: 0.97 }}
                         >
                           Đóng
@@ -275,7 +275,7 @@ export const MusicSettings = () => {
               <section className="bg-red-50 border-2 border-[#ef4444] shadow-[4px_4px_0px_#ef4444] p-5">
                 <div className="flex items-center gap-2 mb-4 border-b-2 border-[#ef4444] pb-2">
                   <Trash2 size={20} className="text-[#ef4444]" />
-                  <h3 className="font-black text-lg uppercase tracking-widest text-[#ef4444]">Vùng Nguy Hiểm</h3>
+                  <h3 className="font-black text-lg  text-[#ef4444]">Vùng Nguy Hiểm</h3>
                 </div>
 
                 {!showClearConfirm ? (
@@ -285,24 +285,24 @@ export const MusicSettings = () => {
                     whileTap={{ scale: 0.97 }}
                   >
                     <Trash2 size={18} />
-                    <span className="text-sm font-black uppercase tracking-widest">Xóa toàn bộ nhạc</span>
+                    <span className="text-sm font-black ">Xóa toàn bộ nhạc</span>
                   </motion.button>
                 ) : (
                   <div className="flex flex-col gap-4 p-4 border-2 border-[#ef4444] bg-[var(--terminal-panel)]">
-                    <div className="text-sm font-black uppercase text-center text-[#ef4444]">
+                    <div className="text-sm font-black text-center text-[#ef4444]">
                       Hoàng có chắc không? Sẽ bay hết sạch đó! 😰
                     </div>
                     <div className="flex gap-3">
                       <motion.button
                         onClick={handleClearData}
-                        className="flex-1 py-3 border-2 border-[#ef4444] bg-[#ef4444] text-white text-sm font-black uppercase tracking-widest shadow-[2px_2px_0px_#ef4444] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
+                        className="flex-1 py-3 border-2 border-[#ef4444] bg-[#ef4444] text-white text-sm font-black  shadow-[2px_2px_0px_#ef4444] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
                         whileTap={{ scale: 0.97 }}
                       >
                         Xóa Đi
                       </motion.button>
                       <motion.button
                         onClick={() => setShowClearConfirm(false)}
-                        className="flex-1 py-3 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] text-sm font-black uppercase tracking-widest shadow-[0_6px_16px_rgba(18,89,72,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
+                        className="flex-1 py-3 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] text-sm font-black  shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
                         whileTap={{ scale: 0.97 }}
                       >
                         Thôi Bỏ

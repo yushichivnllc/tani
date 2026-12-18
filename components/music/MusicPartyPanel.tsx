@@ -112,11 +112,11 @@ export const MusicPartyPanel = () => {
             <div className="p-5 border-b-2 border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)]">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(18,89,72,0.09)] flex items-center justify-center" style={{ background: accentColor }}>
+                  <div className="w-10 h-10 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] flex items-center justify-center" style={{ background: accentColor }}>
                     <Users size={20} className="text-white" />
                   </div>
                   <div>
-                    <h2 className="font-black text-lg uppercase tracking-tight text-[var(--terminal-ink)]">🎵 Nghe Cùng Nhau</h2>
+                    <h2 className="font-black text-lg tracking-tight text-[var(--terminal-ink)]">🎵 Nghe Cùng Nhau</h2>
                     <p className="text-xs font-bold opacity-70 text-[var(--terminal-ink)]">
                       {musicRoomId
                         ? `${isMusicHost ? musicPeers.length + 1 : 2} NGƯỜI ĐANG NGHE`
@@ -128,7 +128,7 @@ export const MusicPartyPanel = () => {
                   {musicRoomId && (
                     <motion.button
                       onClick={leaveMusicRoom}
-                      className="p-2 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[#ef4444] shadow-[0_6px_16px_rgba(18,89,72,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                      className="p-2 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[#ef4444] shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
                       whileTap={{ scale: 0.9 }}
                     >
                       <LogOut size={18} />
@@ -136,7 +136,7 @@ export const MusicPartyPanel = () => {
                   )}
                   <motion.button
                     onClick={closePanel}
-                    className="p-2 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] shadow-[0_6px_16px_rgba(18,89,72,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                    className="p-2 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
                     whileTap={{ scale: 0.9 }}
                   >
                     <X size={18} />
@@ -148,7 +148,7 @@ export const MusicPartyPanel = () => {
               {musicRoomId && (
                 <motion.button
                   onClick={handleCopy}
-                  className="w-full py-3 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(18,89,72,0.09)] flex items-center justify-center gap-2 text-sm font-black uppercase tracking-widest transition-colors hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                  className="w-full py-3 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] flex items-center justify-center gap-2 text-sm font-black  transition-colors hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
                   style={{ background: isCopied ? '#86EFAC' : accentColor, color: 'var(--terminal-bg-2)' }}
                   whileTap={{ scale: 0.95 }}
                 >
@@ -158,10 +158,10 @@ export const MusicPartyPanel = () => {
 
               {/* Now syncing */}
               {musicRoomId && currentTrack && (
-                <div className="mt-4 flex items-center gap-3 p-2 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_6px_16px_rgba(18,89,72,0.09)]">
+                <div className="mt-4 flex items-center gap-3 p-2 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_6px_16px_rgba(43,108,230,0.09)]">
                   <img src={currentTrack.thumbnail} alt="" className="w-10 h-10 border border-[var(--terminal-border-strong)] object-cover grayscale-[20%] contrast-125" />
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-black truncate uppercase text-[var(--terminal-ink)]">{currentTrack.title}</div>
+                    <div className="text-sm font-black truncate text-[var(--terminal-ink)]">{currentTrack.title}</div>
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold opacity-60 text-[var(--terminal-ink)]">ĐANG PHÁT</span>
                       {isPlaying && (
@@ -189,15 +189,15 @@ export const MusicPartyPanel = () => {
                 {isConnecting ? (
                   <div className="flex flex-col items-center gap-4">
                     <Loader2 size={48} className="animate-spin text-[var(--terminal-ink)]" />
-                    <div className="font-black text-xl uppercase tracking-widest text-[var(--terminal-ink)]">Đang kết nối...</div>
+                    <div className="font-black text-xl  text-[var(--terminal-ink)]">Đang kết nối...</div>
                   </div>
                 ) : (
                   <>
-                    <div className="w-24 h-24 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_12px_36px_rgba(18,89,72,0.12)] flex items-center justify-center" style={{ background: accentColor }}>
+                    <div className="w-24 h-24 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_12px_36px_rgba(43,108,230,0.12)] flex items-center justify-center" style={{ background: accentColor }}>
                       <Users size={48} className="text-white" />
                     </div>
                     <div className="text-center text-[var(--terminal-ink)]">
-                      <h3 className="text-2xl font-black uppercase tracking-tight">Nghe Cùng Bạn Bè</h3>
+                      <h3 className="text-2xl font-black tracking-tight">Nghe Cùng Bạn Bè</h3>
                       <p className="text-sm font-bold opacity-70 mt-2">
                         Tạo phòng hoặc tham gia vào phòng của người khác để quẩy chung!
                       </p>
@@ -205,7 +205,7 @@ export const MusicPartyPanel = () => {
 
                     <motion.button
                       onClick={handleCreate}
-                      className="w-full py-4 border border-[var(--terminal-border-strong)] font-black text-lg uppercase tracking-widest shadow-[0_10px_30px_rgba(18,89,72,0.11)] flex items-center justify-center gap-2 text-[var(--terminal-ink)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(18,89,72,0.09)]"
+                      className="w-full py-4 border border-[var(--terminal-border-strong)] font-black text-lg  shadow-[0_10px_30px_rgba(43,108,230,0.11)] flex items-center justify-center gap-2 text-[var(--terminal-ink)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(43,108,230,0.09)]"
                       style={{ background: accentColor }}
                       whileTap={{ scale: 0.95 }}
                     >
@@ -224,12 +224,12 @@ export const MusicPartyPanel = () => {
                         value={joinId}
                         onChange={e => setJoinId(e.target.value)}
                         placeholder="Dán Room ID vào đây..."
-                        className="w-full px-4 py-3 border border-[var(--terminal-border-strong)] text-sm font-bold outline-none shadow-[0_6px_16px_rgba(18,89,72,0.09)] focus:translate-x-[2px] focus:translate-y-[2px] focus:shadow-none transition-all placeholder:opacity-50 text-[var(--terminal-ink)]"
+                        className="w-full px-4 py-3 border border-[var(--terminal-border-strong)] text-sm font-bold outline-none shadow-[0_6px_16px_rgba(43,108,230,0.09)] focus:translate-x-[2px] focus:translate-y-[2px] focus:shadow-none transition-all placeholder:opacity-50 text-[var(--terminal-ink)]"
                       />
                       <motion.button
                         type="submit"
                         disabled={!joinId.trim()}
-                        className="w-full py-3 border border-[var(--terminal-border-strong)] font-black uppercase tracking-widest shadow-[0_6px_16px_rgba(18,89,72,0.09)] text-[var(--terminal-ink)] disabled:opacity-50 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                        className="w-full py-3 border border-[var(--terminal-border-strong)] font-black  shadow-[0_6px_16px_rgba(43,108,230,0.09)] text-[var(--terminal-ink)] disabled:opacity-50 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
                         style={{ background: joinId.trim() ? 'var(--terminal-panel)' : '#E5E5E5' }}
                         whileTap={{ scale: 0.95 }}
                       >
@@ -244,7 +244,7 @@ export const MusicPartyPanel = () => {
                 {/* Chat messages */}
                 <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4 bg-[var(--terminal-bg-2)]">
                   <div className="text-center">
-                    <span className="text-xs px-4 py-2 border border-[var(--terminal-border-strong)] font-black uppercase tracking-widest bg-[var(--terminal-panel)] shadow-[0_6px_16px_rgba(18,89,72,0.09)] text-[var(--terminal-ink)]" style={{ background: isMusicHost ? 'rgba(122,216,255,0.12)' : 'var(--terminal-panel)' }}>
+                    <span className="text-xs px-4 py-2 border border-[var(--terminal-border-strong)] font-black  bg-[var(--terminal-panel)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] text-[var(--terminal-ink)]" style={{ background: isMusicHost ? 'rgba(122,216,255,0.12)' : 'var(--terminal-panel)' }}>
                       {isMusicHost ? '🎧 Bạn là host' : '🎵 Đã vào phòng thành công'}
                     </span>
                   </div>
@@ -253,14 +253,14 @@ export const MusicPartyPanel = () => {
                     const isSelf = msg.senderId === musicPeerId;
                     return (
                       <div key={i} className={`flex gap-3 max-w-[85%] ${isSelf ? 'ml-auto flex-row-reverse' : ''}`}>
-                        <img src={msg.avatar} alt="" className="w-10 h-10 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] object-cover shrink-0 shadow-[0_6px_16px_rgba(18,89,72,0.09)]" />
+                        <img src={msg.avatar} alt="" className="w-10 h-10 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] object-cover shrink-0 shadow-[0_6px_16px_rgba(43,108,230,0.09)]" />
                         <div className={`flex flex-col gap-1 ${isSelf ? 'items-end' : 'items-start'}`}>
                           <div className="flex items-center gap-1.5">
                             <span className="text-xs font-black opacity-80 text-[var(--terminal-ink)]">{msg.user}</span>
                             <span className="text-[10px] font-bold opacity-40 text-[var(--terminal-ink)]">{msg.time}</span>
                           </div>
                           <div
-                            className="px-4 py-2.5 border border-[var(--terminal-border-strong)] text-sm font-bold shadow-[0_6px_16px_rgba(18,89,72,0.09)]"
+                            className="px-4 py-2.5 border border-[var(--terminal-border-strong)] text-sm font-bold shadow-[0_6px_16px_rgba(43,108,230,0.09)]"
                             style={{
 background: isSelf ? accentColor : 'var(--terminal-panel)',
 color: isSelf ? 'var(--terminal-bg-2)' : 'var(--terminal-cyan)',
@@ -278,7 +278,7 @@ color: isSelf ? 'var(--terminal-bg-2)' : 'var(--terminal-cyan)',
                 {/* Input */}
                 <div className="p-4 border-t-2 border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)]">
                   <form onSubmit={handleSend} className="flex items-center gap-2">
-                    <div className="flex-1 flex items-center border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_6px_16px_rgba(18,89,72,0.09)] focus-within:translate-x-[2px] focus-within:translate-y-[2px] focus-within:shadow-none transition-all px-2">
+                    <div className="flex-1 flex items-center border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] focus-within:translate-x-[2px] focus-within:translate-y-[2px] focus-within:shadow-none transition-all px-2">
                       <button type="button" className="p-2 text-[var(--terminal-ink)]">
                         <Heart size={18} fill="currentColor" />
                       </button>
@@ -293,7 +293,7 @@ color: isSelf ? 'var(--terminal-bg-2)' : 'var(--terminal-cyan)',
                     <motion.button
                       type="submit"
                       disabled={!inputValue.trim()}
-                      className="p-3 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(18,89,72,0.09)] text-[var(--terminal-ink)] disabled:opacity-50 disabled:bg-[var(--terminal-border-soft)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                      className="p-3 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] text-[var(--terminal-ink)] disabled:opacity-50 disabled:bg-[var(--terminal-border-soft)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
                       style={{ background: inputValue.trim() ? 'rgba(122,216,255,0.12)' : 'var(--terminal-panel)' }}
                       whileTap={{ scale: 0.9 }}
                     >

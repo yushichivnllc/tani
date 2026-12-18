@@ -32,14 +32,16 @@ Các endpoint đang dùng (`lib/api.ts`):
 Áp dụng cho cả trình duyệt dùng hls.js (Chrome/Edge/Firefox/Android) lẫn
 Safari (làm sạch playlist trước khi gán cho `<video>`).
 
-## Thiết kế UX/UI — phong cách "giấy kẻ ô"
+## Thiết kế UX/UI — "Soft Blue" (app mobile hiện đại)
 
-- Nền pastel xanh mint + họa tiết **giấy kẻ ô** (graph paper), mực xanh rêu đậm
-- Font bo tròn dễ thương: **Baloo 2** (tiêu đề) · **Nunito** (nội dung) · **Caveat** (chữ viết tay trang trí)
-- Thẻ phim "nhãn dán" (sticker): viền trắng, bóng mềm, chip rating/năm/tập nghiêng nhẹ
-- Thanh tìm kiếm bo tròn kiểu poster (thanh đậm + ô trắng + nút tròn xanh)
-- Doodle bướm hồng / hoa mặt cười / kẹp giấy (`components/Doodles.tsx`)
-- Chế độ **sáng pastel** là mặc định, kèm chế độ đêm xanh rêu (nút ở sidebar)
+- Nền **xanh dương pastel** nhẹ (gradient mềm), không gian thoáng — bố cục ít chi tiết, nhiều khoảng trắng
+- Font bo tròn: **Baloo 2** (tiêu đề lớn) · **Nunito** (nội dung)
+- Thẻ trắng bo góc lớn (24–28px), bóng đổ ánh xanh mềm; card phim tối giản (1 chip đánh giá + tên + meta)
+- **Nút pill đen** chữ trắng + vòng tròn icon (CTA "Xem ngay", "Gia nhập ngay", "Xem tất cả kết quả")
+- **Tile gradient màu** (sidebar) + thanh điều hướng dưới có nút FAB tròn ở giữa
+- Filter pill trắng bo tròn, active màu đen đậm (như filter của app mobile)
+- Chữ **sentence-case** (bỏ IN HOA dày đặc), phân cấp tiêu đề rõ ràng
+- Chế độ **sáng** là mặc định, kèm chế độ đêm xanh navy (nút ở sidebar/header)
 
 
 ## Chạy dự án

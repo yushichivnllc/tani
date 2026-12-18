@@ -133,122 +133,118 @@ export const SearchResults = ({ query }: { query: string }) => {
  };
  }, [hasMore, isFetching, isInitialLoad, fetchResults]);
 
- return (
- <section className="mt-4 rounded-[28px] border-2 border-white bg-white/85 p-10 shadow-[0_18px_42px_rgba(18,89,72,0.12)] max-md:p-6 max-md:mx-4 min-h-[500px]">
- <div className="flex items-center gap-4 mb-8 max-md:mb-6">
- <div className="w-12 h-12 rounded-full border-2 border-white bg-[#eafaf1] flex items-center justify-center text-[#1e9e5b] shadow-[0_8px_18px_rgba(18,89,72,0.12)]">
- <Search size={24} />
- </div>
- <div>
- <h2 className="text-[1.8rem] max-md:text-[1.4rem] font-black text-[#123b32] font-mono tracking-widest uppercase">
- [ KẾT QUẢ TÌM KIẾM ]
- </h2>
- <p className="text-[1.3rem] text-[#2c93b8] font-hand mt-0.5">
- {query ? `Hiển thị kết quả cho "${query}"` : 'Vui lòng nhập từ khóa tìm kiếm'}
- </p>
- </div>
- </div>
+  return (
+    <section className="w-full min-h-[500px]">
+      {/* đầu mục sạch */}
+      <div className="mb-7 px-1">
+        <h2 className="pixel-title text-[1.75rem] md:text-[2.25rem] leading-none">
+          Kết quả tìm kiếm
+        </h2>
+        <p className="text-[0.95rem] text-[var(--terminal-ink-muted)] font-semibold mt-2">
+          {query ? `Hiển thị kết quả cho "${query}"` : 'Vui lòng nhập từ khóa tìm kiếm'}
+        </p>
+      </div>
 
- {/* Filter UI */}
- {movies.length > 0 && (
- <div className="flex flex-wrap items-center gap-4 mb-8">
- <div className="relative flex items-center bg-white border border-[#2eb35f]/15 rounded-[14px] px-5 py-3 hover:border-[#2eb35f]/35 hover:-translate-y-1 transition-all">
- <Filter size={18} className="text-[#1e9e5b] mr-2.5" />
- <select 
- value={selectedGenre} 
- onChange={(e) => setSelectedGenre(e.target.value)}
- className="bg-transparent border-none text-[0.95rem] font-bold text-[#123b32] font-mono uppercase outline-none cursor-pointer appearance-none pr-4"
- >
- <option value="" className="text-[#123b32] bg-white">[ Tất cả thể loại ]</option>
- {availableGenres.map(g => <option key={g} value={g} className="text-[#123b32] bg-white">{g}</option>)}
- </select>
- </div>
+      {/* bộ lọc — pill trắng */}
+      {movies.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 mb-8 px-1">
+          <div className="flex items-center bg-white rounded-full pl-4 pr-3 py-2.5 shadow-[0_8px_22px_rgba(43,108,230,0.10)] hover:-translate-y-0.5 transition-transform">
+            <Filter size={16} className="text-[#3b7bf0] mr-2" />
+            <select 
+              value={selectedGenre} 
+              onChange={(e) => setSelectedGenre(e.target.value)}
+              className="bg-transparent border-none text-[0.88rem] font-bold text-[var(--terminal-ink)] outline-none cursor-pointer appearance-none pr-3"
+            >
+              <option value="">Tất cả thể loại</option>
+              {availableGenres.map(g => <option key={g} value={g}>{g}</option>)}
+            </select>
+          </div>
 
- <div className="relative flex items-center bg-white border border-[#2eb35f]/15 rounded-[14px] px-5 py-3 hover:border-[#2eb35f]/35 hover:-translate-y-1 transition-all">
- <Calendar size={18} className="text-[#1e9e5b] mr-2.5" />
- <select 
- value={selectedYear} 
- onChange={(e) => setSelectedYear(e.target.value)}
- className="bg-transparent border-none text-[0.95rem] font-bold text-[#123b32] font-mono uppercase outline-none cursor-pointer appearance-none pr-4"
- >
- <option value="" className="text-[#123b32] bg-white">[ Tất cả năm ]</option>
- {availableYears.map(y => <option key={y} value={y} className="text-[#123b32] bg-white">{y}</option>)}
- </select>
- </div>
+          <div className="flex items-center bg-white rounded-full pl-4 pr-3 py-2.5 shadow-[0_8px_22px_rgba(43,108,230,0.10)] hover:-translate-y-0.5 transition-transform">
+            <Calendar size={16} className="text-[#3b7bf0] mr-2" />
+            <select 
+              value={selectedYear} 
+              onChange={(e) => setSelectedYear(e.target.value)}
+              className="bg-transparent border-none text-[0.88rem] font-bold text-[var(--terminal-ink)] outline-none cursor-pointer appearance-none pr-3"
+            >
+              <option value="">Tất cả năm</option>
+              {availableYears.map(y => <option key={y} value={y}>{y}</option>)}
+            </select>
+          </div>
 
- <div className="relative flex items-center bg-white border border-[#2eb35f]/15 rounded-[14px] px-5 py-3 hover:border-[#2eb35f]/35 hover:-translate-y-1 transition-all">
- <Monitor size={18} className="text-[#1e9e5b] mr-2.5" />
- <select 
- value={selectedQuality} 
- onChange={(e) => setSelectedQuality(e.target.value)}
- className="bg-transparent border-none text-[0.95rem] font-bold text-[#123b32] font-mono uppercase outline-none cursor-pointer appearance-none pr-4"
- >
- <option value="" className="text-[#123b32] bg-white">[ Mọi chất lượng ]</option>
- {availableQualities.map(q => <option key={q} value={q} className="text-[#123b32] bg-white">{q}</option>)}
- </select>
- </div>
- </div>
- )}
+          <div className="flex items-center bg-white rounded-full pl-4 pr-3 py-2.5 shadow-[0_8px_22px_rgba(43,108,230,0.10)] hover:-translate-y-0.5 transition-transform">
+            <Monitor size={16} className="text-[#3b7bf0] mr-2" />
+            <select 
+              value={selectedQuality} 
+              onChange={(e) => setSelectedQuality(e.target.value)}
+              className="bg-transparent border-none text-[0.88rem] font-bold text-[var(--terminal-ink)] outline-none cursor-pointer appearance-none pr-3"
+            >
+              <option value="">Mọi chất lượng</option>
+              {availableQualities.map(q => <option key={q} value={q}>{q}</option>)}
+            </select>
+          </div>
+        </div>
+      )}
 
- {isInitialLoad && isFetching ? (
- <div className="flex flex-col items-center justify-center py-20 border border-[var(--terminal-border)] rounded-[16px] shadow-[0_10px_30px_rgba(18,89,72,0.08)] bg-[var(--terminal-bg-2)]/40">
- <div className="w-12 h-12 border-4 border-[var(--terminal-border)] border-t-[var(--terminal-green)] rounded-full animate-spin mb-4"></div>
- <div className="text-[var(--terminal-green)] font-bold font-mono uppercase tracking-widest">[ ĐANG TÌM KIẾM DỮ LIỆU... ]</div>
- </div>
- ) : movies.length > 0 ? (
- <>
- {filteredMovies.length > 0 ? (
- <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 max-md:gap-4">
- {filteredMovies.map((item, idx) => (
- <MovieCard 
- key={`${item.slug}-${idx}`} 
- item={item} 
- onClick={() => { 
- setCurrentMovieSlug(item.slug); 
- router.push('/');
- }} 
- />
- ))}
- </div>
- ) : (
- <div className="flex flex-col items-center justify-center py-16 text-center bg-[var(--terminal-panel)] border border-dashed border-[var(--terminal-border-strong)] rounded-[16px] shadow-[0_10px_30px_rgba(18,89,72,0.08)]">
- <Filter size={48} className="text-[var(--terminal-green)] mb-4 opacity-50" />
- <h3 className="text-lg font-black font-mono uppercase tracking-widest text-[var(--terminal-ink)] mb-2">[ KHÔNG CÓ KẾT QUẢ LỌC ]</h3>
- <p className="text-[var(--terminal-muted)] max-w-[400px] font-mono font-bold">Không tìm thấy phim nào thỏa mãn bộ lọc hiện tại trong số các kết quả đã tải.</p>
- </div>
- )}
- 
- {hasMore && (
- <div ref={observerTarget} className="flex justify-center py-10">
- {isFetching && (
- <div className="flex items-center gap-3 text-[var(--terminal-green)] font-bold font-mono tracking-widest uppercase">
- <div className="w-6 h-6 border-4 border-[var(--terminal-border)] border-t-[var(--terminal-green)] rounded-full animate-spin"></div>
- [ ĐANG TẢI THÊM KẾT QUẢ... ]
- </div>
- )}
- </div>
- )}
- </>
- ) : (
- <div className="flex flex-col items-center justify-center py-20 text-center border border-dashed border-[var(--terminal-border-strong)] rounded-[16px] shadow-[0_10px_30px_rgba(18,89,72,0.08)] bg-[var(--terminal-bg-2)]/40">
- <div className="w-20 h-20 rounded-[16px] border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_10px_30px_rgba(18,89,72,0.08)] flex items-center justify-center text-[var(--terminal-green)] mb-6">
- <Search size={32} />
- </div>
- <h3 className="text-xl font-black font-mono tracking-widest uppercase text-[var(--terminal-ink)] mb-2">
- {query ? '[ KHÔNG TÌM THẤY KẾT QUẢ ]' : '[ BẮT ĐẦU TÌM KIẾM ]'}
- </h3>
- <p className="text-[var(--terminal-muted)] font-mono font-bold">
- {query ? (
- <>
- Rất tiếc, chúng tôi không tìm thấy phim nào phù hợp với từ khóa &quot;{query}&quot;.<br />
- Vui lòng thử lại với từ khóa khác.
- </>
- ) : (
- 'Nhập tên phim bạn muốn tìm vào thanh tìm kiếm phía trên.'
- )}
- </p>
- </div>
- )}
- </section>
- );
+      {isInitialLoad && isFetching ? (
+        <div className="flex flex-col items-center justify-center py-24">
+          <div className="w-11 h-11 border-4 border-[var(--terminal-border)] border-t-[#3b7bf0] rounded-full animate-spin mb-4"></div>
+          <div className="text-[var(--terminal-ink-muted)] font-bold">Đang tìm kiếm...</div>
+        </div>
+      ) : movies.length > 0 ? (
+        <>
+          {filteredMovies.length > 0 ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5 md:gap-6">
+              {filteredMovies.map((item, idx) => (
+                <MovieCard 
+                  key={`${item.slug}-${idx}`} 
+                  item={item} 
+                  onClick={() => { 
+                    setCurrentMovieSlug(item.slug); 
+                    router.push('/');
+                  }} 
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-16 text-center bg-white rounded-[24px] shadow-[0_14px_34px_rgba(43,108,230,0.08)]">
+              <Filter size={42} className="text-[#3b7bf0] mb-4 opacity-50" />
+              <h3 className="text-lg font-extrabold text-[var(--terminal-ink)] mb-2">Không có kết quả phù hợp bộ lọc</h3>
+              <p className="text-[var(--terminal-ink-muted)] max-w-[400px] font-semibold">Thử thay đổi bộ lọc để xem thêm phim nhé.</p>
+            </div>
+          )}
+          
+          {hasMore && (
+            <div ref={observerTarget} className="flex justify-center py-10">
+              {isFetching && (
+                <div className="flex items-center gap-3 text-[#3b7bf0] font-bold">
+                  <div className="w-5 h-5 border-4 border-[var(--terminal-border)] border-t-[#3b7bf0] rounded-full animate-spin"></div>
+                  Đang tải thêm...
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="flex flex-col items-center justify-center py-24 text-center bg-white rounded-[24px] shadow-[0_14px_34px_rgba(43,108,230,0.08)]">
+          <div className="w-18 h-18 rounded-full bg-[#e9f1fe] flex items-center justify-center text-[#3b7bf0] mb-5">
+            <Search size={32} />
+          </div>
+          <h3 className="text-xl font-extrabold text-[var(--terminal-ink)] mb-2">
+            {query ? 'Không tìm thấy kết quả' : 'Bắt đầu tìm kiếm'}
+          </h3>
+          <p className="text-[var(--terminal-ink-muted)] font-semibold max-w-[420px]">
+            {query ? (
+              <>
+                Rất tiếc, không có phim nào phù hợp với từ khóa &quot;{query}&quot;.<br />
+                Vui lòng thử lại với từ khóa khác.
+              </>
+            ) : (
+              'Nhập tên phim bạn muốn tìm vào thanh tìm kiếm phía trên.'
+            )}
+          </p>
+        </div>
+      )}
+    </section>
+  );
 };
