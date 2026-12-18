@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Play, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Play, ChevronLeft, ChevronRight, Star, Calendar } from 'lucide-react';
 import { useAppContext } from '@/lib/store';
-import { getApiItems, isApiSuccess } from '@/lib/api';
+import { fetchHome, getApiItems, isApiSuccess, normalizeMovies, onImgError } from '@/lib/api';
 
 export const HeroCarousel = () => {
  const { setCurrentMovieSlug } = useAppContext();
@@ -16,14 +16,14 @@ export const HeroCarousel = () => {
  const [scrollLeft, setScrollLeft] = useState(0);
 
  useEffect(() => {
- fetch('https://ophim1.com/v1/api/danh-sach/phim-bo?page=1')
- .then(res => res.json())
+ fetchHome(1)
  .then(data => {
  const items = getApiItems(data);
  if (isApiSuccess(data) && items.length > 0) {
- setMovies(items.slice(0, 12));
+ setMovies(normalizeMovies(items).slice(0, 12));
  }
- });
+ })
+ .catch(console.error);
  }, []);
 
  const checkScroll = useCallback(() => {
@@ -125,13 +125,17 @@ export const HeroCarousel = () => {
  className="relative aspect-[2/3] overflow-hidden border border-[#7ef7c7]/15 rounded-[20px] shadow-[0_16px_32px_rgba(0,0,0,0.22)] transition-all duration-400 ease-out group-hover:scale-[1.04] group-hover:shadow-[0_18px_30px_rgba(126,247,199,0.08)]"
  >
  <img
- src={`https://img.ophim.live/uploads/movies/${movie.thumb_url}`}
+ src={movie.poster_url || movie.thumb_url}
  alt={movie.name}
+ onError={onImgError}
  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
  draggable={false}
  loading="lazy"
  />
  
+ {/* gradient scrim for readability */}
+ <div className="absolute inset-0 bg-gradient-to-t from-[#07130f]/95 via-[#07130f]/10 to-transparent opacity-90" />
+
  <div className="absolute inset-0 bg-[#7ef7c7]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
@@ -140,10 +144,29 @@ export const HeroCarousel = () => {
  </div>
  </div>
 
- <div className="absolute bottom-0 left-0 right-0 p-3 bg-[#07130f]/80 border-t border-[#7ef7c7]/10 backdrop-blur-sm">
+ {/* rating + year chips */}
+ <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
+ {movie.tmdb?.vote_average ? (
+ <span className="flex items-center gap-1 bg-[#07130f]/85 border border-[#7ef7c7]/25 text-[#7ef7c7] text-[0.62rem] font-black px-2 py-1 rounded-full font-mono">
+ <Star size={9} className="fill-[#7ef7c7]" /> {Number(movie.tmdb.vote_average).toFixed(1)}
+ </span>
+ ) : <span />}
+ {movie.year ? (
+ <span className="flex items-center gap-1 bg-[#07130f]/85 border border-[#7ef7c7]/25 text-[#ebfff9] text-[0.62rem] font-black px-2 py-1 rounded-full font-mono">
+ <Calendar size={9} /> {movie.year}
+ </span>
+ ) : null}
+ </div>
+
+ <div className="absolute bottom-0 left-0 right-0 p-3">
  <h3 className="text-[#ebfff9] font-black font-mono uppercase text-[0.8rem] md:text-[0.95rem] leading-tight line-clamp-1">
  {movie.name}
  </h3>
+ <div className="flex items-center gap-1.5 mt-1">
+ <span className="text-[#7ef7c7] font-mono font-bold text-[0.62rem] md:text-[0.68rem] uppercase tracking-wider truncate">
+ {movie.episode_current || movie.lang || ''}
+ </span>
+ </div>
  </div>
  </div>
  </div>

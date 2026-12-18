@@ -15,31 +15,29 @@ import { ScanModal } from '@/components/ScanModal';
 import { StoryModal } from '@/components/StoryModal';
 import { NotificationModal } from '@/components/NotificationModal';
 import { WatchPartyPanel } from '@/components/WatchPartyPanel';
-import { getApiItems, isApiSuccess } from '@/lib/api';
+import { fetchHome, fetchMovies, getApiItems, isApiSuccess } from '@/lib/api';
 
 const MainContent = () => {
  const { theme, currentMovieSlug, setCurrentMovieSlug } = useAppContext();
 
  useEffect(() => {
  if (!currentMovieSlug) {
- // Fetch initial movie
- fetch('https://ophim1.com/v1/api/tim-kiem?keyword=overlord')
- .then(res => res.json())
+ // Phim nổi bật = mới cập nhật nhất từ KKPhim, fallback: hoạt hình
+ fetchHome(1)
  .then(data => {
  const items = getApiItems(data);
  if (isApiSuccess(data) && items.length > 0) {
  setCurrentMovieSlug(items[0].slug);
  } else {
- fetch('https://ophim1.com/v1/api/danh-sach/hoat-hinh?page=1')
- .then(res => res.json())
- .then(data => {
- const fallbackItems = getApiItems(data);
- if (isApiSuccess(data) && fallbackItems.length > 0) {
+ return fetchMovies('hoat-hinh', 1).then(fallback => {
+ const fallbackItems = getApiItems(fallback);
+ if (isApiSuccess(fallback) && fallbackItems.length > 0) {
  setCurrentMovieSlug(fallbackItems[0].slug);
  }
  });
  }
- });
+ })
+ .catch(() => {});
  }
  }, [currentMovieSlug, setCurrentMovieSlug]);
 

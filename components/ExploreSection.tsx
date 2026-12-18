@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Play, Loader2, Heart, Star } from 'lucide-react';
 import { useAppContext } from '@/lib/store';
-import { fetchMoviesByGenre, getApiItems, isApiSuccess } from '@/lib/api';
+import { fetchMoviesByGenre, getApiItems, isApiSuccess, normalizeMovies, onImgError } from '@/lib/api';
 
 const ALL_GENRES = [
  { name: 'Hành Động', slug: 'hanh-dong' }, { name: 'Tình Cảm', slug: 'tinh-cam' },
@@ -22,39 +22,30 @@ const ALL_GENRES = [
 
 export const MovieCard = ({ item, onClick }: { item: any, onClick: () => void }) => {
  const { favorites, toggleFavorite } = useAppContext();
- const [isHovered, setIsHovered] = useState(false);
  const [isImgLoaded, setIsImgLoaded] = useState(false);
- const hoverTimeout = useRef<NodeJS.Timeout | null>(null);
  const isLiked = favorites.some((f: any) => f.slug === item.slug);
-
- const handleMouseEnter = () => {
- hoverTimeout.current = setTimeout(() => {
- setIsHovered(true);
- }, 600); // 600ms delay before showing preview
- };
-
- const handleMouseLeave = () => {
- if (hoverTimeout.current) {
- clearTimeout(hoverTimeout.current);
- }
- setIsHovered(false);
- };
+ const rating = item.tmdb?.vote_average || item.imdb?.vote_average;
 
  return (
  <div 
- className="overflow-hidden transition-all cursor-pointer flex flex-col relative group select-none rounded-[24px] border border-[#7ef7c7]/15 bg-[#091613] shadow-[0_18px_34px_rgba(0,0,0,0.22)] hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(126,247,199,0.08)]" 
+ className="overflow-hidden transition-all cursor-pointer flex flex-col relative group select-none rounded-[24px] border border-[#7ef7c7]/15 bg-[#091613] shadow-[0_18px_34px_rgba(0,0,0,0.22)] hover:-translate-y-1.5 hover:shadow-[0_22px_44px_rgba(126,247,199,0.12)] hover:border-[#7ef7c7]/35 duration-300" 
  onClick={onClick}
- onMouseEnter={handleMouseEnter}
- onMouseLeave={handleMouseLeave}
  >
  <div className="relative w-full aspect-[4/5] md:aspect-[3/4] overflow-hidden bg-[#07130f] border-b border-[#7ef7c7]/10">
  
- <div className="absolute top-2.5 left-2.5 z-[15] pointer-events-none">
- <span className="bg-[#07130f]/95 border border-[#7ef7c7]/30 text-[#7ef7c7] text-[0.6rem] font-bold px-1.5 py-0.5 uppercase tracking-wider font-mono rounded-full">[ {item.quality || 'HQ'} ]</span>
+ <div className="absolute top-2.5 left-2.5 z-[15] pointer-events-none flex flex-col items-start gap-1.5">
+ <span className="bg-[#07130f]/95 border border-[#7ef7c7]/30 text-[#7ef7c7] text-[0.6rem] font-bold px-1.5 py-0.5 uppercase tracking-wider font-mono rounded-full">[ {item.quality || 'HD'} ]</span>
+ {rating ? (
+ <span className="flex items-center gap-1 bg-[#07130f]/90 border border-[#7ef7c7]/25 text-[#ebfff9] text-[0.6rem] font-bold px-1.5 py-0.5 rounded-full font-mono">
+ <Star size={9} className="fill-[#7ef7c7] text-[#7ef7c7]" /> {Number(rating).toFixed(1)}
+ </span>
+ ) : null}
  </div>
- <div className="absolute top-2.5 right-2.5 z-[15] pointer-events-none flex items-center justify-center w-6 h-6 bg-[#7ef7c7] border border-[#7ef7c7] rounded-full">
- <span className="text-[#07130f] font-black text-[0.95rem] leading-none">T</span>
+ {item.year ? (
+ <div className="absolute top-2.5 right-2.5 z-[15] pointer-events-none">
+ <span className="bg-[#07130f]/90 border border-[#7ef7c7]/25 text-[#ebfff9] text-[0.62rem] font-black px-2 py-1 rounded-full font-mono">{item.year}</span>
  </div>
+ ) : null}
 
  <div className="absolute inset-0 bg-[#7ef7c7]/12 z-[10] opacity-0 transition-opacity duration-300 group-hover:opacity-100 pointer-events-none"></div>
  
@@ -65,7 +56,7 @@ export const MovieCard = ({ item, onClick }: { item: any, onClick: () => void })
  </div>
 
  <button 
- className={`absolute bottom-3 right-3 z-[25] scale-90 md:scale-100 transition-all duration-300 w-8 h-8 rounded-full border border-[#7ef7c7]/30 flex items-center justify-center bg-[#07130f]/80 cursor-pointer ${isLiked ? 'text-[#7ef7c7]' : 'text-[#9abeb2] hover:text-[#7ef7c7]'}`}
+ className={`absolute bottom-3 right-3 z-[25] scale-90 md:scale-100 transition-all duration-300 w-8 h-8 rounded-full border border-[#7ef7c7]/30 flex items-center justify-center bg-[#07130f]/80 cursor-pointer opacity-0 group-hover:opacity-100 ${isLiked ? 'text-[#7ef7c7] opacity-100' : 'text-[#9abeb2] hover:text-[#7ef7c7]'}`}
  onClick={(e) => {
  e.stopPropagation();
  toggleFavorite(item);
@@ -76,39 +67,26 @@ export const MovieCard = ({ item, onClick }: { item: any, onClick: () => void })
  </button>
 
  {!isImgLoaded && (
- <div className="absolute inset-0 flex items-center justify-center bg-[#07130f] z-[1]">
- <div className="w-8 h-8 border-4 border-[#7ef7c7]/20 border-t-[#7ef7c7] rounded-full animate-spin"></div>
- </div>
+ <div className="absolute inset-0 bg-[linear-gradient(110deg,#07130f_20%,#0f2620_40%,#07130f_60%)] bg-[length:200%_100%] animate-[shimmer_1.4s_ease-in-out_infinite] z-[1]" />
  )}
 
  <img 
- src={`https://img.ophim.live/uploads/movies/${item.thumb_url}`} 
+ src={item.poster_url || item.thumb_url} 
  alt={item.name} 
  loading="lazy"
  onLoad={() => setIsImgLoaded(true)}
- className={`w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-110 relative z-[2] ${isHovered ? 'opacity-0' : isImgLoaded ? 'opacity-100' : 'opacity-0'}`} 
+ className={`w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-110 relative z-[2] ${isImgLoaded ? 'opacity-100' : 'opacity-0'}`} 
  onError={(e) => { 
- (e.target as HTMLImageElement).src = 'https://via.placeholder.com/200x300/07130f/7ef7c7'; 
+ onImgError(e);
  setIsImgLoaded(true);
  }} 
  />
- 
- {isHovered && (
- <video 
- src="https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" 
- autoPlay 
- muted 
- loop 
- playsInline
- className="w-full h-full object-cover absolute inset-0 z-0 animate-in fade-in duration-500"
- />
- )}
  </div>
  <div className="w-full p-3 flex flex-col gap-1 bg-[#091613] border-t border-[#7ef7c7]/10">
  <h3 className="text-[#ebfff9] font-black text-[0.92rem] leading-tight line-clamp-1 uppercase tracking-[0.08em]">{item.name}</h3>
- <div className="flex items-center justify-between text-[0.7rem] font-bold text-[#9abeb2] font-mono">
- <span className="flex items-center gap-1"><Star size={10} className="fill-[#7ef7c7] text-[#7ef7c7]" /> {item.tmdb?.vote_average || '4.5'}</span>
- <span>• {Math.floor(Math.random() * 20 + 2)}M+</span>
+ <div className="flex items-center justify-between text-[0.7rem] font-bold text-[#9abeb2] font-mono gap-2">
+ <span className="truncate text-[#7ef7c7]">{item.episode_current || item.lang || item.origin_name || ''}</span>
+ {item.time ? <span className="whitespace-nowrap text-[0.65rem]">{item.time}</span> : null}
  </div>
  </div>
  </div>
@@ -117,9 +95,11 @@ export const MovieCard = ({ item, onClick }: { item: any, onClick: () => void })
 
 export const MovieCardSkeleton = () => {
  return (
- <div className="bg-[var(--terminal-panel)] border border-[var(--terminal-border)] shadow-[0_10px_30px_rgba(0,0,0,0.18)] rounded-[16px] flex flex-col relative w-full aspect-[4/5] md:aspect-[3/4] overflow-hidden">
- <div className="absolute inset-0 bg-[var(--terminal-bg-2)] flex items-center justify-center">
- <div className="w-8 h-8 border-4 border-[var(--terminal-border)] border-t-[var(--terminal-green)] rounded-full animate-spin"></div>
+ <div className="bg-[var(--terminal-panel)] border border-[var(--terminal-border)] shadow-[0_10px_30px_rgba(0,0,0,0.18)] rounded-[24px] flex flex-col relative w-full overflow-hidden">
+ <div className="w-full aspect-[4/5] md:aspect-[3/4] bg-[linear-gradient(110deg,var(--terminal-bg-2)_20%,var(--terminal-border-soft)_40%,var(--terminal-bg-2)_60%)] bg-[length:200%_100%] animate-[shimmer_1.4s_ease-in-out_infinite]" />
+ <div className="p-3 flex flex-col gap-2">
+ <div className="h-3.5 w-4/5 rounded-full bg-[linear-gradient(110deg,var(--terminal-bg-2)_20%,var(--terminal-border-soft)_40%,var(--terminal-bg-2)_60%)] bg-[length:200%_100%] animate-[shimmer_1.4s_ease-in-out_infinite]" />
+ <div className="h-3 w-2/5 rounded-full bg-[linear-gradient(110deg,var(--terminal-bg-2)_20%,var(--terminal-border-soft)_40%,var(--terminal-bg-2)_60%)] bg-[length:200%_100%] animate-[shimmer_1.4s_ease-in-out_infinite]" />
  </div>
  </div>
  );
@@ -151,7 +131,7 @@ export const ExploreSection = () => {
  const data = await fetchMoviesByGenre(currentTabSlug, apiPage);
  const items = getApiItems(data);
  if (isApiSuccess(data) && items.length > 0) {
- setMovies(prev => [...prev, ...items]);
+ setMovies(prev => [...prev, ...normalizeMovies(items)]);
  setApiPage(prev => prev + 1);
  } else {
  setHasMoreData(false);

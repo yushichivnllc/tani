@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Play, Heart, List, Share2, ChevronUp, CheckCircle } from 'lucide-react';
 import { useAppContext } from '@/lib/store';
+import { fetchMovieDetails, fetchMovies, getApiItems, getPagination, isApiSuccess, resolveImage, FALLBACK_POSTER } from '@/lib/api';
 
 export const StoryModal = () => {
   const { isStoryModeOpen, setIsStoryModeOpen, favorites, toggleFavorite, setCurrentMovieSlug, addToHistory, updateHistoryProgress } = useAppContext();
@@ -21,22 +22,18 @@ export const StoryModal = () => {
     if (isLoading) return;
     setIsLoading(true);
     try {
-      const initRes = await fetch(`https://ophim1.com/v1/api/danh-sach/hoat-hinh?page=1`);
-      const initData = await initRes.json();
-      const totalPages = initData.data?.params?.pagination?.totalPages || 10;
+      const initData = await fetchMovies('hoat-hinh', 1);
+      const totalPages = getPagination(initData)?.totalPages || 10;
       const randomPage = Math.floor(Math.random() * Math.min(totalPages, 50)) + 1;
 
-      const listRes = await fetch(`https://ophim1.com/v1/api/danh-sach/hoat-hinh?page=${randomPage}`);
-      const listData = await listRes.json();
-      if (listData.status === 'success') {
-        const items = listData.data.items.sort(() => 0.5 - Math.random()).slice(0, count);
+      const listData = await fetchMovies('hoat-hinh', randomPage);
+      if (isApiSuccess(listData)) {
+        const items = getApiItems(listData).sort(() => 0.5 - Math.random()).slice(0, count);
         const newStories: any[] = [];
         for (const item of items) {
-          const detailRes = await fetch(`https://ophim1.com/phim/${item.slug}`);
-          const detailData = await detailRes.json();
-          if (detailData.status && detailData.episodes[0]?.server_data.length > 0) {
-            const m = detailData.movie;
-            const eps = detailData.episodes[0].server_data;
+          const { movie: m, episodes: servers } = await fetchMovieDetails(item.slug);
+          const eps = servers[0]?.server_data || [];
+          if (m && eps.length > 0) {
             const firstEpIndex = 0;
             const firstEp = eps[firstEpIndex];
 

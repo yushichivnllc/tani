@@ -3,6 +3,7 @@
 import React from 'react';
 import { Play } from 'lucide-react';
 import { useAppContext } from '@/lib/store';
+import { resolveImage, FALLBACK_POSTER, onImgError } from '@/lib/api';
 
 export const ContinueWatching = () => {
  const { history, setCurrentMovieSlug } = useAppContext();
@@ -36,10 +37,18 @@ export const ContinueWatching = () => {
  >
  <div className="relative w-full aspect-[16/9] overflow-hidden bg-[#07130f] border-b border-[#7ef7c7]/10">
  <img 
- src={item.snapshot || `https://img.ophim.live/uploads/movies/${item.thumb_url}`} 
+ src={item.snapshot || resolveImage(item.thumb_url) || FALLBACK_POSTER} 
  alt={item.name} 
  className="w-full h-full object-cover transition-all duration-700 ease-[cubic-bezier(0.25,0.8,0.25,1)] group-hover:scale-110" 
- onError={(e) => { (e.target as HTMLImageElement).src = `https://img.ophim.live/uploads/movies/${item.thumb_url}`; }} 
+ onError={(e) => { 
+ const img = e.currentTarget;
+ if (!img.dataset.fallback && item.thumb_url && img.src !== resolveImage(item.thumb_url)) {
+ img.dataset.fallback = '1';
+ img.src = resolveImage(item.thumb_url) || FALLBACK_POSTER;
+ } else {
+ onImgError(e);
+ }
+ }} 
  />
  
  <div className="absolute inset-0 bg-[#7ef7c7]/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100 z-10 pointer-events-none"></div>
