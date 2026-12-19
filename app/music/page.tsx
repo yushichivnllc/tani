@@ -95,12 +95,9 @@ function KaraVideo({
     const v = vidRef.current;
     if (!v) return;
     if (active && !failed) {
-      v.play()
-        .then(() => setPlaying(true))
-        .catch(() => setPlaying(false));
+      v.play().catch(() => undefined);
     } else {
       v.pause();
-      setPlaying(false);
     }
   }, [active, failed, mode]);
 
@@ -118,12 +115,9 @@ function KaraVideo({
       // bấm phát là thao tác rõ ràng của người dùng → bật tiếng luôn
       if (muted) onToggleMute();
       v.muted = false;
-      v.play()
-        .then(() => setPlaying(true))
-        .catch(() => undefined);
+      v.play().catch(() => undefined);
     } else {
       v.pause();
-      setPlaying(false);
     }
   };
 
@@ -141,6 +135,8 @@ function KaraVideo({
           playsInline
           preload={active ? 'metadata' : 'none'}
           onClick={togglePlay}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
           onError={() => {
             if (mode === 'cors') setMode('plain');
             else {
@@ -244,12 +240,11 @@ function Slide({
 
   return (
     <div className="h-full w-full shrink-0 snap-start">
-      {/* thẻ bài hát: trên bo tròn, dưới vuông */}
-      <div className="flex h-full w-full flex-col overflow-hidden rounded-t-[36px] bg-black">
-        {/* vùng video */}
-        <div className="relative min-h-0 flex-1">
-          <KaraVideo kara={kara} active={active} muted={muted} onToggleMute={onToggleMute} />
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/65 via-black/20 to-transparent" />
+      {/* thẻ bài hát: video full kích thước, thanh thông tin phủ dưới cùng */}
+      <div className="relative h-full w-full overflow-hidden rounded-t-[36px] bg-black">
+        <KaraVideo kara={kara} active={active} muted={muted} onToggleMute={onToggleMute} />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/65 via-black/20 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
           {/* top-left identity */}
           <div className="absolute left-5 top-5 z-10 flex items-center gap-2">
             <span className="flex h-9 items-center gap-2 rounded-full border border-white/12 bg-black/45 px-3.5 text-[11px] font-semibold text-white/85 backdrop-blur">
@@ -260,10 +255,9 @@ function Slide({
               Bài {index + 1}/{total}
             </span>
           </div>
-        </div>
 
-        {/* thanh thông tin vuông dưới cùng */}
-        <div className="shrink-0 border-t border-white/10 bg-[#111211] px-5 py-4 sm:px-6">
+        {/* thanh thông tin vuông phủ dưới cùng */}
+        <div className="absolute inset-x-0 bottom-0 z-10 border-t border-white/10 bg-[rgba(10,10,10,0.62)] px-5 py-4 backdrop-blur-xl sm:px-6">
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
               <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug tracking-[-0.01em] text-white">
@@ -442,7 +436,7 @@ function FavPanel({
   );
 }
 
-/* ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------------------------------------------------ */
 
 function MusicFeed() {
   const [items, setItems] = useState<Kara[]>([]);
@@ -623,7 +617,7 @@ function MusicFeed() {
       </div>
 
       {/* feed dọc */}
-      <div className="relative h-[min(72vh,780px)] min-h-[460px] overflow-hidden rounded-[28px] border border-black/25 bg-[#0b0b0b] shadow-[0_28px_80px_rgba(10,10,9,0.16)]">
+      <div className="relative h-[calc(100vh-320px)] min-h-[520px] max-h-[920px] overflow-hidden rounded-[28px] border border-black/25 bg-[#0b0b0b] shadow-[0_28px_80px_rgba(10,10,9,0.16)]">
         {error && items.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-4 px-8 text-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/10 bg-white/5">
