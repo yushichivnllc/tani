@@ -29,35 +29,35 @@ export const MovieCard = ({ item, onClick }: { item: any, onClick: () => void })
 
   return (
     <div 
-      className={`flex flex-col relative group select-none rounded-[22px] overflow-hidden shadow-[0_12px_30px_rgba(70,130,50,0.12)] transition-transform duration-300 hover:-translate-y-1.5 cursor-pointer ${tint}`}
+      className={`flex flex-col relative group select-none rounded-[22px] overflow-hidden shadow-[0_12px_30px_rgba(0,0,0,0.12)] transition-transform duration-300 hover:-translate-y-1.5 cursor-pointer ${tint}`}
       onClick={onClick}
     >
       <div className="relative w-full aspect-[4/5] md:aspect-[3/4] overflow-hidden rounded-[16px] m-2.5 mb-0">
 
         {/* 1 chip duy nhất: điểm đánh giá */}
         {rating ? (
-          <span className="absolute top-3 right-3 z-[15] flex items-center gap-1 sticker text-[0.72rem] font-extrabold px-2.5 py-1 text-[var(--terminal-ink)]">
-            <Star size={10} className="fill-[#ffd84d] text-[#ffd84d]" /> {Number(rating).toFixed(1)}
+          <span className="absolute top-3 right-3 z-[15] flex items-center gap-1 bg-[#171716] text-white text-[0.72rem] font-bold px-2.5 py-1 rounded-full shadow-[0_8px_20px_rgba(0,0,0,0.3)]">
+            <Star size={10} className="fill-[#c6f432] text-[#c6f432]" /> {Number(rating).toFixed(1)}
           </span>
         ) : null}
 
-        <div className="absolute inset-0 bg-[#213520]/25 z-[10] opacity-0 transition-opacity duration-300 group-hover:opacity-100 pointer-events-none"></div>
+        <div className="absolute inset-0 bg-[#111211]/25 z-[10] opacity-0 transition-opacity duration-300 group-hover:opacity-100 pointer-events-none"></div>
 
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[20] opacity-0 group-hover:opacity-100 transition-all duration-300 scale-75 group-hover:scale-100 pointer-events-none">
-          <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-[0_14px_32px_rgba(34,48,32,0.3)]">
-            <Play size={19} className="fill-[#42c24e] text-[#42c24e] ml-0.5" />
+          <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-[0_14px_32px_rgba(0,0,0,0.3)]">
+            <Play size={19} className="fill-[#111211] text-[#111211] ml-0.5" />
           </div>
         </div>
 
         <button 
-          className={`absolute bottom-3 right-3 z-[25] transition-all duration-300 w-9 h-9 rounded-full flex items-center justify-center bg-white/90 shadow-[0_8px_20px_rgba(34,48,32,0.18)] cursor-pointer opacity-0 group-hover:opacity-100 ${isLiked ? 'text-[#ff5a5f] opacity-100' : 'text-[#6f8264] hover:text-[#ff5a5f]'}`}
+          className={`absolute bottom-3 right-3 z-[25] transition-all duration-300 w-9 h-9 rounded-full flex items-center justify-center bg-white/90 shadow-[0_8px_20px_rgba(0,0,0,0.18)] cursor-pointer opacity-0 group-hover:opacity-100 ${isLiked ? 'text-[#ff4d4f] opacity-100' : 'text-[#8a8a84] hover:text-[#ff4d4f]'}`}
           onClick={(e) => {
             e.stopPropagation();
             toggleFavorite(item);
           }}
           title={isLiked ? "Bỏ Lưu" : "Lưu Phim"}
         >
-          <Heart size={15} className={isLiked ? "fill-[#ff5a5f]" : ""} />
+          <Heart size={15} className={isLiked ? "fill-[#ff4d4f]" : ""} />
         </button>
 
         {!isImgLoaded && (
@@ -91,7 +91,7 @@ export const MovieCard = ({ item, onClick }: { item: any, onClick: () => void })
 
 export const MovieCardSkeleton = () => {
   return (
-    <div className="bg-white rounded-[24px] flex flex-col relative w-full overflow-hidden shadow-[0_14px_34px_rgba(70,130,50,0.08)]">
+    <div className="bg-white rounded-[24px] flex flex-col relative w-full overflow-hidden shadow-[0_14px_34px_rgba(0,0,0,0.08)]">
       <div className="w-full aspect-[4/5] md:aspect-[3/4] shimmer" />
       <div className="px-4 py-3.5 flex flex-col gap-2">
         <div className="h-3.5 w-4/5 rounded-full shimmer" />
@@ -194,10 +194,10 @@ export const ExploreSection = () => {
             className="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group/tab"
             onClick={() => handleTabClick(g.slug)}
           >
-            <span className={`text-[0.95rem] whitespace-nowrap transition-colors ${currentTabSlug === g.slug ? 'text-[#213520] font-extrabold' : 'text-[#6f8264] font-bold group-hover/tab:text-[#213520]'}`}>
+            <span className={`text-[0.95rem] whitespace-nowrap transition-colors ${currentTabSlug === g.slug ? 'text-[#111211] font-extrabold' : 'text-[#8a8a84] font-bold group-hover/tab:text-[#111211]'}`}>
               {g.name}
             </span>
-            <span className={`w-1.5 h-1.5 rounded-full transition-all ${currentTabSlug === g.slug ? 'bg-[#42c24e]' : 'bg-transparent'}`}></span>
+            <span className={`w-1.5 h-1.5 rounded-full transition-all ${currentTabSlug === g.slug ? 'bg-[#c6f432]' : 'bg-transparent'}`}></span>
           </button>
         ))}
       </div>
@@ -219,7 +219,7 @@ export const ExploreSection = () => {
       </div>
 
       {movies.length > 0 && isFetching && (
-        <div className="text-center py-10 text-[#42c24e] font-extrabold text-[0.95rem]">
+        <div className="text-center py-10 text-[#111211] font-extrabold text-[0.95rem]">
           <Loader2 size={22} className="animate-spin inline-block mr-2.5 align-middle" /> Đang tải thêm...
         </div>
       )}

@@ -26,7 +26,7 @@ export const Sidebar = () => {
   return (
     <aside className="fixed top-0 left-0 w-[104px] h-screen flex flex-col py-7 z-50 items-center max-lg:-translate-x-full transition-transform duration-300">
       {/* logo */}
-      <Link href="/" className="w-12 h-12 rounded-[16px] bg-[#223020] text-white flex items-center justify-center font-black text-xl shadow-[0_12px_28px_rgba(34,48,32,0.25)] mb-7">
+      <Link href="/" className="w-12 h-12 rounded-[16px] bg-[#171716] text-white flex items-center justify-center font-black text-xl shadow-[0_12px_28px_rgba(0,0,0,0.25)] mb-7">
         t
       </Link>
 
@@ -37,7 +37,7 @@ export const Sidebar = () => {
           const isActive = item.id === 'home' ? pathname === '/' : pathname.startsWith(item.href.split('#')[0] || '/');
           return (
             <Link key={item.id} href={item.href} className="flex flex-col items-center gap-1.5 group">
-              <span className={`tile ${item.tile} w-[52px] h-[52px] ${isActive ? 'ring-4 ring-white/80 scale-105' : 'opacity-80 group-hover:opacity-100'}`}>
+              <span className={`tile ${item.tile} w-[52px] h-[52px] ${isActive ? 'ring-2 ring-[#111211]/70 scale-105' : 'opacity-80 group-hover:opacity-100'}`}>
                 <Icon size={22} strokeWidth={2.4} />
               </span>
               <span className="text-[10px] font-extrabold text-[var(--terminal-ink-muted)] tracking-wide">{item.label}</span>
@@ -68,11 +68,11 @@ export const Sidebar = () => {
         <button
           onClick={toggleTheme}
           title={theme === 'dark' ? 'Chế độ sáng' : 'Chế độ đêm'}
-          className="w-11 h-11 rounded-full bg-white shadow-[0_10px_24px_rgba(70,130,50,0.14)] flex items-center justify-center text-[var(--terminal-ink)] hover:-translate-y-0.5 transition-transform cursor-pointer"
+          className="w-11 h-11 rounded-full bg-white shadow-[0_10px_24px_rgba(0,0,0,0.14)] flex items-center justify-center text-[var(--terminal-ink)] hover:-translate-y-0.5 transition-transform cursor-pointer"
         >
           {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
         </button>
-        <button onClick={() => openSidePanel('fav')} className="w-11 h-11 rounded-full overflow-hidden shadow-[0_10px_24px_rgba(70,130,50,0.14)] bg-white flex items-center justify-center text-[var(--terminal-ink-muted)] cursor-pointer hover:-translate-y-0.5 transition-transform">
+        <button onClick={() => openSidePanel('fav')} className="w-11 h-11 rounded-full overflow-hidden shadow-[0_10px_24px_rgba(0,0,0,0.14)] bg-white flex items-center justify-center text-[var(--terminal-ink-muted)] cursor-pointer hover:-translate-y-0.5 transition-transform">
           {userProfile?.avatar ? <img src={userProfile.avatar} alt="Avatar" className="w-full h-full object-cover" /> : <User size={19} />}
         </button>
       </div>

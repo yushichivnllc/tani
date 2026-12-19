@@ -27,9 +27,11 @@ function formatTime(seconds: number): string {
 function useDigitalClock() {
   const [time, setTime] = useState<Date | null>(null);
   useEffect(() => {
-    setTime(new Date());
-    const t = setInterval(() => setTime(new Date()), 1000);
-    return () => clearInterval(t);
+    let mounted = true;
+    const tick = () => { if (mounted) setTime(new Date()); };
+    const raf = requestAnimationFrame(tick);
+    const t = setInterval(tick, 1000);
+    return () => { mounted = false; cancelAnimationFrame(raf); clearInterval(t); };
   }, []);
   return time;
 }
@@ -77,7 +79,7 @@ export const MusicDashboard = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.1 }}
-            className="border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] p-4 flex flex-col gap-2 shadow-[0_10px_30px_rgba(70,130,50,0.11)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(70,130,50,0.09)] transition-all"
+            className="border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] p-4 flex flex-col gap-2 shadow-[0_10px_30px_rgba(0,0,0,0.11)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(0,0,0,0.09)] transition-all"
           >
             <div className="flex items-center gap-2" style={{ color: 'var(--terminal-cyan)' }}>
               {stat.icon}
@@ -95,7 +97,7 @@ export const MusicDashboard = () => {
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="border border-[var(--terminal-border-strong)] shadow-[0_12px_36px_rgba(70,130,50,0.12)] bg-[var(--terminal-panel)] relative overflow-hidden flex flex-col h-full min-h-[360px]"
+          className="border border-[var(--terminal-border-strong)] shadow-[0_12px_36px_rgba(0,0,0,0.12)] bg-[var(--terminal-panel)] relative overflow-hidden flex flex-col h-full min-h-[360px]"
         >
           {/* Background pattern */}
           <div
@@ -111,7 +113,7 @@ export const MusicDashboard = () => {
             <div className="flex items-center justify-center pt-4">
               <div className="relative">
                 <motion.div
-                  className="w-48 h-48 rounded-full overflow-hidden border border-[var(--terminal-border-strong)] shadow-[0_10px_30px_rgba(70,130,50,0.11)] bg-[var(--terminal-panel)]"
+                  className="w-48 h-48 rounded-full overflow-hidden border border-[var(--terminal-border-strong)] shadow-[0_10px_30px_rgba(0,0,0,0.11)] bg-[var(--terminal-panel)]"
                   style={{ rotate: vinylAngle }}
                 >
                   {currentTrack ? (
@@ -130,7 +132,7 @@ export const MusicDashboard = () => {
             </div>
 
             {/* Track Info */}
-            <div className="text-center bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] p-3 shadow-[0_6px_16px_rgba(70,130,50,0.09)]">
+            <div className="text-center bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] p-3 shadow-[0_6px_16px_rgba(0,0,0,0.09)]">
               <h2 className="text-xl font-black truncate tracking-tight text-[var(--terminal-ink)]">
                 {currentTrack?.title || '— Chưa phát bài nào —'}
               </h2>
@@ -143,7 +145,7 @@ export const MusicDashboard = () => {
             <div className="flex items-center justify-center gap-4">
               <motion.button
                 onClick={toggleShuffle}
-                className="p-3 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(70,130,50,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                className="p-3 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(0,0,0,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
                 style={{ background: isShuffle ? accentColor : 'var(--terminal-panel)', color: isShuffle ? 'var(--terminal-bg-2)' : 'var(--terminal-ink)' }}
               >
                 <Shuffle size={20} />
@@ -151,7 +153,7 @@ export const MusicDashboard = () => {
 
               <motion.button
                 onClick={togglePlay}
-                className="w-16 h-16 rounded-full border border-[var(--terminal-border-strong)] flex items-center justify-center shadow-[0_10px_30px_rgba(70,130,50,0.11)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-shadow"
+                className="w-16 h-16 rounded-full border border-[var(--terminal-border-strong)] flex items-center justify-center shadow-[0_10px_30px_rgba(0,0,0,0.11)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-shadow"
                 style={{ background: accentColor, color: 'var(--terminal-bg-2)' }}
               >
                 <AnimatePresence mode="wait">
@@ -167,7 +169,7 @@ export const MusicDashboard = () => {
 
               <motion.button
                 onClick={toggleLoop}
-                className="p-3 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(70,130,50,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                className="p-3 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(0,0,0,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
                 style={{ background: isLoop ? accentColor : 'var(--terminal-panel)', color: isLoop ? 'var(--terminal-bg-2)' : 'var(--terminal-ink)' }}
               >
                 {isLoop ? <Repeat1 size={20} /> : <Repeat size={20} />}
@@ -181,7 +183,7 @@ export const MusicDashboard = () => {
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.2 }}
-          className="border border-[var(--terminal-border-strong)] shadow-[0_12px_36px_rgba(70,130,50,0.12)] bg-[var(--terminal-panel)] p-6 flex flex-col items-center justify-center gap-6"
+          className="border border-[var(--terminal-border-strong)] shadow-[0_12px_36px_rgba(0,0,0,0.12)] bg-[var(--terminal-panel)] p-6 flex flex-col items-center justify-center gap-6"
         >
           <div className="flex items-center gap-2 text-[var(--terminal-ink)] bg-[var(--terminal-bg-2)] px-4 py-2 border border-[var(--terminal-border-strong)]">
             <Clock size={16} />
@@ -198,7 +200,7 @@ export const MusicDashboard = () => {
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 10 }}
-                    className="border border-[var(--terminal-border-strong)] shadow-[0_10px_30px_rgba(70,130,50,0.11)] px-5 py-4 min-w-[80px] text-center font-black text-5xl md:text-6xl tabular-nums text-white"
+                    className="border border-[var(--terminal-border-strong)] shadow-[0_10px_30px_rgba(0,0,0,0.11)] px-5 py-4 min-w-[80px] text-center font-black text-5xl md:text-6xl tabular-nums text-white"
                     style={{ background: accentColor }}
                   >
                     {unit}
@@ -229,14 +231,14 @@ export const MusicDashboard = () => {
           {/* Quick Actions */}
           <div className="flex gap-4 w-full mt-2">
             <motion.button
-              className="flex-1 py-3 border border-[var(--terminal-border-strong)] text-sm font-black  shadow-[0_6px_16px_rgba(70,130,50,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all text-white"
+              className="flex-1 py-3 border border-[var(--terminal-border-strong)] text-sm font-black  shadow-[0_6px_16px_rgba(0,0,0,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all text-white"
               style={{ background: accentColor }}
               onClick={() => setIsAddTxtOpen(true)}
             >
               + Thêm Nhạc
             </motion.button>
             <motion.button
-              className="flex-1 py-3 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] text-sm font-black  shadow-[0_6px_16px_rgba(70,130,50,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
+              className="flex-1 py-3 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] text-sm font-black  shadow-[0_6px_16px_rgba(0,0,0,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
               onClick={() => setIsCreatePlaylistOpen(true)}
             >
               + Playlist
@@ -251,7 +253,7 @@ export const MusicDashboard = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="border border-[var(--terminal-border-strong)] shadow-[0_10px_30px_rgba(70,130,50,0.11)] bg-[var(--terminal-panel)] p-6"
+          className="border border-[var(--terminal-border-strong)] shadow-[0_10px_30px_rgba(0,0,0,0.11)] bg-[var(--terminal-panel)] p-6"
         >
           <h3 className="text-lg font-black mb-4 flex items-center gap-2  text-[var(--terminal-ink)]">
             <Heart size={20} fill={accentColor} color="var(--terminal-bg-2)" strokeWidth={2} />
@@ -271,7 +273,7 @@ export const MusicDashboard = () => {
                 }}
                 onClick={() => playTrack(track.id, tracks.map(t => t.id))}
               >
-                <div className="w-12 h-12 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(70,130,50,0.09)] bg-[var(--terminal-panel)] overflow-hidden shrink-0">
+                <div className="w-12 h-12 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(0,0,0,0.09)] bg-[var(--terminal-panel)] overflow-hidden shrink-0">
                   <img src={track.thumbnail} alt="" className="w-full h-full object-cover grayscale-[20%] contrast-125" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -279,7 +281,7 @@ export const MusicDashboard = () => {
                   <div className="text-xs font-bold opacity-70 truncate text-[var(--terminal-ink)]">{track.artist}</div>
                 </div>
                 {currentTrackId === track.id && isPlaying && (
-                  <div className="flex items-end gap-1 h-6 shrink-0 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] p-1 shadow-[0_6px_16px_rgba(70,130,50,0.09)]">
+                  <div className="flex items-end gap-1 h-6 shrink-0 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] p-1 shadow-[0_6px_16px_rgba(0,0,0,0.09)]">
                     {[1, 2, 3].map((_, bi) => (
                       <motion.div
                         key={bi}

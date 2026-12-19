@@ -59,7 +59,7 @@ export const WatchPartyPanel = () => {
   const closePanel = () => setIsWatchPartyOpen(false);
 
   const baseBtn =
-    'px-6 py-3.5 rounded-[14px] border font-black font-mono  transition-all flex items-center justify-center gap-2 shadow-[0_4px_16px_rgba(70,130,50,0.10)] hover:-translate-y-0.5 hover:shadow-[0_0_24px_rgba(66,194,78,0.12)]';
+    'px-6 py-3.5 rounded-[14px] border font-black font-mono  transition-all flex items-center justify-center gap-2 shadow-[0_4px_16px_rgba(0,0,0,0.10)] hover:-translate-y-0.5 hover:shadow-[0_0_24px_rgba(198,244,50,0.12)]';
 
   return (
     <>
@@ -69,7 +69,7 @@ export const WatchPartyPanel = () => {
       ></div>
 
       <aside
-        className={`fixed top-0 right-0 w-[420px] max-md:w-full h-screen bg-[var(--terminal-panel)] border-l border-[var(--terminal-border-strong)] z-[2001] transform transition-transform duration-400 flex flex-col shadow-[-8px_0_24px_rgba(70,130,50,0.15)] ${isWatchPartyOpen ? 'translate-x-0' : 'translate-x-full'}`}
+        className={`fixed top-0 right-0 w-[420px] max-md:w-full h-screen bg-[var(--terminal-panel)] border-l border-[var(--terminal-border-strong)] z-[2001] transform transition-transform duration-400 flex flex-col shadow-[-8px_0_24px_rgba(0,0,0,0.15)] ${isWatchPartyOpen ? 'translate-x-0' : 'translate-x-full'}`}
       >
         <div className="flex flex-col p-6 md:p-8 relative overflow-hidden border-b border-[var(--terminal-border)]">
           <div
@@ -96,13 +96,13 @@ export const WatchPartyPanel = () => {
             <div className="mt-8 flex gap-3 relative z-10">
               <button
                 onClick={copyInviteLink}
-                className={`${baseBtn} ${isCopied ? 'bg-[var(--terminal-green)] text-white' : 'bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] border-[var(--terminal-border-strong)] hover:bg-[var(--terminal-green)] hover:text-white'}`}
+                className={`${baseBtn} ${isCopied ? 'bg-[var(--terminal-green)] text-[#111211]' : 'bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] border-[var(--terminal-border-strong)] hover:bg-[var(--terminal-green)] hover:text-[#111211]'}`}
               >
                 {isCopied ? <><Check size={18} /> ĐÃ LẤY ID KÌA!</> : <><Copy size={18} /> COPY ID CỦA RẠP</>}
               </button>
               <button
                 onClick={leaveRoom}
-                className="w-[50px] shrink-0 border border-[var(--terminal-border-strong)] rounded-[14px] bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] hover:bg-[var(--terminal-green)] hover:text-white transition-all flex items-center justify-center shadow-[0_4px_16px_rgba(70,130,50,0.10)]"
+                className="w-[50px] shrink-0 border border-[var(--terminal-border-strong)] rounded-[14px] bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] hover:bg-[var(--terminal-green)] hover:text-[#111211] transition-all flex items-center justify-center shadow-[0_4px_16px_rgba(0,0,0,0.10)]"
               >
                 <LogOut size={20} />
               </button>
@@ -127,7 +127,7 @@ export const WatchPartyPanel = () => {
               </div>
             ) : (
               <div className="w-full flex flex-col items-center">
-                <div className="w-28 h-28 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[22px] flex items-center justify-center mb-8 shadow-[0_8px_28px_rgba(70,130,50,0.15)] text-[var(--terminal-green)] relative">
+                <div className="w-28 h-28 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[22px] flex items-center justify-center mb-8 shadow-[0_8px_28px_rgba(0,0,0,0.15)] text-[var(--terminal-green)] relative">
                   <Users size={48} className="relative z-10" />
                 </div>
                 <h3 className="text-[1.6rem] font-black font-mono  text-[var(--terminal-green)] mb-3">[ KÉO NHAU CÙNG XEM ]</h3>
@@ -135,7 +135,7 @@ export const WatchPartyPanel = () => {
 
                 <button
                   onClick={handleCreateRoom}
-                  className={`${baseBtn} w-full bg-[var(--terminal-green)] text-white hover:bg-[var(--terminal-cyan)] hover:text-white`}
+                  className={`${baseBtn} w-full bg-[var(--terminal-green)] text-[#111211] hover:bg-[var(--terminal-cyan)] hover:text-[#111211]`}
                 >
                   <span className="relative z-10 flex items-center justify-center gap-2"><Sparkles size={18} /> TẠO RẠP CỦA RIÊNG MÌNH</span>
                 </button>
@@ -157,7 +157,7 @@ export const WatchPartyPanel = () => {
                   <button
                     type="submit"
                     disabled={!joinId.trim()}
-                    className="absolute right-2 top-2 bottom-2 px-5 bg-[var(--terminal-green)] text-white rounded-[12px] font-extrabold text-[0.9rem] transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="absolute right-2 top-2 bottom-2 px-5 bg-[var(--terminal-green)] text-[#111211] rounded-[12px] font-extrabold text-[0.9rem] transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     VÀO NGAY
                   </button>
@@ -169,7 +169,7 @@ export const WatchPartyPanel = () => {
           <>
             <div className="flex-1 overflow-y-auto p-6 md:px-8 custom-scrollbar flex flex-col gap-6 relative z-10 bg-[var(--terminal-bg-2)]/10">
               <div className="text-center w-full my-4">
-                <span className="text-[0.75rem] font-bold font-mono text-[var(--terminal-muted)] border border-[var(--terminal-border)] shadow-[0_2px_8px_rgba(70,130,50,0.10)] px-4 py-1.5 rounded-[9999px] ">
+                <span className="text-[0.75rem] font-bold font-mono text-[var(--terminal-muted)] border border-[var(--terminal-border)] shadow-[0_2px_8px_rgba(0,0,0,0.10)] px-4 py-1.5 rounded-[9999px] ">
                   {isHost ? 'Rạp phim của Host' : 'Đã vào rạp thành công'}
                 </span>
               </div>
@@ -178,14 +178,14 @@ export const WatchPartyPanel = () => {
                 const isSelf = msg.senderId === peerId;
                 return (
                   <div key={idx} className={`flex gap-3 max-w-[85%] ${isSelf ? 'ml-auto flex-row-reverse' : ''}`}>
-                    <img src={msg.avatar} alt="Ava" className="w-10 h-10 border border-[var(--terminal-border)] shadow-[0_0_10px_rgba(70,130,50,0.10)] rounded-[14px] object-cover shrink-0 z-10 grayscale contrast-125" />
+                    <img src={msg.avatar} alt="Ava" className="w-10 h-10 border border-[var(--terminal-border)] shadow-[0_0_10px_rgba(0,0,0,0.10)] rounded-[14px] object-cover shrink-0 z-10 grayscale contrast-125" />
                     <div className={`flex flex-col gap-1.5 ${isSelf ? 'items-end' : 'items-start'}`}>
                       <div className="flex items-center gap-2 px-1">
                         <span className="text-[0.75rem] font-black font-mono  text-[var(--terminal-ink)]">{msg.user}</span>
                         <span className="text-[0.7rem] font-bold font-mono text-[var(--terminal-muted)]">[{msg.time}]</span>
                       </div>
                       <div
-                        className={`px-4 py-3 text-[0.95rem] font-bold font-mono leading-[1.5] relative break-words border shadow-[0_0_12px_rgba(70,130,50,0.08)] rounded-[18px] transition-colors ${isSelf ? 'bg-[var(--terminal-green)] text-white border-[var(--terminal-green)]' : 'bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] border-[var(--terminal-border)]'}`}
+                        className={`px-4 py-3 text-[0.95rem] font-bold font-mono leading-[1.5] relative break-words border shadow-[0_0_12px_rgba(0,0,0,0.08)] rounded-[18px] transition-colors ${isSelf ? 'bg-[var(--terminal-green)] text-[#111211] border-[var(--terminal-green)]' : 'bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] border-[var(--terminal-border)]'}`}
                       >
                         {msg.text}
                       </div>
@@ -198,10 +198,10 @@ export const WatchPartyPanel = () => {
 
             <div className="p-4 pb-6 md:p-6 md:pb-8 bg-[var(--terminal-bg-2)]/30 border-t border-[var(--terminal-border)] relative z-20">
               <form
-                className="flex items-center gap-2 bg-[var(--terminal-bg-2)]/50 rounded-[18px] p-2 border border-[var(--terminal-border)] focus-within:border-[var(--terminal-green)] focus-within:shadow-[0_0_24px_rgba(66,194,78,0.12)] transition-all"
+                className="flex items-center gap-2 bg-[var(--terminal-bg-2)]/50 rounded-[18px] p-2 border border-[var(--terminal-border)] focus-within:border-[var(--terminal-green)] focus-within:shadow-[0_0_24px_rgba(198,244,50,0.12)] transition-all"
                 onSubmit={handleSendMessage}
               >
-                <button type="button" className="w-10 h-10 flex items-center justify-center text-[var(--terminal-green)] border border-[var(--terminal-border)] hover:bg-[var(--terminal-green)] hover:text-white transition-all rounded-[14px] shrink-0">
+                <button type="button" className="w-10 h-10 flex items-center justify-center text-[var(--terminal-green)] border border-[var(--terminal-border)] hover:bg-[var(--terminal-green)] hover:text-[#111211] transition-all rounded-[14px] shrink-0">
                   <Heart size={20} className="fill-current" />
                 </button>
                 <input
@@ -213,7 +213,7 @@ export const WatchPartyPanel = () => {
                 />
                 <button
                   type="submit"
-                  className={`w-10 h-10 flex items-center justify-center rounded-[14px] border transition-all shrink-0 ${inputValue.trim() ? 'bg-[var(--terminal-green)] text-white border-[var(--terminal-green)] shadow-[0_0_16px_rgba(66,194,78,0.18)] hover:scale-105' : 'bg-[var(--terminal-bg-2)] border-[var(--terminal-border)] text-[var(--terminal-muted)]/30'}`}
+                  className={`w-10 h-10 flex items-center justify-center rounded-[14px] border transition-all shrink-0 ${inputValue.trim() ? 'bg-[var(--terminal-green)] text-[#111211] border-[var(--terminal-green)] shadow-[0_0_16px_rgba(198,244,50,0.18)] hover:scale-105' : 'bg-[var(--terminal-bg-2)] border-[var(--terminal-border)] text-[var(--terminal-muted)]/30'}`}
                 >
                   <Send size={18} className={inputValue.trim() ? "translate-x-[1px] -translate-y-[1px]" : ""} />
                 </button>

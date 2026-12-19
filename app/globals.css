@@ -1,100 +1,107 @@
 @import "tailwindcss";
 
 /* ============================================================
-   TANI — "FRESH LIME" design system
-   Tham chiếu: app nội dung Trung Quốc (nền lime/vàng pastel,
-   thẻ bo tròn màu pastel, banner đậm + sticker, nav tối bo tròn)
+   TANI — "PILO" design system (premium minimal)
+   Tham chiếu: app "pilo" — đen/off-white tương phản cao,
+   MỘT điểm nhấn lime, thẻ bo góc lớn, nút pill + orb tròn
    ============================================================ */
 
 :root {
-  --terminal-font-mono: 'Baloo 2', ui-rounded, system-ui, sans-serif;
-  --terminal-font-sans: 'Nunito', ui-sans-serif, system-ui, sans-serif;
-  --terminal-font-hand: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --terminal-font-mono: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --terminal-font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --terminal-font-hand: 'Inter', ui-sans-serif, system-ui, sans-serif;
 
-  /* nền sáng xanh lá nhạt */
-  --terminal-bg: #f2f7e8;
-  --terminal-bg-2: #e9f2d8;
-  --terminal-ink: #213520;
-  --terminal-ink-muted: #6f8264;
-  --terminal-ink-faint: #a3b397;
+  /* nền sáng trung tính */
+  --terminal-bg: #f2f2ef;
+  --terminal-bg-2: #e9e9e4;
+  --terminal-ink: #111211;
+  --terminal-ink-muted: #8a8a84;
+  --terminal-ink-faint: #b5b5ae;
   /* alias — một số component dùng tên cũ */
-  --terminal-muted: #6f8264;
+  --terminal-muted: #8a8a84;
+  /* icon mờ trên nền tối (thanh player) — luôn sáng */
+  --terminal-ink-soft: #d6d6cf;
 
-  /* màu chủ đạo — xanh lá tươi */
-  --terminal-green: #42c24e;
-  --terminal-green-hover: #35a941;
-  --terminal-green-soft: #9fe08a;
-  --terminal-green-tint: #eaf6df;
+  /* điểm nhấn — lime */
+  --terminal-green: #c6f432;
+  --terminal-green-hover: #b3e029;
+  --terminal-green-soft: #e3fa9c;
+  --terminal-green-tint: #f0f7d8;
 
-  --terminal-cyan: #58c44f;
-  --terminal-pink: #ff9ec4;
-  --terminal-purple: #b39dff;
+  --terminal-cyan: #a8d32e;
+  --terminal-pink: #f2728f;
+  --terminal-purple: #9b8cf5;
   --terminal-yellow: #ffd84d;
-  --terminal-orange: #ffab4d;
-  --terminal-red: #ff5a5f;
+  --terminal-orange: #ff9f45;
+  --terminal-red: #ff4d4f;
 
-  --terminal-border: rgba(80, 140, 60, 0.14);
-  --terminal-border-strong: rgba(80, 140, 60, 0.26);
+  --terminal-border: rgba(0, 0, 0, 0.08);
+  --terminal-border-strong: rgba(0, 0, 0, 0.16);
 
   --terminal-panel: #ffffff;
-  --terminal-panel-2: #f6faee;
+  --terminal-panel-2: #f5f5f2;
+
+  /* khối tối (card đậm) */
+  --terminal-dark: #171716;
+  --terminal-dark-2: #222220;
 
   --terminal-radius: 20px;
   --terminal-radius-lg: 26px;
 
-  --terminal-shadow: 0 14px 36px rgba(70, 130, 50, 0.12);
-  --terminal-shadow-lg: 0 22px 56px rgba(70, 130, 50, 0.18);
+  --terminal-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+  --terminal-shadow-lg: 0 22px 56px rgba(0, 0, 0, 0.14);
 
   --terminal-radial:
-    radial-gradient(circle at 88% -6%, rgba(155, 224, 90, 0.34), transparent 44%),
-    radial-gradient(circle at 4% 12%, rgba(255, 216, 77, 0.20), transparent 40%),
-    radial-gradient(circle at 82% 100%, rgba(120, 210, 90, 0.16), transparent 46%),
-    linear-gradient(180deg, #f4f9ec 0%, #eef5e2 52%, #f2f7e8 100%);
+    radial-gradient(circle at 88% -8%, rgba(198, 244, 50, 0.16), transparent 42%),
+    radial-gradient(circle at 2% 8%, rgba(0, 0, 0, 0.03), transparent 36%),
+    linear-gradient(180deg, #f4f4f1 0%, #f0f0ec 55%, #f2f2ef 100%);
 
   /* nhạc */
-  --music-primary: #4cc94a;
-  --music-accent: #42c24e;
-  --music-bg: #f2f7e8;
+  --music-primary: #171716;
+  --music-accent: #c6f432;
+  --music-bg: #f2f2ef;
   --music-surface: #ffffff;
-  --music-text: #213520;
-  --music-text-secondary: #6f8264;
+  --music-text: #111211;
+  --music-text-secondary: #8a8a84;
 }
 
 [data-theme="dark"] {
-  --terminal-bg: #101c0e;
-  --terminal-bg-2: #16240f;
-  --terminal-ink: #eaf4e0;
-  --terminal-ink-muted: #93a887;
-  --terminal-ink-faint: #5d7251;
+  --terminal-bg: #0d0d0c;
+  --terminal-bg-2: #141413;
+  --terminal-ink: #f2f2ef;
+  --terminal-ink-muted: #94948c;
+  --terminal-ink-faint: #5c5c56;
 
-  --terminal-green: #5ed766;
-  --terminal-green-hover: #7fe386;
-  --terminal-green-soft: #2c4a24;
-  --terminal-green-tint: rgba(94, 215, 102, 0.14);
+  --terminal-green: #c6f432;
+  --terminal-green-hover: #d4f96b;
+  --terminal-green-soft: #3a4416;
+  --terminal-green-tint: rgba(198, 244, 50, 0.12);
 
-  --terminal-cyan: #7fe386;
-  --terminal-pink: #ffb1d1;
-  --terminal-purple: #c4b3ff;
-  --terminal-yellow: #ffe27e;
+  --terminal-cyan: #c6f432;
+  --terminal-pink: #f2728f;
+  --terminal-purple: #a99bf7;
+  --terminal-yellow: #ffd84d;
 
-  --terminal-border: rgba(150, 210, 120, 0.16);
-  --terminal-border-strong: rgba(150, 210, 120, 0.28);
+  --terminal-border: rgba(255, 255, 255, 0.10);
+  --terminal-border-strong: rgba(255, 255, 255, 0.18);
 
-  --terminal-panel: #1a2b16;
-  --terminal-panel-2: #213520;
+  --terminal-panel: #191918;
+  --terminal-panel-2: #222220;
 
-  --terminal-shadow: 0 14px 36px rgba(2, 10, 2, 0.5);
-  --terminal-shadow-lg: 0 22px 56px rgba(2, 10, 2, 0.6);
+  --terminal-dark: #ffffff;
+  --terminal-dark-2: #eaeae4;
+
+  --terminal-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --terminal-shadow-lg: 0 22px 56px rgba(0, 0, 0, 0.6);
 
   --terminal-radial:
-    radial-gradient(circle at 88% -6%, rgba(94, 215, 102, 0.14), transparent 44%),
-    radial-gradient(circle at 4% 12%, rgba(255, 216, 77, 0.10), transparent 40%),
-    linear-gradient(180deg, #101c0e 0%, #16240f 60%, #101c0e 100%);
+    radial-gradient(circle at 88% -8%, rgba(198, 244, 50, 0.08), transparent 42%),
+    linear-gradient(180deg, #0d0d0c 0%, #141413 60%, #0d0d0c 100%);
 
-  --music-bg: #101c0e;
-  --music-surface: #1a2b16;
-  --music-text: #eaf4e0;
-  --music-text-secondary: #93a887;
+  --music-bg: #0d0d0c;
+  --music-surface: #191918;
+  --music-text: #f2f2ef;
+  --music-text-secondary: #94948c;
 }
 
 html {
@@ -112,7 +119,7 @@ body {
 }
 
 ::selection {
-  background: rgba(66, 194, 78, 0.28);
+  background: rgba(198, 244, 50, 0.45);
 }
 
 ::-webkit-scrollbar {
@@ -123,16 +130,16 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(80, 150, 60, 0.28);
+  background: rgba(0, 0, 0, 0.18);
   border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(80, 150, 60, 0.45);
+  background: rgba(0, 0, 0, 0.32);
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(80, 150, 60, 0.28) transparent;
+  scrollbar-color: rgba(0, 0, 0, 0.18) transparent;
 }
 
 /* ============ TIỆN ÍCH CHUNG ============ */
@@ -145,63 +152,67 @@ body {
   box-shadow: var(--terminal-shadow);
 }
 
-/* Nút pill XANH + vòng tròn trắng chứa icon (CTA chính) */
+/* Nút pill LIME chữ đen + vòng tròn đen chứa icon (CTA "Book a ride") */
 .pixel-button {
-  background: linear-gradient(135deg, #4fcf57, #35a941);
-  color: #ffffff;
+  background: var(--terminal-green);
+  color: #111211;
   border-radius: 999px;
   font-family: var(--terminal-font-sans);
-  font-weight: 800;
-  box-shadow: 0 12px 26px rgba(53, 169, 65, 0.35);
+  font-weight: 700;
+  box-shadow: 0 12px 28px rgba(160, 200, 30, 0.35);
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s, filter 0.2s;
 }
 .pixel-button:hover {
   transform: translateY(-2px);
-  filter: brightness(1.05);
-  box-shadow: 0 18px 36px rgba(53, 169, 65, 0.42);
+  filter: brightness(1.03);
+  box-shadow: 0 18px 38px rgba(160, 200, 30, 0.45);
 }
 .pixel-button:active {
   transform: translateY(0);
 }
-/* vòng tròn trắng chứa icon trong nút */
+/* vòng tròn đen chứa icon trong nút lime */
 .pixel-button .btn-orb {
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 999px;
-  background: #ffffff;
-  color: #213520;
+  background: #111211;
+  color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-/* Badge pill nhỏ */
+/* Chip outline nhỏ (kiểu "PILO APP IN REAL LIFE") */
 .pixel-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  background: var(--terminal-panel);
+  background: transparent;
   color: var(--terminal-ink);
-  border: 1px solid var(--terminal-border);
+  border: 1px solid var(--terminal-border-strong);
   border-radius: 999px;
   padding: 0.35rem 0.95rem;
   font-family: var(--terminal-font-sans);
-  font-weight: 800;
-  font-size: 0.8rem;
-  box-shadow: 0 8px 20px rgba(70, 130, 50, 0.12);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
   transition: transform 0.2s, box-shadow 0.2s, background 0.2s, color 0.2s;
 }
 .pixel-badge:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 26px rgba(70, 130, 50, 0.18);
+  background: var(--terminal-panel);
+  box-shadow: var(--terminal-shadow);
 }
-/* biến thể badge đậm (active) */
+/* biến thể badge đậm */
 .pixel-badge-dark {
-  background: #223020;
+  background: var(--terminal-dark);
   color: #ffffff;
-  border-color: #223020;
-  box-shadow: 0 12px 28px rgba(34, 48, 32, 0.3);
+  border-color: var(--terminal-dark);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+.pixel-badge-dark:hover {
+  background: var(--terminal-dark);
 }
 
 /* Tiêu đề hiển thị */
@@ -209,7 +220,7 @@ body {
   font-family: var(--terminal-font-mono);
   font-weight: 800;
   color: var(--terminal-ink);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
 }
 
 /* Bo tròn mềm */
@@ -227,8 +238,8 @@ body {
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .terminal-input:focus {
-  border-color: var(--terminal-green);
-  box-shadow: 0 0 0 4px rgba(66, 194, 78, 0.18);
+  border-color: var(--terminal-ink);
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.06);
 }
 
 /* ============ NỀN & PANEL ============ */
@@ -245,84 +256,94 @@ body {
   border-radius: var(--terminal-radius);
 }
 
+/* Khối TỐI (card đậm, số liệu lime) */
+.terminal-dark-card {
+  background: var(--terminal-dark);
+  color: #f2f2ef;
+  border-radius: var(--terminal-radius-lg);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
+}
+
 /* Thẻ trắng lớn */
 .soft-card {
   background: var(--terminal-panel);
   border-radius: 24px;
-  box-shadow: 0 14px 36px rgba(70, 130, 50, 0.12);
+  box-shadow: var(--terminal-shadow);
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s;
 }
 .soft-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 22px 50px rgba(70, 130, 50, 0.18);
+  box-shadow: var(--terminal-shadow-lg);
 }
 
-/* Nhãn dán pill (chip nhỏ) */
+/* Chip nhãn nhỏ */
 .sticker {
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.95);
   color: var(--terminal-ink);
+  border: 1px solid var(--terminal-border);
   border-radius: 999px;
-  box-shadow: 0 8px 20px rgba(70, 130, 50, 0.14);
-  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
 }
 .sticker-tilt {
-  transform: rotate(-3deg);
+  transform: rotate(-2deg);
 }
 .sticker-tilt-r {
-  transform: rotate(3deg);
+  transform: rotate(2deg);
 }
 
-/* ============ NỀN PASTEL CHO THẺ NỘI DUNG ============ */
+/* ============ TINT TRUNG TÍNH CHO THẺ NỘI DUNG ============ */
 
-.tint-yellow  { background: #fdf6d8; }
-.tint-pink    { background: #fdeef5; }
-.tint-lavender{ background: #f0e9ff; }
-.tint-green   { background: #eaf6df; }
-.tint-sky     { background: #e7f2fb; }
-.tint-orange  { background: #fdefdc; }
+.tint-yellow  { background: #ffffff; }
+.tint-pink    { background: #f6f6f3; }
+.tint-lavender{ background: #ffffff; }
+.tint-green   { background: #f6f6f3; }
+.tint-sky     { background: #ffffff; }
+.tint-orange  { background: #f6f6f3; }
 
-/* ============ TILE GRADIENT (icon tròn vuông màu) ============ */
+/* ============ NÚT TRÒN (nav circle kiểu pilo) ============ */
 
 .tile {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 16px;
-  color: #fff;
-  box-shadow: 0 10px 22px rgba(70, 130, 50, 0.22);
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s;
+  border-radius: 999px;
+  background: var(--terminal-panel);
+  color: var(--terminal-ink);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s, background 0.2s, color 0.2s;
 }
 .tile:hover {
-  transform: translateY(-3px) scale(1.04);
-  box-shadow: 0 16px 30px rgba(70, 130, 50, 0.3);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.12);
 }
-.tile-blue    { background: linear-gradient(135deg, #6fd16a, #42c24e); }
-.tile-purple  { background: linear-gradient(135deg, #c9b5ff, #9b7cf0); }
-.tile-teal    { background: linear-gradient(135deg, #6fdca0, #34b47c); }
-.tile-orange  { background: linear-gradient(135deg, #ffd06e, #ffab4d); }
-.tile-pink    { background: linear-gradient(135deg, #ffb1d1, #ff85b3); }
-.tile-yellow  { background: linear-gradient(135deg, #ffe884, #ffd84d); }
-.tile-navy    { background: linear-gradient(135deg, #3a4d34, #223020); }
+/* variant lime = active */
+.tile-blue    { background: var(--terminal-green); color: #111211; box-shadow: 0 12px 26px rgba(160, 200, 30, 0.4); }
+.tile-purple  { background: var(--terminal-panel); color: var(--terminal-ink); }
+.tile-teal    { background: var(--terminal-panel); color: var(--terminal-ink); }
+.tile-orange  { background: var(--terminal-panel); color: var(--terminal-ink); }
+.tile-pink    { background: var(--terminal-panel); color: var(--terminal-ink); }
+.tile-yellow  { background: var(--terminal-green); color: #111211; box-shadow: 0 12px 26px rgba(160, 200, 30, 0.4); }
+.tile-navy    { background: var(--terminal-dark); color: #ffffff; }
 
 /* ============ THẺ PHIM ============ */
 
 .movie-card {
   background: var(--terminal-panel);
-  border-radius: 22px;
+  border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 12px 30px rgba(70, 130, 50, 0.12);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.07);
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s;
   cursor: pointer;
 }
 .movie-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 24px 52px rgba(70, 130, 50, 0.2);
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.13);
 }
 
 /* ============ HIỆU ỨNG ============ */
 
 .focus-terminal:focus-visible {
-  outline: 3px solid var(--terminal-green-soft);
+  outline: 3px solid rgba(198, 244, 50, 0.8);
   outline-offset: 3px;
 }
 
@@ -341,8 +362,8 @@ body {
 }
 
 @keyframes floaty {
-  0%, 100% { transform: translateY(0) rotate(-3deg); }
-  50% { transform: translateY(-10px) rotate(3deg); }
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
 }
 .doodle-float {
   animation: floaty 5.5s ease-in-out infinite;
@@ -365,8 +386,8 @@ body {
 }
 
 @keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(66, 194, 78, 0.35); }
-  50% { box-shadow: 0 0 22px 6px rgba(66, 194, 78, 0.18); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(198, 244, 50, 0.5); }
+  50% { box-shadow: 0 0 22px 6px rgba(198, 244, 50, 0.25); }
 }
 .glow-pulse {
   animation: glow-pulse 2.6s ease-in-out infinite;
@@ -390,8 +411,8 @@ body {
 }
 
 @keyframes m3-ripple {
-  0% { box-shadow: 0 0 0 0 rgba(66, 194, 78, 0.35); }
-  100% { box-shadow: 0 0 0 18px rgba(66, 194, 78, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(198, 244, 50, 0.5); }
+  100% { box-shadow: 0 0 0 18px rgba(198, 244, 50, 0); }
 }
 .m3-ripple {
   animation: m3-ripple 0.6s ease-out;
@@ -403,7 +424,7 @@ body {
   appearance: none;
   height: 5px;
   border-radius: 999px;
-  background: var(--terminal-border-strong);
+  background: rgba(0, 0, 0, 0.12);
   outline: none;
 }
 .music-slider::-webkit-slider-thumb {
@@ -412,16 +433,16 @@ body {
   width: 16px;
   height: 16px;
   border-radius: 999px;
-  background: var(--music-primary);
+  background: var(--terminal-dark);
   border: 2px solid var(--terminal-panel);
-  box-shadow: 0 4px 12px rgba(76, 201, 74, 0.4);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   cursor: pointer;
 }
 .music-slider::-moz-range-thumb {
   width: 16px;
   height: 16px;
   border-radius: 999px;
-  background: var(--music-primary);
+  background: var(--terminal-dark);
   border: 2px solid var(--terminal-panel);
   cursor: pointer;
 }
@@ -433,7 +454,7 @@ body {
   background: transparent;
 }
 .music-scrollbar::-webkit-scrollbar-thumb {
-  background: var(--terminal-border-strong);
+  background: rgba(0, 0, 0, 0.16);
   border-radius: 999px;
 }
 
@@ -449,7 +470,7 @@ body {
 
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(80, 150, 60, 0.3) transparent;
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
 }
 .custom-scrollbar::-webkit-scrollbar {
   width: 5px;
@@ -458,7 +479,7 @@ body {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(80, 150, 60, 0.3);
+  background: rgba(0, 0, 0, 0.2);
   border-radius: 999px;
 }
 

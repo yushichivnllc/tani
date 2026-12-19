@@ -22,7 +22,7 @@ export const BottomNav = () => {
   ];
 
   return (
-    <div className="fixed bottom-5 left-1/2 -translate-x-1/2 w-[92%] max-w-[440px] h-[72px] bg-[#223020] shadow-[0_18px_44px_rgba(34,48,32,0.4)] z-[900] flex items-center justify-between px-3 md:hidden rounded-[22px]">
+    <div className="fixed bottom-5 left-1/2 -translate-x-1/2 w-[92%] max-w-[440px] h-[76px] bg-white shadow-[0_18px_44px_rgba(0,0,0,0.14)] z-[900] flex items-center justify-between px-4 md:hidden rounded-full">
       {navItems.map((item) => {
         const Icon = item.icon;
         const isActive = pathname === item.path || (item.path !== '/' && pathname.startsWith(item.path));
@@ -31,14 +31,19 @@ export const BottomNav = () => {
           <Link
             key={item.id}
             href={item.path}
-            className="flex flex-col items-center justify-center gap-1 w-[18%] py-2 rounded-[16px] transition-all duration-300 group"
+            className="flex flex-col items-center justify-center gap-1 group"
           >
-            <Icon
-              size={21}
-              strokeWidth={isActive ? 2.6 : 2.2}
-              className={`transition-all duration-300 ${isActive ? 'text-[#6fe07a] scale-110' : 'text-white/55 group-hover:text-white/85'}`}
-            />
-            <span className={`text-[9.5px] font-extrabold tracking-wide transition-colors ${isActive ? 'text-[#6fe07a]' : 'text-white/55 group-hover:text-white/85'}`}>
+            {/* nút tròn kiểu pilo */}
+            <span
+              className={`w-[46px] h-[46px] rounded-full flex items-center justify-center transition-all duration-300 ${
+                isActive
+                  ? 'bg-[#c6f432] shadow-[0_10px_22px_rgba(198,244,50,0.5)] scale-105'
+                  : 'bg-[#efefea] group-hover:bg-[#e4e4dd] group-hover:scale-105'
+              }`}
+            >
+              <Icon size={20} strokeWidth={isActive ? 2.6 : 2.1} className={isActive ? 'text-[#111211]' : 'text-[#8a8a84] group-hover:text-[#111211]'} />
+            </span>
+            <span className={`text-[9px] font-semibold tracking-wide ${isActive ? 'text-[#111211]' : 'text-[#8a8a84]'}`}>
               {item.label}
             </span>
           </Link>
