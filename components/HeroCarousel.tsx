@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Play, ChevronLeft, ChevronRight, Star, ChevronRight as Arrow } from 'lucide-react';
+import { Play, ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { useAppContext } from '@/lib/store';
 import { fetchHome, getApiItems, isApiSuccess, normalizeMovies, onImgError } from '@/lib/api';
 
@@ -70,53 +70,8 @@ export const HeroCarousel = () => {
   if (movies.length === 0) return null;
   return (
     <section className="relative w-full flex flex-col">
-      {/* Banner tối — khối "Book a ride" đặc trưng */}
-      <div className="relative overflow-hidden rounded-[32px] bg-[#171716] border border-white/10 px-8 py-10 md:px-14 md:py-14 shadow-[0_24px_60px_rgba(0,0,0,0.28)]">
-        {/* trang trí lime tối giản */}
-        <div className="absolute right-[-60px] top-[-60px] w-[280px] h-[280px] rounded-full border-[3px] border-[#c6f432]/25"></div>
-        <div className="absolute right-[72px] top-[64px] w-2.5 h-2.5 rounded-full bg-[#c6f432] shadow-[0_0_18px_rgba(198,244,50,0.8)]"></div>
-
-        <div className="relative z-10 max-w-[62%] max-md:max-w-full">
-          <span className="inline-flex items-center gap-1.5 border border-white/25 text-white/80 text-[0.72rem] font-medium px-3.5 py-1.5 rounded-full tracking-wide">
-            Phim hay · mỗi ngày
-          </span>
-          <h1 className="text-white pixel-title text-[2.3rem] md:text-[3.6rem] leading-[1.03] mt-5">
-            Phim mới nổi bật<br />tuần này
-          </h1>
-          <p className="text-white/55 text-[0.95rem] md:text-[1.12rem] font-normal mt-4 max-w-[440px] leading-relaxed">
-            Cập nhật mỗi ngày — chọn một phim và bắt đầu ngay thôi nào!
-          </p>
-
-          {/* CTA lime + orb đen (kiểu "Book a ride") */}
-          <button
-            className="mt-8 inline-flex items-center gap-3 bg-[#c6f432] text-[#111211] font-bold text-[1.02rem] pl-7 pr-2 py-2 rounded-full shadow-[0_16px_36px_rgba(198,244,50,0.35)] hover:-translate-y-0.5 hover:brightness-105 transition-all cursor-pointer"
-            onClick={() => scroll('right')}
-          >
-            Khám phá ngay
-            <span className="w-11 h-11 rounded-full bg-[#111211] text-white flex items-center justify-center">
-              <Arrow size={19} />
-            </span>
-          </button>
-        </div>
-
-        {/* card số liệu nổi (kiểu "Your Rewards 320 pts") */}
-        <div className="absolute right-8 bottom-9 hidden lg:block">
-          <div className="bg-[#222220] rounded-[20px] px-6 py-5 shadow-[0_18px_44px_rgba(0,0,0,0.4)] w-[220px]">
-            <div className="flex items-center justify-between">
-              <span className="text-white/55 text-[0.72rem] font-medium">Tuần này</span>
-              <span className="bg-[#c6f432] text-[#111211] text-[0.66rem] font-bold px-2.5 py-1 rounded-full">Mới →</span>
-            </div>
-            <div className="text-[#c6f432] text-[2.35rem] font-extrabold leading-none mt-2.5 tracking-tight">{movies.length}+</div>
-            <div className="text-white/45 text-[0.72rem] mt-1.5">phim đề cử dành cho bạn</div>
-            <div className="mt-3 h-[5px] w-full bg-white/10 rounded-full overflow-hidden">
-              <div className="h-full w-[72%] bg-[#c6f432] rounded-full"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* Đầu mục + nút trượt */}
-      <div className="flex items-end justify-between mt-10 mb-4 px-1">
+      <div className="flex items-end justify-between mt-2 mb-4 px-1">
         <div>
           <h2 className="pixel-title text-[1.55rem] md:text-[1.95rem] leading-none flex items-center gap-2.5"><span className="w-2.5 h-2.5 rounded-[4px] bg-[#c6f432] shadow-[0_0_12px_rgba(198,244,50,0.7)] inline-block"></span>Danh sách đề cử</h2>
           <p className="text-[0.9rem] text-[var(--terminal-ink-muted)] font-semibold mt-1.5">Kéo ngang để xem thêm nhiều phim hay</p>
