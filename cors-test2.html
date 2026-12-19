@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+<body>
+<script>
+function probe(label, url) {
+  try {
+    var x = new XMLHttpRequest();
+    x.open('GET', url, false);
+    x.send();
+    document.write(label + ': OK ' + x.status + ' len=' + (x.responseText ? x.responseText.length : 0) + ' head=' + String(x.responseText || '').slice(0, 50).replace(/\n/g, ' ') + '<br>');
+  } catch (e) {
+    document.write(label + ': FAIL ' + (e && e.message ? e.message : e) + '<br>');
+  }
+}
+document.write('<pre id="out">CORSRESULT\n');
+probe('detail', 'https://chikari.moe/api/novels/shadow-slave');
+probe('search', 'https://chikari.moe/api/novels/search?q=lord');
+probe('chapters', 'https://chikari.moe/api/novels/shadow-slave/chapters/1');
+document.write('</pre>');
+</script>
+</body>
+</html>
