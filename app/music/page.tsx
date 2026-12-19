@@ -5,6 +5,7 @@ import {
   Copy,
   ExternalLink,
   Heart,
+  House,
   ListMusic,
   Loader2,
   Music,
@@ -17,15 +18,8 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import Link from 'next/link';
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Sidebar } from '@/components/Sidebar';
-import { Header } from '@/components/Header';
-import { MobileNav } from '@/components/MobileNav';
-import { SidePanel } from '@/components/SidePanel';
-import { WatchPartyPanel } from '@/components/WatchPartyPanel';
-import { OnboardingModal } from '@/components/OnboardingModal';
-import { ScanModal } from '@/components/ScanModal';
-import { NotificationModal } from '@/components/NotificationModal';
 import {
   FavSong,
   Kara,
@@ -67,7 +61,7 @@ function PosterLayer({ src, alt }: { src: string; alt: string }) {
       alt={alt}
       crossOrigin={mode === 'cors' ? 'anonymous' : undefined}
       onError={() => setMode(mode === 'cors' ? 'plain' : 'dead')}
-      className="absolute inset-0 h-full w-full object-cover"
+      className="absolute inset-0 h-full w-full object-contain"
       draggable={false}
     />
   );
@@ -144,7 +138,7 @@ function KaraVideo({
               setFailed(true);
             }
           }}
-          className="absolute inset-0 h-full w-full cursor-pointer object-cover"
+          className="absolute inset-0 h-full w-full cursor-pointer object-contain"
         />
       )}
       {/* center play affordance */}
@@ -219,8 +213,6 @@ function Slide({
   onToggleFav,
   copied,
   onCopy,
-  index,
-  total,
 }: {
   kara: Kara;
   active: boolean;
@@ -230,8 +222,6 @@ function Slide({
   onToggleFav: () => void;
   copied: boolean;
   onCopy: () => void;
-  index: number;
-  total: number;
 }) {
   const title = karaTitle(kara);
   const series = karaSeries(kara);
@@ -239,25 +229,23 @@ function Slide({
   const singer = karaSinger(kara);
 
   return (
-    <div className="h-full w-full shrink-0 snap-start">
-      {/* thẻ bài hát: video full kích thước, thanh thông tin phủ dưới cùng */}
-      <div className="relative h-full w-full overflow-hidden rounded-t-[36px] bg-black">
-        <KaraVideo kara={kara} active={active} muted={muted} onToggleMute={onToggleMute} />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/65 via-black/20 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
-          {/* top-left identity */}
-          <div className="absolute left-5 top-5 z-10 flex items-center gap-2">
+    <div className="flex h-full w-full shrink-0 snap-start items-center justify-center px-4 pb-5 pt-[76px]">
+      {/* thẻ bài hát: video 16:9 bo tròn trên, thanh thông tin vuông dưới */}
+      <div className="flex w-full max-w-[min(1280px,calc((100dvh_-_250px)_*_16/9))] flex-col">
+        <div className="relative aspect-video w-full overflow-hidden rounded-t-[36px] bg-black">
+          <KaraVideo kara={kara} active={active} muted={muted} onToggleMute={onToggleMute} />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/65 via-black/20 to-transparent" />
+          {/* nhãn nguồn */}
+          <div className="absolute left-5 top-5 z-10">
             <span className="flex h-9 items-center gap-2 rounded-full border border-white/12 bg-black/45 px-3.5 text-[11px] font-semibold text-white/85 backdrop-blur">
               <Music size={13} className="text-[#c6f432]" />
               kara.moe
             </span>
-            <span className="rounded-full border border-white/12 bg-black/45 px-3 py-2 text-[11px] text-white/60 backdrop-blur">
-              Bài {index + 1}/{total}
-            </span>
           </div>
+        </div>
 
-        {/* thanh thông tin vuông phủ dưới cùng */}
-        <div className="absolute inset-x-0 bottom-0 z-10 border-t border-white/10 bg-[rgba(10,10,10,0.62)] px-5 py-4 backdrop-blur-xl sm:px-6">
+        {/* thanh thông tin vuông dưới cùng */}
+        <div className="border-t border-white/10 bg-[#111211] px-5 py-4 sm:px-6">
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
               <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug tracking-[-0.01em] text-white">
@@ -436,7 +424,7 @@ function FavPanel({
   );
 }
 
-/* ------------------------------------------------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ */
 
 function MusicFeed() {
   const [items, setItems] = useState<Kara[]>([]);
@@ -576,48 +564,45 @@ function MusicFeed() {
   };
 
   return (
-    <>
-      {/* đầu trang */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c6f432]">
-            Karaoke · Kara.moe
-          </p>
-          <h1 className="mt-2 text-[clamp(1.65rem,2.6vw,2.25rem)] font-semibold leading-[1.05] tracking-[-0.035em]">
-            Nhạc karaoke ngẫu nhiên
-          </h1>
-          <p className="mt-2 max-w-[54ch] text-[13.5px] leading-relaxed text-[var(--terminal-muted)]">
-            Lướt dọc như TikTok — cuộn hoặc dùng phím ↑ ↓ để đổi bài. Bấm nút phát hoặc
-            biểu tượng loa để nghe tiếng, bấm biểu tượng để sao chép tên bài, bấm ❤ để lưu
-            bài hát yêu thích.
-          </p>
+    <div className="relative h-full w-full">
+      {/* điều khiển cố định trên cùng — chỉ nút về trang chủ + điều khiển nhạc */}
+      <Link
+        href="/"
+        className="absolute top-4 left-4 z-30 inline-flex items-center gap-2 bg-white/10 backdrop-blur-md text-white border border-white/15 font-bold text-[0.85rem] pl-4 pr-5 py-2.5 rounded-full shadow-[0_10px_28px_rgba(0,0,0,0.35)] hover:-translate-y-0.5 hover:bg-white/15 transition-all"
+      >
+        <House size={16} /> Về trang chủ
+      </Link>
+      {items.length > 0 && (
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30 text-[0.78rem] font-bold text-white/85 bg-white/10 backdrop-blur-md border border-white/15 px-4 py-2 rounded-full">
+          {Math.min(idx + 1, items.length)} / {items.length}
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setShowFavs(true)}
-            className="flex h-11 items-center gap-2 rounded-full border border-[var(--terminal-border)] bg-[var(--terminal-panel)] px-4 text-[13px] font-semibold transition-colors hover:bg-[var(--terminal-green)] hover:text-[#111211]"
-          >
-            <Heart size={15} /> Bài đã lưu
-            <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#c6f432] px-1.5 text-[11px] font-bold text-[#111211]">
-              {favs.length}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => load(true)}
-            className="flex h-11 items-center gap-2 rounded-full bg-[#c6f432] pl-5 pr-2 text-[13px] font-semibold text-[#111211] transition-transform hover:scale-[1.02]"
-          >
-            Bài mới ngẫu nhiên
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#111211] text-white">
-              <Shuffle size={15} />
-            </span>
-          </button>
-        </div>
+      )}
+      <div className="absolute top-4 right-4 z-30 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setShowFavs(true)}
+          className="flex h-11 items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 text-[0.85rem] font-bold text-white backdrop-blur-md shadow-[0_10px_28px_rgba(0,0,0,0.35)] transition-all hover:-translate-y-0.5 hover:bg-white/15"
+        >
+          <Heart size={15} /> Bài đã lưu
+          <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#c6f432] px-1.5 text-[11px] font-bold text-[#111211]">
+            {favs.length}
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => load(true)}
+          className="flex h-11 items-center gap-2 rounded-full bg-[#c6f432] pl-5 pr-2 text-[0.85rem] font-bold text-[#111211] shadow-[0_10px_28px_rgba(0,0,0,0.35)] transition-transform hover:scale-[1.02]"
+        >
+          <span className="hidden sm:inline">Bài mới ngẫu nhiên</span>
+          <span className="sm:hidden">Bài mới</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#111211] text-white">
+            <Shuffle size={15} />
+          </span>
+        </button>
       </div>
 
-      {/* feed dọc */}
-      <div className="relative h-[calc(100vh-320px)] min-h-[520px] max-h-[920px] overflow-hidden rounded-[28px] border border-black/25 bg-[#0b0b0b] shadow-[0_28px_80px_rgba(10,10,9,0.16)]">
+      {/* feed dọc kiểu TikTok */}
+      <div className="h-full w-full overflow-hidden">
         {error && items.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-4 px-8 text-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/10 bg-white/5">
@@ -652,8 +637,6 @@ function MusicFeed() {
               <Slide
                 key={k.kid}
                 kara={k}
-                index={i}
-                total={items.length}
                 active={i === idx}
                 muted={muted}
                 onToggleMute={toggleMute}
@@ -673,7 +656,7 @@ function MusicFeed() {
 
         {/* toast */}
         {toast && (
-          <div className="absolute left-1/2 top-5 z-20 -translate-x-1/2 animate-in fade-in zoom-in duration-200">
+          <div className="absolute left-1/2 top-[80px] z-40 -translate-x-1/2 animate-in fade-in zoom-in duration-200">
             <div className="flex items-center gap-2 rounded-full border border-[#c6f432]/35 bg-[#c6f432] px-4 py-2.5 text-[12px] font-semibold text-[#111211] shadow-[0_18px_50px_rgba(198,244,50,0.22)]">
               <Check size={14} /> {toast}
             </div>
@@ -691,38 +674,21 @@ function MusicFeed() {
           onCopy={(t) => copyTitle(t)}
         />
       )}
-    </>
+    </div>
   );
 }
 
 /* ------------------------------------------------------------------ */
 
-const MusicShell = () => {
-  return (
-    <div className="min-h-screen w-full flex opacity-100 transition-opacity duration-500 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] font-sans">
-      <Sidebar />
-      <main className="ml-[100px] max-lg:ml-0 flex-1 flex flex-col min-h-screen relative w-[calc(100%-100px)] max-lg:w-full max-lg:pb-[90px]">
-        <Header />
-        <div className="pt-[100px] px-10 pb-[60px] max-w-[1600px] mx-auto flex flex-col gap-8 w-full max-md:pt-[86px] max-md:px-4 max-md:pb-[80px] max-md:gap-6">
-          <MusicFeed />
-        </div>
-      </main>
-      <MobileNav />
-      <SidePanel />
-      <WatchPartyPanel />
-      <OnboardingModal />
-      <ScanModal />
-      <NotificationModal />
-    </div>
-  );
-};
-
 export default function MusicPage() {
   return (
     <Suspense
-      fallback={<div className="min-h-screen w-full bg-[var(--terminal-bg)]"></div>}
+      fallback={<div className="min-h-screen w-full bg-[#0b0b0b]"></div>}
     >
-      <MusicShell />
+      {/* giao diện TikTok toàn màn hình — không menu, chỉ nút về trang chủ */}
+      <div className="fixed inset-0 overflow-hidden bg-[#0b0b0b] text-white">
+        <MusicFeed />
+      </div>
     </Suspense>
   );
 }
