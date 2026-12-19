@@ -1,382 +1,270 @@
-// Novel Archive (novelarchive.st) — client-side data layer + Vietnamese translation.
-// The site exposes a JSON API used by its own SPA. Browsers may hit CORS, so every
-// call goes through a transport chain: direct first, then public CORS proxies.
+// Chikari.moe novel data layer.
+//
+// Transport reality (probed 2026-12-19):
+// - chikari.moe API = JSON, but sends NO Access-Control-Allow-Origin: fetch() from
+//   the app origin is blocked in real browsers (verified via XHR probe page).
+// - chikari sits behind a Cloudflare interactive challenge for datacenter IPs
+//   (allorigins and friends get the 403 challenge page).
+// - translate.goog (Google-Translate proxy) DOES proxy chikari pages + API paths,
+//   but its responses are also CORS-blocked for reading.
+// => Data channels race best-effort (server proxy with browser impersonation first);
+//    the UI falls back to IFRAME rendering (readerFrameUrl / searchFrameUrl) which
+//    needs no CORS at all.
 
-export const NA_ORIGIN = 'https://novelarchive.st';
-
-const PROXY_ROUTES: Array<{ label: string; wrap: (url: string) => string }> = [
-  { label: 'allorigins', wrap: (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}` },
-  {
-    label: 'allorigins-json',
-    wrap: (u) => `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`,
-  },
-  { label: 'codetabs', wrap: (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}` },
-  { label: 'corsproxy', wrap: (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}` },
-  { label: 'corsfix', wrap: (u) => `https://proxy.corsfix.com/?${u}` },
-  { label: 'workers', wrap: (u) => `https://test.cors.workers.dev/?${u}` },
-  { label: 'cors.lol', wrap: (u) => `https://api.cors.lol/?url=${encodeURIComponent(u)}` },
-];
-
-/** Keep browse/search results SFW — filter these tags out of every listing. */
-const NSFW_EXCLUDE = 'Smut,Adult,Erotica';
-
-export class NovelError extends Error {}
-
-interface Attempt {
-  label: string;
-  url: string;
-  unwrap?: (data: unknown) => unknown;
+export class NovelError extends Error {
+  kind: "network" | "parse" | "http";
+  constructor(message: string, kind: "network" | "parse" | "http" = "network") {
+    super(message);
+    this.name = "NovelError";
+    this.kind = kind;
+  }
 }
 
-function buildAttempts(target: string): Attempt[] {
+const API = "https://chikari.moe";
+// Google-Translate proxy of chikari — used for iframe display (vi/en) and as a
+// last-ditch API channel (its bytes are readable only when a proxy leg wraps it).
+const TG = "https://chikari-moe.translate.goog";
+const TG_Q = "_x_tr_sl=en&_x_tr_hl=en";
+const tg = (path: string, vi: boolean) => `${TG}${path}${path.includes("?") ? "&" : "?"}${TG_Q}&_x_tr_tl=${vi ? "vi" : "en"}`;
+
+export type NovelListSort = "recent" | "views" | "rating";
+export type NovelStatus = "releasing" | "completed" | "cancelled";
+
+export interface NovelListItem {
+  id: string; // slug
+  cover: string;
+  title: string;
+  rating: number; // 0..10 (chikari scale) -> shown /10
+  views: number;
+  chapterCount: number;
+  status: NovelStatus | "unknown";
+  nsfw: boolean;
+  updatedAt?: string;
+}
+
+export interface NovelChapter {
+  number: number; // chikari uses FLOAT chapter numbers — keep numeric
+  title?: string;
+  volume?: string;
+}
+
+export interface NovelDetail {
+  id: string;
+  title: string;
+  cover: string;
+  description: string;
+  authors: string[];
+  genres: string[];
+  tags: string[];
+  status: string;
+  rating: number;
+  ratingCount: number;
+  views: number;
+  chapterCount: number;
+  latestNumber: number;
+  chapters: NovelChapter[];
+}
+
+// ---------- fetch plumbing ----------
+
+const TIMEOUT = 9000;
+
+async function get(url: string): Promise<string> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: "application/json, text/plain, */*" } });
+    if (!res.ok) throw new NovelError(`HTTP ${res.status}`, "http");
+    return await res.text();
+  } catch (e) {
+    if (e instanceof NovelError) throw e;
+    throw new NovelError(e instanceof Error ? e.message : "network error", "network");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function tryParse(text: string): unknown | undefined {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Candidate URLs for one API path across all transport legs. */
+function channels(path: string): string[] {
+  const u = `${API}${path}`;
+  const enc = encodeURIComponent(u);
   return [
-    // same-origin server proxy (luôn hoạt động trên production)
-    { label: 'server', url: `/api/novel?u=${encodeURIComponent(target)}` },
-    // trực tiếp từ trình duyệt (nếu API cho phép CORS)
-    { label: 'direct', url: target },
-    // các CORS proxy công cộng — allorigins-json bọc JSON trong trường contents
-    ...PROXY_ROUTES.map((p) => ({
-      label: p.label,
-      url: p.wrap(target),
-      unwrap:
-        p.label === 'allorigins-json'
-          ? (data: unknown) =>
-              JSON.parse(String((data as { contents?: string } | null)?.contents ?? ''))
-          : undefined,
-    })),
+    `/api/novel?u=${enc}`, // same-origin server proxy (browser impersonation server-side)
+    u, // direct (works only if CORS ever opens up)
+    tg(path, false), // google translate proxy (api passthrough; CORS likely blocked)
+    `https://api.allorigins.win/raw?url=${enc}`,
+    `https://api.allorigins.win/get?url=${enc}`,
+    `https://api.codetabs.com/v1/proxy?quest=${enc}`,
+    `https://corsproxy.io/?url=${enc}`,
+    `https://test.cors.workers.dev/?${u}`,
   ];
 }
 
-async function tryAttempt(a: Attempt): Promise<unknown> {
-  const res = await fetch(a.url, {
-    signal: AbortSignal.timeout(10000),
-    headers: { Accept: 'application/json, text/plain, */*' },
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  let data: unknown;
-  try {
-    data = await res.json();
-  } catch {
-    throw new Error('không phải JSON');
-  }
-  if (a.unwrap) data = a.unwrap(data);
-  if (data && typeof data === 'object' && ('novel' in data || 'novels' in data)) return data;
-  throw new Error('phản hồi không hợp lệ');
-}
-
 /**
- * Tải JSON từ API novelarchive.st: mở nhiều kênh song song theo đợt
- * (server → direct + allorigins, rồi các proxy còn lại), kênh nào trả dữ liệu
- * hợp lệ trước thì dùng. Lỗi gom lại của từng kênh để hiển thị cho người dùng.
+ * Race all transport legs; first body accepted by `accept` wins.
+ * `accept` returns the parsed payload or undefined to reject a leg.
  */
-function naFetch(path: string): Promise<unknown> {
-  const target = path.startsWith('http') ? path : `${NA_ORIGIN}${path}`;
-  const attempts = buildAttempts(target);
-  const waves = [[0, 1, 2], [3, 4, 5, 6], [7, 8, 9]];
+async function race<T>(path: string, accept: (data: unknown, raw: string) => T | undefined): Promise<T> {
+  const errs: string[] = [];
+  let resolved = false;
 
-  return new Promise((resolve, reject) => {
-    const errors: string[] = [];
-    let done = false;
-    let pending = 0;
-    let wavesLaunched = 0;
-
-    const finish = (fn: () => void) => {
-      if (!done) {
-        done = true;
-        fn();
-      }
+  return new Promise<T>((resolve, reject) => {
+    const done = (fn: () => void) => {
+      if (resolved) return;
+      resolved = true;
+      fn();
     };
 
-    const runOne = (a: Attempt | undefined) => {
-      if (!a) return;
-      pending += 1;
-      tryAttempt(a)
-        .then((d) => finish(() => resolve(d)))
+    for (const url of channels(path)) {
+      get(url)
+        .then((raw) => {
+          if (resolved) return;
+          // allorigins /get wraps as {contents, …}
+          const wrapped = tryParse(raw) as { contents?: unknown } | undefined;
+          let data: unknown;
+          if (wrapped && typeof wrapped === "object" && "contents" in wrapped && typeof wrapped.contents === "string") {
+            data = tryParse(wrapped.contents);
+            if (data === undefined) data = wrapped.contents;
+          } else {
+            data = tryParse(raw);
+            if (data === undefined) data = raw;
+          }
+          const out = accept(data, raw);
+          if (out !== undefined) done(() => resolve(out));
+          else errs.push(`${url.slice(0, 60)}: shape`);
+        })
         .catch((e) => {
-          errors.push(`${a.label}: ${e instanceof Error ? e.message : 'lỗi lạ'}`);
-          pending -= 1;
-          if (pending === 0 && wavesLaunched === waves.length) {
-            finish(() =>
-              reject(
-                new NovelError(`Không tải được dữ liệu từ novelarchive.st (${errors.join('; ')})`),
-              ),
-            );
-          }
+          errs.push(`${url.slice(0, 60)}: ${e instanceof Error ? e.message : e}`);
         });
-    };
+    }
 
-    waves.forEach((idxs, wi) => {
-      setTimeout(
-        () => {
-          if (done) return;
-          wavesLaunched += 1;
-          idxs.forEach((i) => runOne(attempts[i]));
-          if (pending === 0 && wavesLaunched === waves.length) {
-            finish(() =>
-              reject(new NovelError('Không tải được dữ liệu từ novelarchive.st (không có kênh nào)')),
-            );
-          }
-        },
-        wi === 0 ? 0 : wi === 1 ? 2500 : 6000,
-      );
-    });
+    // Full-set failure fallback: after the fastest legs had their shot, if nothing
+    // resolved within TIMEOUT + margin, give up.
+    setTimeout(() => {
+      done(() => reject(new NovelError(`Không tải được dữ liệu chikari.moe (${errs.length} kênh lỗi)`)));
+    }, TIMEOUT + 3000);
   });
 }
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
+// ---------- shape guards ----------
 
-export interface NovelSummary {
-  id: string;
-  title: string;
-  author: string;
-  genres: string[];
-  description: string;
-  coverUrl: string;
-  totalChapters: number;
-  views: number;
-  rating: number;
-  ratingCount: number;
-  status: 'ongoing' | 'completed';
-  associatedNames: string[];
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null;
 }
 
-export interface ChapterInfo {
-  number: number;
-  name: string;
+function asNum(v: unknown, d = 0): number {
+  return typeof v === "number" && Number.isFinite(v) ? v : d;
 }
 
-export interface NovelDetail extends NovelSummary {
-  chapters: ChapterInfo[];
+function asStr(v: unknown, d = ""): string {
+  return typeof v === "string" ? v : d;
 }
 
-export interface ChapterContent {
-  number: number;
-  name: string;
-  content: string;
-  novelTitle: string;
-  totalChapters: number;
-}
-
-export interface Pagination {
-  page: number;
-  perPage: number;
-  total: number;
-  hasNext: boolean;
-}
-
-// ---------------------------------------------------------------------------
-// Normalisation
-// ---------------------------------------------------------------------------
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
-function absUrl(u: string): string {
-  if (!u) return '';
-  try {
-    return new URL(u, NA_ORIGIN).href;
-  } catch {
-    return '';
-  }
-}
-
-function normalizeSummary(raw: any): NovelSummary {
+function mapItem(r: Record<string, unknown>): NovelListItem {
   return {
-    id: String(raw.id || ''),
-    title: String(raw.title || 'Không rõ tên'),
-    author: String(raw.author || 'Unknown'),
-    genres: String(raw.genres || '')
-      .split(',')
-      .map((g: string) => g.trim())
-      .filter(Boolean),
-    description: String(raw.description || ''),
-    coverUrl: absUrl(raw.cover_url || raw.novel_image || raw.image_url || ''),
-    totalChapters: parseInt(String(raw.total_chapters || '0'), 10) || 0,
-    views: Number(raw.views_number ?? raw.views ?? 0) || 0,
-    rating: Number(raw.rating ?? 0) || 0,
-    ratingCount: Number(raw.rating_count ?? 0) || 0,
-    status: raw.release_status === 'completed' || raw.ongoing === 'completed' ? 'completed' : 'ongoing',
-    associatedNames: Array.isArray(raw.associated_names) ? raw.associated_names.map(String) : [],
+    id: asStr(r.slug),
+    cover: asStr(r.cover_url),
+    title: asStr(r.title, asStr(r.slug, "Không rõ")),
+    rating: asNum(r.rating, 0),
+    views: asNum(r.views),
+    chapterCount: asNum(r.chapter_count),
+    status: (asStr(r.status) || "unknown") as NovelListItem["status"],
+    nsfw: r.is_nsfw === true,
+    updatedAt: asStr(r.last_chapter_at) || undefined,
   };
 }
 
-// ---------------------------------------------------------------------------
-// API
-// ---------------------------------------------------------------------------
-
-export interface ListQuery {
-  search?: string;
-  page?: number;
-  sort?: 'recent' | 'popular';
-  status?: 'all' | 'ongoing' | 'completed';
+function mapChapter(r: Record<string, unknown>): NovelChapter {
+  return {
+    number: asNum(r.number),
+    title: asStr(r.title) || undefined,
+    volume: asStr(r.volume) || undefined,
+  };
 }
+
+// ---------- public API ----------
 
 export async function fetchNovelList(
-  q: ListQuery = {},
-): Promise<{ novels: NovelSummary[]; pagination: Pagination }> {
-  const params = new URLSearchParams();
-  params.set('limit', '24');
-  params.set('page', String(q.page || 1));
-  if (q.search) params.set('search', q.search);
-  params.set('sort', q.sort || 'recent');
-  params.set('status', q.status || 'all');
-  params.set('genres_exclude', NSFW_EXCLUDE);
-
-  const data: any = await naFetch(`/api/novels?${params.toString()}`);
-  const novels: NovelSummary[] = (data.novels || []).map(normalizeSummary);
-  const p = data.pagination || {};
-  return {
-    novels,
-    pagination: {
-      page: Number(p.page || q.page || 1),
-      perPage: Number(p.per_page || 24),
-      total: Number(p.total || novels.length),
-      hasNext: Boolean(p.has_next),
-    },
-  };
+  query: string,
+  page = 1,
+  signal?: AbortSignal,
+): Promise<{ items: NovelListItem[]; page: number; hasMore: boolean; sort: NovelListSort }> {
+  void signal;
+  void page;
+  // chikari has no browse endpoint: /api/novels/search?q= is the only list source
+  // (bare call returns []). Broad letters pull wide result sets; sorting/filtering
+  // and "load more" are applied client-side.
+  const q = query.trim() || "a";
+  const items = await race<NovelListItem[]>(`/api/novels/search?q=${encodeURIComponent(q)}`, (data) => {
+    if (!Array.isArray(data)) return undefined;
+    return data.filter(isRecord).map(mapItem).filter((x) => x.id && !x.nsfw); // SFW only
+  });
+  return { items, page: 1, hasMore: false, sort: "recent" };
 }
 
 export async function fetchNovelDetail(id: string): Promise<NovelDetail> {
-  const data: any = await naFetch(`/api/novels/${encodeURIComponent(id)}`);
-  const raw = data.novel || {};
-  const summary = normalizeSummary(raw);
-  const chapters: ChapterInfo[] = (Array.isArray(raw.chapter_names) ? raw.chapter_names : []).map(
-    (name: string, i: number) => ({ number: i + 1, name: name || `Chương ${i + 1}` }),
-  );
-  return { ...summary, id: summary.id || id, chapters };
-}
-
-export async function fetchChapterContent(id: string, number: number): Promise<ChapterContent> {
-  const data: any = await naFetch(
-    `/api/novels/${encodeURIComponent(id)}/chapters/${number}`,
-  );
-  const ch = data.chapter || {};
+  const d = await race<Record<string, unknown>>(`/api/novels/${encodeURIComponent(id)}`, (data) => {
+    if (!isRecord(data) || !("chapters_head" in data)) return undefined;
+    return data;
+  });
+  const head = Array.isArray(d.chapters_head) ? d.chapters_head.filter(isRecord).map(mapChapter) : [];
+  const tail = Array.isArray(d.chapters_tail) ? d.chapters_tail.filter(isRecord).map(mapChapter) : [];
+  const seen = new Set<number>();
+  const chapters = [...head, ...tail].filter((c) => (seen.has(c.number) ? false : (seen.add(c.number), true)));
   return {
-    number: Number(ch.number || number),
-    name: String(ch.name || `Chương ${number}`),
-    content: String(ch.content || ''),
-    novelTitle: String(data.novel?.title || ''),
-    totalChapters: parseInt(String(data.novel?.total_chapters || '0'), 10) || 0,
+    id: asStr(d.slug, id),
+    title: asStr(d.title, asStr(d.name, "Không rõ")),
+    cover: asStr(d.cover_url),
+    description: asStr(d.description),
+    authors: Array.isArray(d.authors) ? d.authors.filter(isRecord).map((a) => asStr(a.name)).filter(Boolean) : [],
+    genres: Array.isArray(d.genres) ? d.genres.filter(isRecord).map((g) => asStr(g.name)).filter(Boolean) : [],
+    tags: Array.isArray(d.tags) ? d.tags.filter(isRecord).map((t) => asStr(t.name)).filter(Boolean) : [],
+    status: asStr(d.status, "unknown"),
+    rating: asNum(d.rating),
+    ratingCount: asNum(d.rating_count),
+    views: asNum(d.views),
+    chapterCount: asNum(d.chapter_count),
+    latestNumber: asNum(d.latest_number, asNum(d.latest_chapter, 1)),
+    chapters,
   };
 }
 
-/* eslint-enable @typescript-eslint/no-explicit-any */
-
-// ---------------------------------------------------------------------------
-// Vietnamese translation (Google gtx endpoint, chunked + cached)
-// ---------------------------------------------------------------------------
-
-const CHUNK_SIZE = 1800;
-
-function cacheKey(novelId: string, n: number): string {
-  return `na:vi:${novelId}:${n}`;
+/** Raw plain-text content of one chapter (JSON {content} or raw text). */
+export async function fetchChapterContent(novelId: string, chapterNumber: number): Promise<string> {
+  return race<string>(`/api/novels/${encodeURIComponent(novelId)}/chapters/${chapterNumber}`, (data, raw) => {
+    if (isRecord(data) && typeof data.content === "string") return data.content;
+    if (isRecord(data) && isRecord(data.chapter) && typeof data.chapter.content === "string") return data.chapter.content;
+    if (typeof data === "string" && data.trim() && !/^\s*</.test(data) && !/Just a moment/i.test(data)) return data;
+    // raw text (text/plain response)
+    if (raw && raw.trim() && raw !== data && !/^\s*</.test(raw) && !/Just a moment/i.test(raw)) return raw;
+    return undefined;
+  });
 }
 
-function readCache(key: string): { name: string; body: string } | null {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
+// ---------- iframe display layer (no CORS needed) ----------
+// The reader and browse fall back to embedding chikari itself — directly first,
+// through the Google-Translate proxy for the Vietnamese/original toggle.
+
+export function readerFrameUrl(slug: string, chapter: number, vi: boolean): string {
+  return tg(`/novels/${slug}/${chapter}`, vi);
 }
 
-function writeCache(key: string, value: { name: string; body: string }): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    /* quota — bỏ qua, chỉ mất cache */
-  }
+export function readerDirectUrl(slug: string, chapter: number): string {
+  return `${API}/novels/${slug}/${chapter}`;
 }
 
-async function gtxChunk(text: string): Promise<string> {
-  const url =
-    'https://translate.googleapis.com/translate_a/single' +
-    `?client=gtx&sl=auto&tl=vi&dt=t&ie=UTF-8&oe=UTF-8&q=${encodeURIComponent(text)}`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(20000) });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = await res.json();
-  const segments: unknown[][] = Array.isArray(data?.[0]) ? data[0] : [];
-  const out = segments.map((s) => (Array.isArray(s) ? String(s[0] ?? '') : '')).join('');
-  if (!out.trim()) throw new Error('Bản dịch rỗng');
-  return out;
+export function searchFrameUrl(vi: boolean): string {
+  return tg(`/search?type=novel`, vi);
 }
 
-/** Split content into chunks of paragraphs, each ≤ CHUNK_SIZE chars. */
-function chunkParagraphs(paragraphs: string[]): string[] {
-  const chunks: string[] = [];
-  let current = '';
-  for (const p of paragraphs) {
-    if (current && current.length + p.length + 1 > CHUNK_SIZE) {
-      chunks.push(current);
-      current = p;
-    } else {
-      current = current ? `${current}\n${p}` : p;
-    }
-  }
-  if (current) chunks.push(current);
-  return chunks;
-}
-
-export interface TranslationResult {
-  name: string;
-  body: string;
-  fromCache: boolean;
-}
-
-/**
- * Dịch tên chương + nội dung sang tiếng Việt. Kết quả cache trong localStorage.
- * onProgress(done, total) gọi sau mỗi khối dịch xong.
- */
-export async function translateChapter(
-  novelId: string,
-  number: number,
-  name: string,
-  content: string,
-  onProgress?: (done: number, total: number) => void,
-): Promise<TranslationResult> {
-  const key = cacheKey(novelId, number);
-  const cached = readCache(key);
-  if (cached) {
-    onProgress?.(1, 1);
-    return { ...cached, fromCache: true };
-  }
-
-  const paragraphs = content.split('\n').map((p) => p.trim()).filter(Boolean);
-  const chunks = chunkParagraphs(paragraphs);
-  const total = chunks.length + 1; // +1 cho tên chương
-
-  // Dịch tên chương (đơn lẻ)
-  let viName = name;
-  try {
-    viName = await gtxChunk(name);
-    onProgress?.(1, total);
-  } catch {
-    onProgress?.(1, total);
-  }
-
-  const done: string[] = [];
-  let finished = 1;
-  let failures = 0;
-  for (const chunk of chunks) {
-    try {
-      done.push(await gtxChunk(chunk));
-    } catch {
-      done.push(chunk); // giữ nguyên khối lỗi
-      failures += 1;
-    }
-    finished += 1;
-    onProgress?.(finished, total);
-    // nghỉ nhẹ giữa các request để tránh rate limit
-    await new Promise((r) => setTimeout(r, 120));
-  }
-
-  if (failures === chunks.length && chunks.length > 0) {
-    throw new Error('Dịch thất bại — hiển thị bản gốc');
-  }
-
-  const body = done.join('\n');
-  writeCache(key, { name: viName, body });
-  return { name: viName, body, fromCache: false };
+export function novelWebUrl(slug: string): string {
+  return `${API}/novels/${slug}`;
 }

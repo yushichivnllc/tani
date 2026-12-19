@@ -1,793 +1,685 @@
-'use client';
+"use client";
 
-import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Sidebar } from '@/components/Sidebar';
-import { Header } from '@/components/Header';
-import { MobileNav } from '@/components/MobileNav';
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { Sidebar } from "@/components/Sidebar";
+import { Header } from "@/components/Header";
+import { MobileNav } from "@/components/MobileNav";
 import {
-  ArrowLeft,
-  BookOpen,
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
-  Languages,
-  List,
-  RefreshCw,
-  Search,
-  Star,
-} from 'lucide-react';
-import {
-  ChapterInfo,
-  NA_ORIGIN,
-  NovelDetail,
-  NovelSummary,
-  fetchChapterContent,
-  fetchNovelDetail,
   fetchNovelList,
-  translateChapter,
-} from '@/lib/novel';
+  fetchNovelDetail,
+  readerFrameUrl,
+  readerDirectUrl,
+  searchFrameUrl,
+  novelWebUrl,
+  type NovelListItem,
+  type NovelDetail,
+  type NovelChapter,
+} from "@/lib/novel";
+import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ExternalLink, Globe, Play, RotateCw, Star } from "lucide-react";
 
-type View = 'browse' | 'detail' | 'reader';
-type Lang = 'orig' | 'vi';
+const SORTS = [
+  { key: "recent", label: "Mới cập nhật" },
+  { key: "views", label: "Phổ biến" },
+  { key: "rating", label: "Đánh giá cao" },
+] as const;
+type SortKey = (typeof SORTS)[number]["key"];
 
-interface AsyncState<T> {
-  loading: boolean;
-  error?: string;
-  data?: T;
+const STATUS_FILTERS = [
+  { key: "all", label: "Tất cả" },
+  { key: "releasing", label: "Đang ra" },
+  { key: "completed", label: "Hoàn thành" },
+] as const;
+type StatusKey = (typeof STATUS_FILTERS)[number]["key"];
+
+const PAGE_SIZE = 24;
+
+// ---------- helpers ----------
+
+function fmtViews(n: number): string {
+  return n.toLocaleString("vi-VN");
 }
 
-const fmt = (n: number) => n.toLocaleString('vi-VN');
+function fmtChapter(n: number): string {
+  return Number.isInteger(n) ? String(n) : String(n);
+}
 
-// --------------------------------------------------------------------------
-// Browse
-// --------------------------------------------------------------------------
+function ratingText(r: number): string {
+  return r > 0 ? `${r.toFixed(1)}/10` : "Chưa đánh giá";
+}
 
-const TABS = [
-  { id: 'recent', label: 'Mới cập nhật', sort: 'recent', status: 'all' },
-  { id: 'popular', label: 'Phổ biến', sort: 'popular', status: 'all' },
-  { id: 'completed', label: 'Hoàn thành', sort: 'recent', status: 'completed' },
-  { id: 'ongoing', label: 'Đang ra', sort: 'recent', status: 'ongoing' },
-] as const;
+function SkeletonGrid() {
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-8">
+      {Array.from({ length: 10 }).map((_, i) => (
+        <div key={i} className="space-y-3">
+          <div className="aspect-[3/4] rounded-[18px] bg-[var(--terminal-bg-3)] animate-pulse" />
+          <div className="h-4 w-4/5 rounded bg-[var(--terminal-bg-3)] animate-pulse" />
+          <div className="h-3 w-2/5 rounded bg-[var(--terminal-bg-3)] animate-pulse" />
+        </div>
+      ))}
+    </div>
+  );
+}
 
-const BrowseView = ({ onOpen }: { onOpen: (id: string) => void }) => {
-  const [tab, setTab] = useState<string>('recent');
-  const [query, setQuery] = useState('');
-  const [searchInput, setSearchInput] = useState('');
-  const [state, setState] = useState<AsyncState<NovelSummary[]> & { key?: string }>({
-    loading: true,
+function ErrorPanel({ message, onRetry, children }: { message: string; onRetry: () => void; children?: React.ReactNode }) {
+  return (
+    <div className="space-y-4">
+      <div className="rounded-[20px] border border-[var(--terminal-border-soft)] bg-[var(--terminal-bg-3)]/50 p-8 text-center max-w-[560px] mx-auto">
+        <div className="mx-auto mb-4 grid place-items-center w-12 h-12 rounded-full bg-[#ff4d4f]/10 text-[#ff4d4f]">
+          <RotateCw size={22} />
+        </div>
+        <p className="text-[15px] text-[var(--terminal-fg-2)]">{message}</p>
+        <p className="text-[12px] text-[var(--terminal-fg-3)] mt-2 leading-relaxed">
+          Nguồn chikari.moe chặn truy cập trực tiếp từ trình duyệt (CORS/Cloudflare). Bạn vẫn có thể đọc qua khung nhúng bên dưới.
+        </p>
+        <button
+          onClick={onRetry}
+          className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#c6f432] text-[#111211] px-6 py-3 text-[13px] font-bold hover:brightness-110 transition"
+        >
+          <RotateCw size={15} /> Thử lại
+        </button>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** Embedded chikari view (translate.goog vi/en) — needs no CORS. */
+function EmbeddedFrame({ url, vi, onToggleVi, height = "h-[70vh]", caption }: {
+  url: string;
+  vi: boolean;
+  onToggleVi: (v: boolean) => void;
+  height?: string;
+  caption?: string;
+}) {
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="inline-flex rounded-full border border-[var(--terminal-border-strong)] bg-[var(--terminal-bg-3)]/60 p-1">
+          <button
+            onClick={() => onToggleVi(false)}
+            className={`px-4 py-2 rounded-full text-[12px] font-semibold transition ${!vi ? "bg-[#c6f432] text-[#111211]" : "text-[var(--terminal-fg-2)]"}`}
+          >
+            Nguyên bản
+          </button>
+          <button
+            onClick={() => onToggleVi(true)}
+            className={`px-4 py-2 rounded-full text-[12px] font-semibold transition ${vi ? "bg-[#c6f432] text-[#111211]" : "text-[var(--terminal-fg-2)]"}`}
+          >
+            Tiếng Việt
+          </button>
+        </div>
+        {caption ? <p className="text-[11px] text-[var(--terminal-fg-3)]">{caption}</p> : null}
+      </div>
+      <div className="rounded-[18px] overflow-hidden border border-[var(--terminal-border-soft)] bg-[var(--terminal-bg-3)]/40">
+        <iframe
+          key={url}
+          src={url}
+          title="chikari.moe"
+          className={`w-full ${height} min-h-[380px] bg-[var(--terminal-bg-2)]`}
+        />
+      </div>
+    </div>
+  );
+}
+
+// ---------- Browse ----------
+
+function BrowseView({
+  query,
+  onQueryChange,
+  onOpenDetail,
+  cache,
+  setCache,
+}: {
+  query: string;
+  onQueryChange: (q: string) => void;
+  onOpenDetail: (id: string) => void;
+  cache: Record<string, NovelListItem[]>;
+  setCache: (fn: (c: Record<string, NovelListItem[]>) => Record<string, NovelListItem[]>) => void;
+}) {
+  const [state, setState] = useState<{ key: string; status: "loading" | "ok" | "error"; data?: { items: NovelListItem[] }; error?: string }>({
+    key: query,
+    status: "loading",
   });
-  const [pagination, setPagination] = useState<{ page: number; hasNext: boolean; total: number }>({
-    page: 1,
-    hasNext: false,
-    total: 0,
-  });
-  const [loadingMore, setLoadingMore] = useState(false);
-  const cache = useRef<
-    Record<string, { items: NovelSummary[]; page: number; hasNext: boolean; total: number }>
-  >({});
-  const itemsRef = useRef<NovelSummary[]>([]);
-  const pageRef = useRef(1);
+  const [sortKey, setSortKey] = useState<SortKey>("recent");
+  const [statusKey, setStatusKey] = useState<StatusKey>("all");
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  const [embedded, setEmbedded] = useState(false);
+  const [vi, setVi] = useState(true);
+  const cacheRef = useRef(cache);
 
-  const key = `${tab}|${query}`;
+  useEffect(() => {
+    cacheRef.current = cache;
+  }, [cache]);
 
   const load = useCallback(
-    (reset: boolean) => {
-      const active = TABS.find((t) => t.id === tab) || TABS[0];
-      const k = key;
-      if (reset && cache.current[k]) {
-        const c = cache.current[k];
-        itemsRef.current = c.items;
-        pageRef.current = c.page;
-        setState({ loading: false, data: c.items, key: k });
-        setPagination({ page: c.page, hasNext: c.hasNext, total: c.total });
+    (q: string) => {
+      if (cacheRef.current[q]) {
+        setState({ key: q, status: "ok", data: { items: cacheRef.current[q] } });
         return;
       }
-      const page = reset ? 1 : pageRef.current + 1;
-      if (!reset) setLoadingMore(true);
-
-      fetchNovelList({
-        search: query || undefined,
-        page,
-        sort: active.sort,
-        status: active.status,
-      })
+      setState({ key: q, status: "loading" });
+      fetchNovelList(q)
         .then((res) => {
-          const merged = reset ? res.novels : [...itemsRef.current, ...res.novels];
-          itemsRef.current = merged;
-          pageRef.current = res.pagination.page;
-          cache.current[k] = {
-            items: merged,
-            page: res.pagination.page,
-            hasNext: res.pagination.hasNext,
-            total: res.pagination.total,
-          };
-          setState({ loading: false, data: merged, key: k });
-          setPagination({
-            page: res.pagination.page,
-            hasNext: res.pagination.hasNext,
-            total: res.pagination.total,
-          });
+          const items = res.items;
+          setCache((c) => ({ ...c, [q]: items }));
+          setState((prev) => (prev.key === q ? { key: q, status: "ok", data: { items } } : prev));
         })
-        .catch((e) => {
-          if (reset) setState({ loading: false, error: e?.message || 'Không tải được danh sách', key: k });
-        })
-        .finally(() => setLoadingMore(false));
+        .catch((err) => {
+          setState((prev) =>
+            prev.key === q ? { key: q, status: "error", error: err instanceof Error ? err.message : "Có lỗi khi tải dữ liệu" } : prev,
+          );
+        });
     },
-    [key, query, tab],
+    [setCache],
   );
 
   useEffect(() => {
-    load(true);
-  }, [load]);
+    load(query);
+  }, [query, load]);
 
-  const items = state.data || [];
-  const stale = state.key !== key;
+  // Client-side sort + status filter (chikari exposes one search list only).
+  const shown = (state.data?.items ?? [])
+    .filter((it) => (statusKey === "all" ? true : it.status === statusKey))
+    .sort((a, b) => {
+      if (sortKey === "views") return b.views - a.views;
+      if (sortKey === "rating") return b.rating - a.rating;
+      return (b.updatedAt ?? "").localeCompare(a.updatedAt ?? "");
+    });
+  const visibleItems = shown.slice(0, visible);
 
   return (
-    <div>
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+    <section className="space-y-8">
+      <header className="space-y-4">
         <div>
-          <p className="text-[11px] uppercase tracking-[3px] text-[var(--terminal-green)] font-semibold mb-3">
-            novelarchive.st
-          </p>
-          <h1 className="text-[40px] font-bold text-[var(--terminal-ink)] leading-[1.05]">
-            Tiểu thuyết
-          </h1>
-          <p className="text-[15px] text-[var(--terminal-ink-muted)] mt-2 max-w-[560px]">
-            Kho web novel hơn 280.000 tựa — đọc nguyên bản hoặc dịch sang tiếng Việt ngay trong lúc đọc.
+          <h1 className="text-[32px] font-bold leading-tight max-lg:text-[26px]">Tiểu thuyết</h1>
+          <p className="text-[13px] text-[var(--terminal-fg-2)] mt-1">
+            Kho tiểu thuyết Anh–Việt từ chikari.moe — đọc bản gốc hoặc bản dịch tiếng Việt.
           </p>
         </div>
-        <a
-          href={NA_ORIGIN}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-2 text-[12px] font-semibold text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)] transition-colors border border-[var(--terminal-border)] rounded-full px-4 py-2"
-        >
-          Mở Novel Archive <ExternalLink size={13} />
-        </a>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3 mb-6">
         <form
-          className="flex items-center gap-2 bg-[var(--terminal-panel-2)] border border-[var(--terminal-border)] rounded-full px-4 py-2.5 min-w-[280px] flex-1 max-w-[440px]"
           onSubmit={(e) => {
             e.preventDefault();
-            setQuery(searchInput.trim());
+            const el = (e.currentTarget.elements.namedItem("q") as HTMLInputElement | null)?.value ?? "";
+            onQueryChange(el.trim() || "a");
+            setVisible(PAGE_SIZE);
           }}
+          className="flex gap-2 max-w-[560px]"
         >
-          <Search size={16} className="text-[var(--terminal-ink-faint)]" />
           <input
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Tìm truyện (tiếng Anh)..."
-            className="bg-transparent outline-none text-[13px] text-[var(--terminal-ink)] w-full placeholder:text-[var(--terminal-ink-faint)]"
+            name="q"
+            defaultValue={query === "a" ? "" : query}
+            placeholder="Tìm tiểu thuyết (Shadow Slave, Lord of the Mysteries...)"
+            className="flex-1 h-11 rounded-full bg-[var(--terminal-bg-3)]/60 border border-[var(--terminal-border-soft)] px-5 text-[13px] outline-none focus:border-[#c6f432] transition"
           />
-          {query && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearchInput('');
-                setQuery('');
-              }}
-              className="text-[11px] text-[var(--terminal-ink-faint)] hover:text-[var(--terminal-ink)]"
-            >
-              Xóa
-            </button>
-          )}
-        </form>
-      </div>
-
-      <div className="flex flex-wrap gap-2 mb-8">
-        {TABS.map((t) => (
           <button
-            key={t.id}
-            onClick={() => {
-              setTab(t.id);
-              setQuery('');
-              setSearchInput('');
-            }}
-            className={`px-5 py-2.5 rounded-full text-[12px] font-semibold transition-all ${
-              tab === t.id && !query
-                ? 'bg-[#c6f432] text-[#111211] shadow-[0_10px_24px_rgba(198,244,50,0.35)]'
-                : 'bg-[var(--terminal-panel-2)] text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)]'
-            }`}
+            type="submit"
+            className="inline-flex items-center gap-2 rounded-full bg-[#c6f432] text-[#111211] px-6 h-11 text-[13px] font-bold hover:brightness-110 transition"
           >
-            {t.label}
+            <BookOpen size={15} /> Tìm
           </button>
-        ))}
-        {query && (
-          <span className="px-5 py-2.5 rounded-full text-[12px] font-semibold bg-[#c6f432] text-[#111211]">
-            Kết quả: “{query}”
-          </span>
-        )}
-      </div>
+        </form>
+      </header>
 
-      {state.error && !stale ? (
-        <ErrorPanel message={state.error} onRetry={() => load(true)} />
-      ) : state.loading || stale ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
-          {Array.from({ length: 10 }).map((_, i) => (
-            <div key={i} className="animate-pulse">
-              <div className="aspect-[3/4] rounded-[18px] bg-[var(--terminal-panel-2)]" />
-              <div className="h-3.5 rounded bg-[var(--terminal-panel-2)] mt-3 w-4/5" />
-              <div className="h-3 rounded bg-[var(--terminal-panel-2)] mt-2 w-2/5" />
-            </div>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div className="flex items-center gap-2 overflow-x-auto">
+          {SORTS.map((s) => (
+            <button
+              key={s.key}
+              onClick={() => {
+                setSortKey(s.key);
+                setVisible(PAGE_SIZE);
+              }}
+              className={`shrink-0 rounded-full px-4 py-2 text-[12px] font-semibold transition ${
+                sortKey === s.key
+                  ? "bg-[#c6f432] text-[#111211]"
+                  : "bg-[var(--terminal-bg-3)]/60 text-[var(--terminal-fg-2)] hover:bg-[var(--terminal-bg-3)]"
+              }`}
+            >
+              {s.label}
+            </button>
           ))}
         </div>
-      ) : items.length === 0 ? (
-        <p className="text-[14px] text-[var(--terminal-ink-muted)]">
-          Không tìm thấy truyện nào — thử từ khóa khác nhé.
-        </p>
-      ) : (
-        <>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
-            {items.map((c) => (
-              <button key={c.id} onClick={() => onOpen(c.id)} className="text-left group">
-                <div className="aspect-[3/4] rounded-[18px] overflow-hidden bg-[var(--terminal-panel-2)] border border-[var(--terminal-border)] group-hover:border-[var(--terminal-green)] transition-colors">
-                  {c.coverUrl ? (
-                    <img
-                      src={c.coverUrl}
-                      alt={c.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <BookOpen size={28} className="text-[var(--terminal-ink-faint)]" />
-                    </div>
-                  )}
-                </div>
-                <p className="text-[13px] font-semibold text-[var(--terminal-ink)] mt-3 leading-[1.45] line-clamp-2 group-hover:text-[var(--terminal-green)] transition-colors">
-                  {c.title}
-                </p>
-                <p className="text-[10.5px] text-[var(--terminal-ink-faint)] mt-1 line-clamp-1">
-                  {c.author} · {c.totalChapters > 0 ? `${fmt(c.totalChapters)} chương` : 'đang cập nhật'}
-                </p>
-              </button>
-            ))}
-          </div>
+        <div className="flex items-center gap-2">
+          {STATUS_FILTERS.map((s) => (
+            <button
+              key={s.key}
+              onClick={() => {
+                setStatusKey(s.key);
+                setVisible(PAGE_SIZE);
+              }}
+              className={`shrink-0 rounded-full px-4 py-2 text-[12px] font-semibold transition ${
+                statusKey === s.key
+                  ? "bg-[#c6f432] text-[#111211]"
+                  : "bg-[var(--terminal-bg-3)]/60 text-[var(--terminal-fg-2)] hover:bg-[var(--terminal-bg-3)]"
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
-          <div className="flex justify-center mt-10">
-            {pagination.hasNext ? (
-              <button
-                onClick={() => load(false)}
-                disabled={loadingMore}
-                className="flex items-center gap-2 pl-6 pr-2 py-2 rounded-full bg-[#c6f432] text-[#111211] text-[12px] font-semibold shadow-[0_12px_28px_rgba(198,244,50,0.4)] hover:bg-[#b5e02a] transition-colors disabled:opacity-60"
-              >
-                {loadingMore ? 'Đang tải...' : 'Xem thêm'}
-                <span className="w-9 h-9 rounded-full bg-[#111211] flex items-center justify-center">
-                  <RefreshCw size={14} className={`text-[#c6f432] ${loadingMore ? 'animate-spin' : ''}`} />
-                </span>
-              </button>
-            ) : (
-              <p className="text-[11px] text-[var(--terminal-ink-faint)]">
-                {fmt(pagination.total)} truyện
-              </p>
-            )}
+      {state.status === "loading" && <SkeletonGrid />}
+
+      {state.status === "error" && (
+        <ErrorPanel message={state.error ?? "Không tải được danh sách"} onRetry={() => load(state.key)}>
+          <div className="pt-2">
+            <EmbeddedFrame url={searchFrameUrl(vi)} vi={vi} onToggleVi={setVi} height="h-[64vh]" caption="Danh sách tiểu thuyết trên chikari.moe (dịch máy)" />
           </div>
+        </ErrorPanel>
+      )}
+
+      {state.status === "ok" && (
+        <>
+          {visibleItems.length === 0 ? (
+            <div className="rounded-[20px] border border-dashed border-[var(--terminal-border-soft)] p-10 text-center">
+              <p className="text-[14px] text-[var(--terminal-fg-2)]">Chưa tìm thấy tiểu thuyết phù hợp.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-8">
+              {visibleItems.map((item) => (
+                <button key={item.id} onClick={() => onOpenDetail(item.id)} className="group text-left space-y-3">
+                  <div className="relative aspect-[3/4] rounded-[18px] overflow-hidden bg-[var(--terminal-bg-3)]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.cover}
+                      alt={item.title}
+                      className="w-full h-full object-cover transition duration-500 group-hover:scale-[1.04]"
+                      referrerPolicy="no-referrer"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-[#111211]/85 to-transparent opacity-0 group-hover:opacity-100 transition">
+                      <p className="text-[11px] text-white/90 line-clamp-1">{item.title}</p>
+                    </div>
+                    {item.rating > 0 && (
+                      <div className="absolute top-2 left-2 rounded-full bg-[#111211]/80 px-2.5 py-1 flex items-center gap-1">
+                        <Star size={11} className="text-[#c6f432]" fill="currentColor" />
+                        <span className="text-[10px] text-white font-semibold">{item.rating.toFixed(1)}</span>
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <p className="text-[13px] font-semibold leading-snug line-clamp-2">{item.title}</p>
+                    <p className="text-[11px] text-[var(--terminal-fg-3)] mt-1">
+                      Ch. {fmtChapter(item.chapterCount)} · {item.status === "completed" ? "Hoàn thành" : item.status === "releasing" ? "Đang ra" : "Không rõ"}
+                    </p>
+                    <p className="text-[11px] text-[var(--terminal-fg-3)]">{fmtViews(item.views)} lượt đọc</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+          {shown.length > visibleItems.length && (
+            <div className="flex justify-center pt-2">
+              <button
+                onClick={() => setVisible((v) => v + PAGE_SIZE)}
+                className="rounded-full border border-[var(--terminal-border-strong)] px-8 py-3 text-[13px] font-semibold hover:bg-[var(--terminal-bg-3)]/60 transition"
+              >
+                Xem thêm
+              </button>
+            </div>
+          )}
         </>
       )}
-    </div>
+    </section>
   );
-};
+}
 
-// --------------------------------------------------------------------------
-// Detail
-// --------------------------------------------------------------------------
+// ---------- Detail ----------
 
-const DetailView = ({
-  state,
+function DetailView({
+  id,
   onBack,
   onRead,
-  onRetry,
+  cache,
+  setCache,
 }: {
-  state: AsyncState<NovelDetail>;
+  id: string;
   onBack: () => void;
-  onRead: (n: number) => void;
-  onRetry: () => void;
-}) => {
-  const [chapterFilter, setChapterFilter] = useState('');
-  const [chapterLimit, setChapterLimit] = useState(300);
+  onRead: (chapter: number) => void;
+  cache: Record<string, NovelDetail>;
+  setCache: (fn: (c: Record<string, NovelDetail>) => Record<string, NovelDetail>) => void;
+}) {
+  const [state, setState] = useState<{ status: "loading" | "ok" | "error"; data?: NovelDetail; error?: string }>({ status: "loading" });
+  const cacheRef = useRef(cache);
+  useEffect(() => {
+    cacheRef.current = cache;
+  }, [cache]);
 
-  const d = state.data;
-  const filtered = useMemo(() => {
-    if (!d) return [];
-    const q = chapterFilter.trim().toLowerCase();
-    if (!q) return d.chapters;
-    return d.chapters.filter((c: ChapterInfo) => c.name.toLowerCase().includes(q));
-  }, [d, chapterFilter]);
+  const load = useCallback(
+    (nid: string) => {
+      if (cacheRef.current[nid]) {
+        setState({ status: "ok", data: cacheRef.current[nid] });
+        return;
+      }
+      setState({ status: "loading" });
+      fetchNovelDetail(nid)
+        .then((d) => {
+          setCache((c) => ({ ...c, [nid]: d }));
+          setState({ status: "ok", data: d });
+        })
+        .catch((err) => {
+          setState({ status: "error", error: err instanceof Error ? err.message : "Có lỗi khi tải dữ liệu" });
+        });
+    },
+    [setCache],
+  );
+
+  useEffect(() => {
+    load(id);
+  }, [id, load]);
 
   return (
-    <div>
+    <section className="space-y-8">
       <button
         onClick={onBack}
-        className="flex items-center gap-2 text-[12px] font-semibold text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)] transition-colors mb-8"
+        className="inline-flex items-center gap-2 text-[13px] text-[var(--terminal-fg-2)] hover:text-[var(--terminal-fg)] transition"
       >
-        <span className="w-9 h-9 rounded-full border border-[var(--terminal-border)] flex items-center justify-center">
-          <ArrowLeft size={16} />
-        </span>
-        Quay lại khám phá
+        <ArrowLeft size={15} /> Quay lại danh sách
       </button>
 
-      {state.error ? (
-        <ErrorPanel message={state.error} onRetry={onRetry} />
-      ) : state.loading || !d ? (
-        <div className="flex flex-col sm:flex-row gap-8 animate-pulse">
-          <div className="w-[220px] shrink-0 aspect-[3/4] rounded-[18px] bg-[var(--terminal-panel-2)]" />
-          <div className="flex-1 space-y-4">
-            <div className="h-8 rounded bg-[var(--terminal-panel-2)] w-3/4" />
-            <div className="h-4 rounded bg-[var(--terminal-panel-2)] w-1/3" />
-            <div className="h-24 rounded bg-[var(--terminal-panel-2)]" />
-          </div>
-        </div>
-      ) : (
-        <div>
-          <div className="flex flex-col sm:flex-row gap-8">
-            <div className="w-[220px] shrink-0">
-              <div className="aspect-[3/4] rounded-[18px] overflow-hidden bg-[var(--terminal-panel-2)] border border-[var(--terminal-border)]">
-                {d.coverUrl ? (
-                  <img src={d.coverUrl} alt={d.title} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <BookOpen size={30} className="text-[var(--terminal-ink-faint)]" />
-                  </div>
-                )}
-              </div>
+      {state.status === "loading" && (
+        <div className="space-y-6">
+          <div className="flex gap-8 max-lg:flex-col">
+            <div className="w-[240px] max-lg:w-full aspect-[3/4] rounded-[20px] bg-[var(--terminal-bg-3)] animate-pulse" />
+            <div className="flex-1 space-y-4">
+              <div className="h-8 w-2/3 rounded bg-[var(--terminal-bg-3)] animate-pulse" />
+              <div className="h-4 w-1/3 rounded bg-[var(--terminal-bg-3)] animate-pulse" />
+              <div className="h-20 w-full rounded bg-[var(--terminal-bg-3)] animate-pulse" />
             </div>
+          </div>
+          <SkeletonGrid />
+        </div>
+      )}
 
-            <div className="flex-1 min-w-0">
-              <p className="text-[11px] uppercase tracking-[3px] text-[var(--terminal-green)] font-semibold mb-3">
-                Web novel · novelarchive.st
-              </p>
-              <h1 className="text-[32px] font-bold text-[var(--terminal-ink)] leading-[1.15]">
-                {d.title}
-              </h1>
+      {state.status === "error" && <ErrorPanel message={state.error ?? "Không tải được chi tiết"} onRetry={() => load(id)} />}
 
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4 text-[13px] text-[var(--terminal-ink-muted)]">
+      {state.status === "ok" && state.data && (
+        <>
+          <div className="flex gap-8 max-lg:flex-col">
+            <div className="w-[240px] max-lg:w-full shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={state.data.cover}
+                alt={state.data.title}
+                className="w-full aspect-[3/4] object-cover rounded-[20px] border border-[var(--terminal-border-soft)]"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+            <div className="flex-1 space-y-4">
+              <h1 className="text-[30px] font-bold leading-tight max-lg:text-[24px]">{state.data.title}</h1>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-[var(--terminal-fg-2)]">
+                {state.data.authors.length > 0 && <span>Tác giả: {state.data.authors.join(", ")}</span>}
+                <span>Đánh giá: {ratingText(state.data.rating)}</span>
+                <span>{fmtViews(state.data.views)} lượt đọc</span>
                 <span>
-                  Tác giả: <b className="text-[var(--terminal-ink)]">{d.author}</b>
+                  Trạng thái:{" "}
+                  {state.data.status === "completed" ? "Hoàn thành" : state.data.status === "releasing" ? "Đang ra" : "Không rõ"}
                 </span>
-                <span>
-                  <b className="text-[var(--terminal-ink)]">{fmt(d.totalChapters)}</b> chương
-                </span>
-                {d.rating > 0 && (
-                  <span className="flex items-center gap-1.5">
-                    <Star size={13} className="text-[#c6f432]" fill="#c6f432" />
-                    <b className="text-[var(--terminal-ink)]">{d.rating.toFixed(1)}</b>
-                    <span className="text-[11px]">({fmt(d.ratingCount)})</span>
-                  </span>
-                )}
-                <span>{fmt(d.views)} lượt đọc</span>
-                <span
-                  className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-[1px] ${
-                    d.status === 'completed'
-                      ? 'bg-[var(--terminal-green-soft)] text-[var(--terminal-green)]'
-                      : 'bg-[var(--terminal-panel-2)] text-[var(--terminal-ink-muted)]'
-                  }`}
-                >
-                  {d.status === 'completed' ? 'Hoàn thành' : 'Đang ra'}
-                </span>
-                <a
-                  href={`${NA_ORIGIN}/novel?id=${d.id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 text-[var(--terminal-green)] hover:underline"
-                >
-                  Mở trên Novel Archive <ExternalLink size={12} />
-                </a>
               </div>
-
-              {d.genres.length > 0 && (
-                <div className="flex flex-wrap gap-2 mt-4">
-                  {d.genres.map((g) => (
-                    <span
-                      key={g}
-                      className="px-3 py-1.5 rounded-full bg-[var(--terminal-panel-2)] text-[11px] font-semibold text-[var(--terminal-ink-muted)]"
-                    >
+              {state.data.genres.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {state.data.genres.map((g) => (
+                    <span key={g} className="rounded-full bg-[var(--terminal-bg-3)]/60 border border-[var(--terminal-border-soft)] px-3 py-1 text-[11px] text-[var(--terminal-fg-2)]">
                       {g}
                     </span>
                   ))}
                 </div>
               )}
-
-              {d.description && (
-                <div className="mt-6 p-5 rounded-[16px] bg-[var(--terminal-panel)] border border-[var(--terminal-border)] text-[14px] leading-[1.8] text-[var(--terminal-ink-soft)] whitespace-pre-line">
-                  {d.description}
-                </div>
-              )}
+              <p className="text-[13px] text-[var(--terminal-fg-2)] leading-[1.8] max-w-[720px] whitespace-pre-line">
+                {state.data.description}
+              </p>
+              <div className="flex flex-wrap gap-3 pt-1">
+                <button
+                  onClick={() => onRead(1)}
+                  className="group inline-flex items-center gap-2 rounded-full bg-[#c6f432] text-[#111211] px-7 py-3.5 text-[13px] font-bold hover:brightness-110 transition"
+                >
+                  <span className="w-7 h-7 rounded-full bg-[#111211] grid place-items-center text-[#c6f432]">
+                    <Play size={12} fill="currentColor" />
+                  </span>
+                  Đọc từ đầu
+                </button>
+                {state.data.latestNumber > 1 && (
+                  <button
+                    onClick={() => onRead(state.data!.latestNumber)}
+                    className="inline-flex items-center gap-2 rounded-full border border-[var(--terminal-border-strong)] px-6 py-3.5 text-[13px] font-semibold hover:bg-[var(--terminal-bg-3)]/60 transition"
+                  >
+                    Chương mới nhất
+                  </button>
+                )}
+                <a
+                  href={novelWebUrl(state.data.id)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--terminal-border-strong)] px-6 py-3.5 text-[13px] font-semibold hover:bg-[var(--terminal-bg-3)]/60 transition"
+                >
+                  <ExternalLink size={14} /> Trang nguồn
+                </a>
+              </div>
             </div>
           </div>
 
-          <div className="mt-12">
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-              <h2 className="text-[20px] font-bold text-[var(--terminal-ink)]">
-                Danh sách chương{' '}
-                <span className="text-[12px] font-normal text-[var(--terminal-ink-faint)]">
-                  ({fmt(d.chapters.length)})
-                </span>
-              </h2>
-              <div className="flex items-center gap-2 bg-[var(--terminal-panel-2)] border border-[var(--terminal-border)] rounded-full px-4 py-2">
-                <Search size={14} className="text-[var(--terminal-ink-faint)]" />
-                <input
-                  value={chapterFilter}
-                  onChange={(e) => {
-                    setChapterFilter(e.target.value);
-                    setChapterLimit(300);
-                  }}
-                  placeholder="Lọc theo tên chương..."
-                  className="bg-transparent outline-none text-[12px] text-[var(--terminal-ink)] w-[200px] placeholder:text-[var(--terminal-ink-faint)]"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              {filtered.slice(0, chapterLimit).map((c: ChapterInfo) => (
+          <div className="space-y-4">
+            <h2 className="text-[18px] font-semibold">Danh sách chương</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              {state.data.chapters.map((c: NovelChapter) => (
                 <button
                   key={c.number}
                   onClick={() => onRead(c.number)}
-                  className="text-left px-4 py-3 rounded-[12px] bg-[var(--terminal-panel-2)] hover:bg-[var(--terminal-panel)] border border-[var(--terminal-border)] hover:border-[var(--terminal-green)] text-[12.5px] text-[var(--terminal-ink-soft)] hover:text-[var(--terminal-ink)] transition-colors line-clamp-1"
+                  className="rounded-[14px] border border-[var(--terminal-border-soft)] bg-[var(--terminal-bg-3)]/40 px-4 py-3 text-left hover:border-[#c6f432]/50 hover:bg-[var(--terminal-bg-3)] transition"
                 >
-                  {c.name}
+                  <p className="text-[12px] font-semibold">Chương {fmtChapter(c.number)}</p>
+                  {c.title ? <p className="text-[11px] text-[var(--terminal-fg-3)] mt-1 line-clamp-1">{c.title}</p> : null}
                 </button>
               ))}
             </div>
-
-            {filtered.length > chapterLimit && (
-              <div className="flex justify-center mt-6">
-                <button
-                  onClick={() => setChapterLimit((l) => l + 300)}
-                  className="px-6 py-3 rounded-full border border-[var(--terminal-border)] text-[12px] font-semibold text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)]"
-                >
-                  Xem thêm ({fmt(filtered.length - chapterLimit)} chương còn lại)
-                </button>
-              </div>
-            )}
-            {d.chapters.length === 0 && (
-              <p className="text-[13px] text-[var(--terminal-ink-muted)]">
-                Truyện này chưa có chương nào.
+            {state.data.chapterCount > state.data.chapters.length && (
+              <p className="text-[11px] text-[var(--terminal-fg-3)]">
+                Hiển thị {state.data.chapters.length}/{fmtChapter(state.data.chapterCount)} chương đầu–cuối — trong trình đọc, bạn có thể chuyển tiếp/liên tục bất kỳ chương nào.
               </p>
             )}
           </div>
-        </div>
+        </>
       )}
-    </div>
+    </section>
   );
-};
+}
 
-// --------------------------------------------------------------------------
-// Reader
-// --------------------------------------------------------------------------
+// ---------- Reader (embedded chikari — works without CORS) ----------
 
-const ReaderView = ({
+function ReaderView({
   novelId,
-  chapterNum,
-  totalChapters,
-  chapters,
-  onBack,
-  onNavigate,
+  initialChapter,
+  embedded,
+  onClose,
+  onState,
 }: {
   novelId: string;
-  chapterNum: number;
-  totalChapters: number;
-  chapters: ChapterInfo[];
-  onBack: () => void;
-  onNavigate: (n: number) => void;
-}) => {
-  const [state, setState] = useState<
-    AsyncState<{ name: string; content: string; novelTitle: string }> & { num?: number }
-  >({ loading: true });
-  const [lang, setLang] = useState<Lang>('orig');
-  const [vi, setVi] = useState<{ num: number; name: string; body: string } | null>(null);
-  const [viProgress, setViProgress] = useState<{ num: number; done: number; total: number } | null>(
-    null,
-  );
-  const [viError, setViError] = useState<{ num: number; message: string } | null>(null);
-  const translatingRef = useRef(0);
-
-  // nạp chapter
-  useEffect(() => {
-    let cancelled = false;
-    fetchChapterContent(novelId, chapterNum)
-      .then((data) => {
-        if (!cancelled) setState({ loading: false, num: chapterNum, data });
-      })
-      .catch((e) => {
-        if (!cancelled)
-          setState({ loading: false, num: chapterNum, error: e?.message || 'Không tải được chương' });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [novelId, chapterNum]);
+  initialChapter: number;
+  embedded: boolean;
+  onClose?: () => void;
+  onState?: (v: { chapter: number; embedded: boolean }) => void;
+}) {
+  const [chapter, setChapter] = useState(initialChapter);
+  const [vi, setVi] = useState(true);
+  const [source, setSource] = useState<"translated" | "direct">("translated");
 
   useEffect(() => {
-    window.scrollTo({ top: 0 });
-  }, [chapterNum]);
+    setChapter(initialChapter);
+  }, [initialChapter]);
 
-  // dịch khi bật tiếng Việt — chỉ setState trong callback bất đồng bộ
-  useEffect(() => {
-    if (lang !== 'vi' || state.num !== chapterNum || !state.data) return;
-    if (translatingRef.current === chapterNum) return;
-    translatingRef.current = chapterNum;
-    const d = state.data;
-    translateChapter(novelId, chapterNum, d.name, d.content, (done, total) => {
-      queueMicrotask(() => setViProgress({ num: chapterNum, done, total }));
-    })
-      .then((res) => {
-        setVi({ num: chapterNum, name: res.name, body: res.body });
-        setViProgress(null);
-      })
-      .catch((e) => {
-        translatingRef.current = 0;
-        setViError({ num: chapterNum, message: e?.message || 'Dịch thất bại' });
-        setViProgress(null);
-      });
-  }, [lang, chapterNum, novelId, state.num, state.data]);
-
-  const retry = () => {
-    setState({ loading: true, num: chapterNum });
-    fetchChapterContent(novelId, chapterNum)
-      .then((data) => setState({ loading: false, num: chapterNum, data }))
-      .catch((e) =>
-        setState({ loading: false, num: chapterNum, error: e?.message || 'Không tải được chương' }),
-      );
+  const go = (n: number) => {
+    const next = Math.max(1, n);
+    setChapter(next);
+    onState?.({ chapter: next, embedded });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const idx = chapters.findIndex((c) => c.number === chapterNum);
-  const prev = chapterNum > 1 ? chapterNum - 1 : undefined;
-  const next = chapterNum < totalChapters ? chapterNum + 1 : undefined;
-
-  const data = state.num === chapterNum ? state.data : undefined;
-  const viHere = vi && vi.num === chapterNum ? vi : null;
-  const progressHere = viProgress && viProgress.num === chapterNum ? viProgress : null;
-  const errorHere = viError && viError.num === chapterNum ? viError : null;
-  const title = lang === 'vi' && viHere ? viHere.name : data?.name || `Chương ${chapterNum}`;
-  const body = lang === 'vi' && viHere ? viHere.body : data?.content || '';
-  const paragraphs = body.split('\n').map((p) => p.trim()).filter(Boolean);
+  const url = source === "translated" ? readerFrameUrl(novelId, chapter, vi) : readerDirectUrl(novelId, chapter);
 
   return (
-    <div className="max-w-[760px] mx-auto">
-      <div className="flex items-center justify-between gap-3 mb-6">
-        <button
-          onClick={onBack}
-          className="flex items-center gap-2 text-[12px] font-semibold text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)] transition-colors"
-        >
-          <span className="w-9 h-9 rounded-full border border-[var(--terminal-border)] flex items-center justify-center">
-            <ArrowLeft size={16} />
-          </span>
-          <span className="hidden sm:inline">Danh sách chương</span>
-        </button>
-
-        <div className="flex items-center gap-1 bg-[var(--terminal-panel-2)] border border-[var(--terminal-border)] rounded-full p-1">
+    <section className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        {embedded && onClose ? (
+          <button
+            onClick={onClose}
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--terminal-border-strong)] px-5 py-2.5 text-[12px] font-semibold hover:bg-[var(--terminal-bg-3)]/60 transition"
+          >
+            <ArrowLeft size={14} /> Quay lại chi tiết
+          </button>
+        ) : (
+          <div className="inline-flex items-center gap-2 text-[12px] text-[var(--terminal-fg-2)]">
+            <Globe size={14} /> <span className="truncate max-w-[280px]">{novelId}</span>
+          </div>
+        )}
+        <div className="flex items-center gap-3">
           <button
             onClick={() => {
-              setLang('orig');
-              translatingRef.current = 0;
+              setSource("translated");
+              setVi(false);
             }}
-            className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition-colors ${
-              lang === 'orig' ? 'bg-[var(--terminal-panel)] text-[var(--terminal-ink)]' : 'text-[var(--terminal-ink-muted)]'
+            className={`rounded-full px-4 py-2 text-[12px] font-semibold transition ${
+              source === "translated" && !vi
+                ? "bg-[#c6f432] text-[#111211]"
+                : "bg-[var(--terminal-bg-3)]/60 text-[var(--terminal-fg-2)] hover:bg-[var(--terminal-bg-3)]"
             }`}
           >
             Nguyên bản
           </button>
           <button
             onClick={() => {
-              setLang('vi');
-              translatingRef.current = 0;
-              setViError(null);
+              setSource("translated");
+              setVi(true);
             }}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition-colors ${
-              lang === 'vi' ? 'bg-[#c6f432] text-[#111211]' : 'text-[var(--terminal-ink-muted)]'
+            className={`rounded-full px-4 py-2 text-[12px] font-semibold transition ${
+              source === "translated" && vi
+                ? "bg-[#c6f432] text-[#111211]"
+                : "bg-[var(--terminal-bg-3)]/60 text-[var(--terminal-fg-2)] hover:bg-[var(--terminal-bg-3)]"
             }`}
           >
-            <Languages size={12} /> Tiếng Việt
+            Tiếng Việt
           </button>
+          <a
+            href={readerDirectUrl(novelId, chapter)}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--terminal-border-strong)] px-5 py-2.5 text-[12px] font-semibold hover:bg-[var(--terminal-bg-3)]/60 transition"
+          >
+            <ExternalLink size={13} /> Mở tab mới
+          </a>
         </div>
-
-        {totalChapters > 0 && (
-          <span className="text-[11px] text-[var(--terminal-ink-faint)] tracking-[1.5px] uppercase">
-            {chapterNum} / {totalChapters}
-          </span>
-        )}
       </div>
 
-      {state.error && state.num === chapterNum ? (
-        <ErrorPanel message={state.error} onRetry={retry} />
-      ) : state.loading || state.num !== chapterNum || !state.data ? (
-        <div className="space-y-4 animate-pulse">
-          <div className="h-7 rounded bg-[var(--terminal-panel-2)] w-3/4 mx-auto" />
-          <div className="h-4 rounded bg-[var(--terminal-panel-2)]" />
-          <div className="h-4 rounded bg-[var(--terminal-panel-2)]" />
-          <div className="h-4 rounded bg-[var(--terminal-panel-2)] w-5/6" />
-          <div className="h-4 rounded bg-[var(--terminal-panel-2)]" />
-          <div className="h-4 rounded bg-[var(--terminal-panel-2)] w-2/3" />
-        </div>
-      ) : (
-        <div>
-          <h1 className="text-[24px] font-bold text-[var(--terminal-ink)] leading-[1.35] text-center mb-3">
-            {title}
-          </h1>
-          {data?.novelTitle && (
-            <p className="text-[11px] text-[var(--terminal-ink-faint)] text-center mb-2 tracking-[1.5px] uppercase">
-              {data.novelTitle}
-            </p>
-          )}
+      <div className="flex items-center justify-between gap-4">
+        <button
+          onClick={() => go(chapter - 1)}
+          disabled={chapter <= 1}
+          className="inline-flex items-center gap-2 rounded-full border border-[var(--terminal-border-strong)] px-5 py-2.5 text-[12px] font-semibold hover:bg-[var(--terminal-bg-3)]/60 transition disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <ChevronLeft size={14} /> Chương trước
+        </button>
+        <p className="text-[13px] font-semibold">Chương {fmtChapter(chapter)}</p>
+        <button
+          onClick={() => go(chapter + 1)}
+          className="group inline-flex items-center gap-2 rounded-full bg-[#c6f432] text-[#111211] pl-5 pr-2 py-2 text-[12px] font-bold hover:brightness-110 transition"
+        >
+          Chương sau
+          <span className="w-6 h-6 rounded-full bg-[#111211] grid place-items-center text-[#c6f432]">
+            <ChevronRight size={12} />
+          </span>
+        </button>
+      </div>
 
-          {progressHere && (
-            <div className="flex items-center justify-center gap-2.5 mb-6 text-[11px] text-[var(--terminal-green)]">
-              <RefreshCw size={12} className="animate-spin" />
-              Đang dịch sang tiếng Việt...{' '}
-              {Math.round((progressHere.done / progressHere.total) * 100)}%
-            </div>
-          )}
-          {errorHere && (
-            <p className="text-center text-[11px] text-[var(--terminal-orange)] mb-6">
-              {errorHere.message}
-            </p>
-          )}
+      <div className="rounded-[18px] overflow-hidden border border-[var(--terminal-border-soft)] bg-[var(--terminal-bg-3)]/40">
+        <iframe key={url} src={url} title={`Chương ${fmtChapter(chapter)}`} className="w-full h-[calc(100vh-320px)] min-h-[420px] bg-white" />
+      </div>
 
-          <div className="text-[16.5px] leading-[2] text-[var(--terminal-ink-soft)]">
-            {paragraphs.map((p, i) => (
-              <p key={i} className="my-4">
-                {p}
-              </p>
-            ))}
-          </div>
-
-          <div className="flex items-center justify-between gap-3 mt-14 pt-8 border-t border-[var(--terminal-border)]">
-            {prev ? (
-              <button
-                onClick={() => onNavigate(prev)}
-                className="flex items-center gap-2 px-5 py-3 rounded-full border border-[var(--terminal-border)] text-[12px] font-semibold text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)] hover:border-[var(--terminal-green)] transition-colors max-w-[45%]"
-              >
-                <ChevronLeft size={15} />
-                <span className="truncate">
-                  {chapters.find((c) => c.number === prev)?.name || `Chương ${prev}`}
-                </span>
-              </button>
-            ) : (
-              <span />
-            )}
-            <button
-              onClick={onBack}
-              className="w-11 h-11 rounded-full border border-[var(--terminal-border)] flex items-center justify-center text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)] transition-colors"
-              title="Danh sách chương"
-            >
-              <List size={17} />
-            </button>
-            {next ? (
-              <button
-                onClick={() => onNavigate(next)}
-                className="flex items-center gap-2 pl-7 pr-2 py-2 rounded-full bg-[#c6f432] text-[#111211] text-[12px] font-semibold shadow-[0_12px_28px_rgba(198,244,50,0.4)] hover:bg-[#b5e02a] transition-colors max-w-[45%]"
-              >
-                <span className="truncate">
-                  {chapters.find((c) => c.number === next)?.name || `Chương ${next}`}
-                </span>
-                <span className="w-9 h-9 rounded-full bg-[#111211] flex items-center justify-center shrink-0">
-                  <ChevronRight size={15} className="text-[#c6f432]" />
-                </span>
-              </button>
-            ) : (
-              <span />
-            )}
-          </div>
-        </div>
-      )}
-    </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[11px] text-[var(--terminal-fg-3)]">
+          Nội dung hiển thị qua khung nhúng chikari.moe{source === "translated" ? " (dịch máy Google)" : " (bản gốc)"}.
+        </p>
+        <button
+          onClick={() => setSource((s) => (s === "translated" ? "direct" : "translated"))}
+          className="inline-flex items-center gap-2 rounded-full border border-[var(--terminal-border-soft)] px-4 py-2 text-[11px] text-[var(--terminal-fg-2)] hover:bg-[var(--terminal-bg-3)]/60 transition"
+        >
+          <RotateCw size={12} /> {source === "translated" ? "Không thấy nội dung? Thử bản gốc" : "Quay lại bản dịch"}
+        </button>
+      </div>
+    </section>
   );
-};
+}
 
-// --------------------------------------------------------------------------
-// Shared
-// --------------------------------------------------------------------------
+// ---------- page ----------
 
-const ErrorPanel = ({ message, onRetry }: { message: string; onRetry: () => void }) => (
-  <div className="p-8 rounded-[18px] border border-[var(--terminal-border)] bg-[var(--terminal-panel)] text-center">
-    <p className="text-[14px] text-[var(--terminal-ink-muted)] max-w-[420px] mx-auto leading-[1.7]">
-      {message}. Nguồn có thể đang bảo trì hoặc chặn kết nối từ mạng của bạn — thử lại sau,
-      hoặc đọc trực tiếp trên novelarchive.st.
-    </p>
-    <div className="flex items-center justify-center gap-3 mt-6">
-      <button
-        onClick={onRetry}
-        className="flex items-center gap-2 pl-6 pr-2 py-2 rounded-full bg-[#c6f432] text-[#111211] text-[12px] font-semibold"
-      >
-        Thử lại
-        <span className="w-9 h-9 rounded-full bg-[#111211] flex items-center justify-center">
-          <RefreshCw size={14} className="text-[#c6f432]" />
-        </span>
-      </button>
-      <a
-        href={NA_ORIGIN}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex items-center gap-2 px-5 py-3 rounded-full border border-[var(--terminal-border)] text-[12px] font-semibold text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)]"
-      >
-        Mở Novel Archive <ExternalLink size={13} />
-      </a>
-    </div>
-  </div>
-);
+function NovelContent() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const view = params.get("view");
+  const query = params.get("q") ?? "a";
+  const id = params.get("id");
+  const chapter = Math.max(1, Number(params.get("chapter") ?? "1") || 1);
 
-// --------------------------------------------------------------------------
-// Page
-// --------------------------------------------------------------------------
+  const [detailCache, setDetailCache] = useState<Record<string, NovelDetail>>({});
+  const [listCache, setListCache] = useState<Record<string, NovelListItem[]>>({});
 
-const MainContent = () => {
-  const [view, setView] = useState<View>('browse');
-  const [novelId, setNovelId] = useState('');
-  const [detail, setDetail] = useState<AsyncState<NovelDetail>>({ loading: false });
-  const [chapterNum, setChapterNum] = useState(1);
+  const pushParams = (next: Record<string, string | number | undefined>) => {
+    const sp = new URLSearchParams(params.toString());
+    for (const [k, v] of Object.entries(next)) {
+      if (v === undefined || v === "") sp.delete(k);
+      else sp.set(k, String(v));
+    }
+    router.push(`/novel?${sp.toString()}`, { scroll: false });
+  };
 
-  const loadDetail = useCallback((id: string) => {
-    setNovelId(id);
-    setDetail({ loading: true });
-    fetchNovelDetail(id)
-      .then((data) => setDetail({ loading: false, data }))
-      .catch((e) => setDetail({ loading: false, error: e?.message || 'Không tải được truyện' }));
-  }, []);
+  if (view === "reader" && id) {
+    return (
+      <ReaderView
+        novelId={id}
+        initialChapter={chapter}
+        embedded={false}
+        onState={({ chapter: c }) => pushParams({ view: "reader", id, chapter: c })}
+      />
+    );
+  }
 
-  const openDetail = useCallback(
-    (id: string) => {
-      loadDetail(id);
-      setView('detail');
-      window.scrollTo({ top: 0 });
-    },
-    [loadDetail],
-  );
-
-  const openReader = useCallback((n: number) => {
-    setChapterNum(n);
-    setView('reader');
-    window.scrollTo({ top: 0 });
-  }, []);
-
-  const backToBrowse = useCallback(() => {
-    setView('browse');
-    window.scrollTo({ top: 0 });
-  }, []);
-
-  const backToDetail = useCallback(() => {
-    setView('detail');
-    window.scrollTo({ top: 0 });
-  }, []);
+  if (view === "detail" && id) {
+    return (
+      <DetailView
+        id={id}
+        onBack={() => pushParams({ view: undefined, id: undefined, chapter: undefined })}
+        onRead={(c) => pushParams({ view: "reader", id, chapter: c })}
+        cache={detailCache}
+        setCache={setDetailCache}
+      />
+    );
+  }
 
   return (
-    <div className="min-h-screen w-full flex bg-[var(--terminal-bg-2)]">
-      <Sidebar />
-      <main className="ml-[100px] max-lg:ml-0 flex-1 flex flex-col min-h-screen relative w-[calc(100%-100px)] max-lg:w-full max-lg:pb-[90px]">
-        <Header />
-        <div className="pt-[100px] px-10 max-lg:px-5 pb-[60px] max-w-[1600px] mx-auto w-full">
-          {view === 'browse' && <BrowseView onOpen={openDetail} />}
-          {view === 'detail' && (
-            <DetailView
-              state={detail}
-              onBack={backToBrowse}
-              onRead={openReader}
-              onRetry={() => loadDetail(novelId)}
-            />
-          )}
-          {view === 'reader' && (
-            <ReaderView
-              novelId={novelId}
-              chapterNum={chapterNum}
-              totalChapters={detail.data?.totalChapters || 0}
-              chapters={detail.data?.chapters || []}
-              onBack={backToDetail}
-              onNavigate={openReader}
-            />
-          )}
-        </div>
-        <MobileNav />
-      </main>
-    </div>
+    <BrowseView
+      query={query}
+      onQueryChange={(q) => pushParams({ view: undefined, id: undefined, chapter: undefined, q })}
+      onOpenDetail={(nid) => pushParams({ view: "detail", id: nid, chapter: undefined })}
+      cache={listCache}
+      setCache={setListCache}
+    />
   );
-};
+}
 
 export default function NovelPage() {
   return (
     <Suspense fallback={null}>
-      <MainContent />
+      <div className="min-h-screen w-full flex bg-[var(--terminal-bg-2)]">
+        <Sidebar />
+        <main className="ml-[100px] max-lg:ml-0 flex-1 flex flex-col min-h-screen relative w-[calc(100%-100px)] max-lg:w-full max-lg:pb-[90px]">
+          <Header />
+          <div className="pt-[100px] px-10 max-lg:px-5 pb-[60px] max-w-[1600px] mx-auto w-full">
+            <NovelContent />
+          </div>
+          <MobileNav />
+        </main>
+      </div>
     </Suspense>
   );
 }
