@@ -37,6 +37,7 @@
 
   --terminal-border: rgba(0, 0, 0, 0.08);
   --terminal-border-strong: rgba(0, 0, 0, 0.16);
+  --terminal-border-soft: rgba(0, 0, 0, 0.06);
 
   --terminal-panel: #ffffff;
   --terminal-panel-2: #f5f5f2;
@@ -85,6 +86,7 @@
   --terminal-border: rgba(255, 255, 255, 0.10);
   --terminal-border-strong: rgba(255, 255, 255, 0.18);
 
+  --terminal-border-soft: rgba(255, 255, 255, 0.08);
   --terminal-panel: #191918;
   --terminal-panel-2: #222220;
 
@@ -102,11 +104,18 @@
   --music-surface: #191918;
   --music-text: #f2f2ef;
   --music-text-secondary: #94948c;
+  --music-primary: #c6f432;
+  --music-accent: #c6f432;
 }
 
 html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
+}
+
+/* chuyển theme mượt */
+body {
+  transition: background-color 0.35s ease, color 0.35s ease;
 }
 
 body {
@@ -204,15 +213,16 @@ body {
   background: var(--terminal-panel);
   box-shadow: var(--terminal-shadow);
 }
-/* biến thể badge đậm */
+/* biến thể badge đậm — luôn tối ở cả 2 theme */
 .pixel-badge-dark {
-  background: var(--terminal-dark);
+  background: #171716;
   color: #ffffff;
-  border-color: var(--terminal-dark);
+  border-color: #171716;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
 }
 .pixel-badge-dark:hover {
-  background: var(--terminal-dark);
+  background: #171716;
+  color: #ffffff;
 }
 
 /* Tiêu đề hiển thị */
@@ -293,12 +303,13 @@ body {
 
 /* ============ TINT TRUNG TÍNH CHO THẺ NỘI DUNG ============ */
 
-.tint-yellow  { background: #ffffff; }
-.tint-pink    { background: #f6f6f3; }
-.tint-lavender{ background: #ffffff; }
-.tint-green   { background: #f6f6f3; }
-.tint-sky     { background: #ffffff; }
-.tint-orange  { background: #f6f6f3; }
+/* Nền pastel-trung tính cho thẻ nội dung — theo theme */
+.tint-yellow  { background: var(--terminal-panel); }
+.tint-pink    { background: var(--terminal-panel-2); }
+.tint-lavender{ background: var(--terminal-panel); }
+.tint-green   { background: var(--terminal-panel-2); }
+.tint-sky     { background: var(--terminal-panel); }
+.tint-orange  { background: var(--terminal-panel-2); }
 
 /* ============ NÚT TRÒN (nav circle kiểu pilo) ============ */
 
@@ -329,10 +340,11 @@ body {
 
 .movie-card {
   background: var(--terminal-panel);
+  border: 1px solid var(--terminal-border);
   border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.07);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s, background-color 0.3s ease, border-color 0.3s ease;
   cursor: pointer;
 }
 .movie-card:hover {
@@ -424,7 +436,7 @@ body {
   appearance: none;
   height: 5px;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.12);
+  background: rgba(128, 128, 128, 0.28);
   outline: none;
 }
 .music-slider::-webkit-slider-thumb {

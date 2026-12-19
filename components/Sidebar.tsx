@@ -34,13 +34,14 @@ export const Sidebar = () => {
       <nav className="flex flex-col gap-4 items-center">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const isActive = item.id === 'home' ? pathname === '/' : pathname.startsWith(item.href.split('#')[0] || '/');
+          const base = item.href.split('#')[0] || '/';
+          const isActive = base === '/' ? pathname === '/' : pathname.startsWith(base);
           return (
             <Link key={item.id} href={item.href} className="flex flex-col items-center gap-1.5 group">
               <span className={`tile ${item.tile} w-[52px] h-[52px] ${isActive ? 'ring-2 ring-[#111211]/70 scale-105' : 'opacity-80 group-hover:opacity-100'}`}>
                 <Icon size={22} strokeWidth={2.4} />
               </span>
-              <span className="text-[10px] font-extrabold text-[var(--terminal-ink-muted)] tracking-wide">{item.label}</span>
+              <span className={`text-[10px] tracking-wide ${isActive ? 'font-extrabold text-[var(--terminal-ink)]' : 'font-bold text-[var(--terminal-ink-muted)]'}`}>{item.label}</span>
             </Link>
           );
         })}
@@ -68,11 +69,11 @@ export const Sidebar = () => {
         <button
           onClick={toggleTheme}
           title={theme === 'dark' ? 'Chế độ sáng' : 'Chế độ đêm'}
-          className="w-11 h-11 rounded-full bg-white shadow-[0_10px_24px_rgba(0,0,0,0.14)] flex items-center justify-center text-[var(--terminal-ink)] hover:-translate-y-0.5 transition-transform cursor-pointer"
+          className="w-11 h-11 rounded-full bg-[var(--terminal-panel)] shadow-[0_10px_24px_rgba(0,0,0,0.14)] flex items-center justify-center text-[var(--terminal-ink)] hover:-translate-y-0.5 transition-transform cursor-pointer"
         >
           {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
         </button>
-        <button onClick={() => openSidePanel('fav')} className="w-11 h-11 rounded-full overflow-hidden shadow-[0_10px_24px_rgba(0,0,0,0.14)] bg-white flex items-center justify-center text-[var(--terminal-ink-muted)] cursor-pointer hover:-translate-y-0.5 transition-transform">
+        <button onClick={() => openSidePanel('fav')} className="w-11 h-11 rounded-full overflow-hidden shadow-[0_10px_24px_rgba(0,0,0,0.14)] bg-[var(--terminal-panel)] flex items-center justify-center text-[var(--terminal-ink-muted)] cursor-pointer hover:-translate-y-0.5 transition-transform">
           {userProfile?.avatar ? <img src={userProfile.avatar} alt="Avatar" className="w-full h-full object-cover" /> : <User size={19} />}
         </button>
       </div>

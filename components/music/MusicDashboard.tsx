@@ -200,7 +200,7 @@ export const MusicDashboard = () => {
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 10 }}
-                    className="border border-[var(--terminal-border-strong)] shadow-[0_10px_30px_rgba(0,0,0,0.11)] px-5 py-4 min-w-[80px] text-center font-black text-5xl md:text-6xl tabular-nums text-white"
+                    className="border border-[var(--terminal-border-strong)] shadow-[0_10px_30px_rgba(0,0,0,0.11)] px-5 py-4 min-w-[80px] text-center font-black text-5xl md:text-6xl tabular-nums text-[#111211]"
                     style={{ background: accentColor }}
                   >
                     {unit}
@@ -231,7 +231,7 @@ export const MusicDashboard = () => {
           {/* Quick Actions */}
           <div className="flex gap-4 w-full mt-2">
             <motion.button
-              className="flex-1 py-3 border border-[var(--terminal-border-strong)] text-sm font-black  shadow-[0_6px_16px_rgba(0,0,0,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all text-white"
+              className="flex-1 py-3 border border-[var(--terminal-border-strong)] text-sm font-black  shadow-[0_6px_16px_rgba(0,0,0,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all text-[#111211]"
               style={{ background: accentColor }}
               onClick={() => setIsAddTxtOpen(true)}
             >

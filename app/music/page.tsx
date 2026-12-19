@@ -52,7 +52,7 @@ const MusicPageContent = () => {
         {/* Logo */}
         <div className="flex items-center gap-3 p-2 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(0,0,0,0.09)] bg-[var(--terminal-panel)] mb-2">
           <div className="w-10 h-10 flex items-center justify-center border-r border-[var(--terminal-border-strong)]" style={{ background: accentColor }}>
-            <Music2 size={20} className="text-white" />
+            <Music2 size={20} className="text-[#111211]" />
           </div>
           <div>
             <div className="font-black text-sm ">Tani Music</div>
@@ -116,7 +116,7 @@ const MusicPageContent = () => {
         {/* Mobile Header */}
         <div className="md:hidden flex items-center gap-3 p-4 sticky top-0 z-50 border-b-2 border-[var(--terminal-border-strong)] bg-[var(--terminal-bg-2)]">
           <div className="w-8 h-8 flex items-center justify-center border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(0,0,0,0.09)]" style={{ background: accentColor }}>
-            <Music2 size={16} className="text-white" />
+            <Music2 size={16} className="text-[#111211]" />
           </div>
           <span className="font-black text-sm ">Tani Music</span>
           <div className="flex-1" />
@@ -183,7 +183,7 @@ const MusicPageContent = () => {
                 className="flex items-center gap-5 p-6 border border-[var(--terminal-border-strong)] border-dashed bg-[var(--terminal-panel)] hover:bg-[var(--terminal-border-soft)] transition-colors"
               >
                 <div className="w-14 h-14 flex items-center justify-center border border-[var(--terminal-border-strong)]" style={{ background: accentColor }}>
-                  <ListMusic size={28} className="text-white" />
+                  <ListMusic size={28} className="text-[#111211]" />
                 </div>
                 <div className="text-left flex-1">
                   <div className="font-black text-lg">Quản lý Playlist</div>

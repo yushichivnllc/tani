@@ -247,7 +247,7 @@ export const AddTxtModal = () => {
                       <motion.button
                         onClick={handlePaste}
                         disabled={!pasteText.trim()}
-                        className="py-4 border border-[var(--terminal-border-strong)] font-black  flex items-center justify-center gap-3 text-[var(--terminal-ink)] shadow-[0_10px_30px_rgba(0,0,0,0.11)] disabled:opacity-50 disabled:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(0,0,0,0.09)]"
+                        className="py-4 border border-[var(--terminal-border-strong)] font-black  flex items-center justify-center gap-3 text-[#111211] shadow-[0_10px_30px_rgba(0,0,0,0.11)] disabled:opacity-50 disabled:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(0,0,0,0.09)]"
                         style={{ background: pasteText.trim() ? accentColor : '#E5E5E5' }}
                         whileTap={{ scale: 0.95 }}
                       >
@@ -339,7 +339,7 @@ export const AddTxtModal = () => {
               {trackStates.length > 0 && status === 'idle' && (
                 <motion.button
                   onClick={resolveAll}
-                  className="flex-1 py-4 border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] font-black  shadow-[0_10px_30px_rgba(0,0,0,0.11)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(0,0,0,0.09)] flex items-center justify-center gap-3"
+                  className="flex-1 py-4 border border-[var(--terminal-border-strong)] text-[#111211] font-black  shadow-[0_10px_30px_rgba(0,0,0,0.11)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(0,0,0,0.09)] flex items-center justify-center gap-3"
                   style={{ background: accentColor }}
                   whileTap={{ scale: 0.95 }}
                 >

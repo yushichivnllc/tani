@@ -137,7 +137,8 @@ export const SearchResults = ({ query }: { query: string }) => {
     <section className="w-full min-h-[500px]">
       {/* đầu mục sạch */}
       <div className="mb-7 px-1">
-        <h2 className="pixel-title text-[1.75rem] md:text-[2.25rem] leading-none">
+        <h2 className="pixel-title text-[1.75rem] md:text-[2.25rem] leading-none flex items-center gap-3">
+          <span className="w-3 h-3 rounded-[5px] bg-[#c6f432] shadow-[0_0_14px_rgba(198,244,50,0.7)] inline-block"></span>
           Kết quả tìm kiếm
         </h2>
         <p className="text-[0.95rem] text-[var(--terminal-ink-muted)] font-semibold mt-2">
@@ -148,7 +149,7 @@ export const SearchResults = ({ query }: { query: string }) => {
       {/* bộ lọc — pill trắng */}
       {movies.length > 0 && (
         <div className="flex flex-wrap items-center gap-3 mb-8 px-1">
-          <div className="flex items-center bg-white rounded-full pl-4 pr-3 py-2.5 shadow-[0_8px_22px_rgba(0,0,0,0.10)] hover:-translate-y-0.5 transition-transform">
+          <div className="flex items-center bg-[var(--terminal-panel)] border border-[var(--terminal-border)] rounded-full pl-4 pr-3 py-2.5 shadow-[0_8px_22px_rgba(0,0,0,0.10)] hover:-translate-y-0.5 transition-transform">
             <Filter size={16} className="text-[#c6f432] mr-2" />
             <select 
               value={selectedGenre} 
@@ -160,7 +161,7 @@ export const SearchResults = ({ query }: { query: string }) => {
             </select>
           </div>
 
-          <div className="flex items-center bg-white rounded-full pl-4 pr-3 py-2.5 shadow-[0_8px_22px_rgba(0,0,0,0.10)] hover:-translate-y-0.5 transition-transform">
+          <div className="flex items-center bg-[var(--terminal-panel)] border border-[var(--terminal-border)] rounded-full pl-4 pr-3 py-2.5 shadow-[0_8px_22px_rgba(0,0,0,0.10)] hover:-translate-y-0.5 transition-transform">
             <Calendar size={16} className="text-[#c6f432] mr-2" />
             <select 
               value={selectedYear} 
@@ -172,7 +173,7 @@ export const SearchResults = ({ query }: { query: string }) => {
             </select>
           </div>
 
-          <div className="flex items-center bg-white rounded-full pl-4 pr-3 py-2.5 shadow-[0_8px_22px_rgba(0,0,0,0.10)] hover:-translate-y-0.5 transition-transform">
+          <div className="flex items-center bg-[var(--terminal-panel)] border border-[var(--terminal-border)] rounded-full pl-4 pr-3 py-2.5 shadow-[0_8px_22px_rgba(0,0,0,0.10)] hover:-translate-y-0.5 transition-transform">
             <Monitor size={16} className="text-[#c6f432] mr-2" />
             <select 
               value={selectedQuality} 
@@ -207,7 +208,7 @@ export const SearchResults = ({ query }: { query: string }) => {
               ))}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center py-16 text-center bg-white rounded-[24px] shadow-[0_14px_34px_rgba(0,0,0,0.08)]">
+            <div className="flex flex-col items-center justify-center py-16 text-center bg-[var(--terminal-panel)] border border-[var(--terminal-border)] rounded-[24px] shadow-[0_14px_34px_rgba(0,0,0,0.08)]">
               <Filter size={42} className="text-[#c6f432] mb-4 opacity-50" />
               <h3 className="text-lg font-extrabold text-[var(--terminal-ink)] mb-2">Không có kết quả phù hợp bộ lọc</h3>
               <p className="text-[var(--terminal-ink-muted)] max-w-[400px] font-semibold">Thử thay đổi bộ lọc để xem thêm phim nhé.</p>
@@ -226,8 +227,8 @@ export const SearchResults = ({ query }: { query: string }) => {
           )}
         </>
       ) : (
-        <div className="flex flex-col items-center justify-center py-24 text-center bg-white rounded-[24px] shadow-[0_14px_34px_rgba(0,0,0,0.08)]">
-          <div className="w-18 h-18 rounded-full bg-[#f0f0ec] flex items-center justify-center text-[#c6f432] mb-5">
+        <div className="flex flex-col items-center justify-center py-24 text-center bg-[var(--terminal-panel)] border border-[var(--terminal-border)] rounded-[24px] shadow-[0_14px_34px_rgba(0,0,0,0.08)]">
+          <div className="w-18 h-18 rounded-full bg-[var(--terminal-panel-2)] flex items-center justify-center text-[#c6f432] mb-5">
             <Search size={32} />
           </div>
           <h3 className="text-xl font-extrabold text-[var(--terminal-ink)] mb-2">

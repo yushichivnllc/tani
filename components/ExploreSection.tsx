@@ -45,12 +45,12 @@ export const MovieCard = ({ item, onClick }: { item: any, onClick: () => void })
 
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[20] opacity-0 group-hover:opacity-100 transition-all duration-300 scale-75 group-hover:scale-100 pointer-events-none">
           <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-[0_14px_32px_rgba(0,0,0,0.3)]">
-            <Play size={19} className="fill-[#111211] text-[#111211] ml-0.5" />
+            <Play size={19} className="fill-[#111211] text-[var(--terminal-ink)] ml-0.5" />
           </div>
         </div>
 
         <button 
-          className={`absolute bottom-3 right-3 z-[25] transition-all duration-300 w-9 h-9 rounded-full flex items-center justify-center bg-white/90 shadow-[0_8px_20px_rgba(0,0,0,0.18)] cursor-pointer opacity-0 group-hover:opacity-100 ${isLiked ? 'text-[#ff4d4f] opacity-100' : 'text-[#8a8a84] hover:text-[#ff4d4f]'}`}
+          className={`absolute bottom-3 right-3 z-[25] transition-all duration-300 w-9 h-9 rounded-full flex items-center justify-center bg-white/90 shadow-[0_8px_20px_rgba(0,0,0,0.18)] cursor-pointer opacity-0 group-hover:opacity-100 ${isLiked ? 'text-[#ff4d4f] opacity-100' : 'text-[var(--terminal-ink-muted)] hover:text-[#ff4d4f]'}`}
           onClick={(e) => {
             e.stopPropagation();
             toggleFavorite(item);
@@ -91,7 +91,7 @@ export const MovieCard = ({ item, onClick }: { item: any, onClick: () => void })
 
 export const MovieCardSkeleton = () => {
   return (
-    <div className="bg-white rounded-[24px] flex flex-col relative w-full overflow-hidden shadow-[0_14px_34px_rgba(0,0,0,0.08)]">
+    <div className="bg-[var(--terminal-panel)] border border-[var(--terminal-border)] rounded-[24px] flex flex-col relative w-full overflow-hidden shadow-[0_14px_34px_rgba(0,0,0,0.08)]">
       <div className="w-full aspect-[4/5] md:aspect-[3/4] shimmer" />
       <div className="px-4 py-3.5 flex flex-col gap-2">
         <div className="h-3.5 w-4/5 rounded-full shimmer" />
@@ -178,7 +178,7 @@ export const ExploreSection = () => {
       {/* đầu mục thoáng */}
       <div className="flex items-end justify-between mb-4 px-1">
         <div>
-          <h2 className="pixel-title text-[1.75rem] md:text-[2.25rem] leading-none">Khám phá thể loại</h2>
+          <h2 className="pixel-title text-[1.75rem] md:text-[2.25rem] leading-none flex items-center gap-3"><span className="w-3 h-3 rounded-[5px] bg-[#c6f432] shadow-[0_0_14px_rgba(198,244,50,0.7)] inline-block"></span>Khám phá thể loại</h2>
           <p className="text-[0.92rem] text-[var(--terminal-ink-muted)] font-semibold mt-1.5">Chọn thể loại bạn thích và cuộn để xem thêm</p>
         </div>
         <button className="pixel-badge pixel-badge-dark text-[0.8rem] cursor-pointer shrink-0 ml-4">
@@ -194,7 +194,7 @@ export const ExploreSection = () => {
             className="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group/tab"
             onClick={() => handleTabClick(g.slug)}
           >
-            <span className={`text-[0.95rem] whitespace-nowrap transition-colors ${currentTabSlug === g.slug ? 'text-[#111211] font-extrabold' : 'text-[#8a8a84] font-bold group-hover/tab:text-[#111211]'}`}>
+            <span className={`text-[0.95rem] whitespace-nowrap transition-colors ${currentTabSlug === g.slug ? 'text-[var(--terminal-ink)] font-extrabold' : 'text-[var(--terminal-ink-muted)] font-bold group-hover/tab:text-[var(--terminal-ink)]'}`}>
               {g.name}
             </span>
             <span className={`w-1.5 h-1.5 rounded-full transition-all ${currentTabSlug === g.slug ? 'bg-[#c6f432]' : 'bg-transparent'}`}></span>
@@ -219,7 +219,7 @@ export const ExploreSection = () => {
       </div>
 
       {movies.length > 0 && isFetching && (
-        <div className="text-center py-10 text-[#111211] font-extrabold text-[0.95rem]">
+        <div className="text-center py-10 text-[var(--terminal-ink)] font-extrabold text-[0.95rem]">
           <Loader2 size={22} className="animate-spin inline-block mr-2.5 align-middle" /> Đang tải thêm...
         </div>
       )}
