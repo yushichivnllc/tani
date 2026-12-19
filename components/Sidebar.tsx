@@ -3,14 +3,13 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { House, Compass, MessageSquareText, Music2, Heart, History, Download, Moon, Sun, User } from 'lucide-react';
+import { House, Compass, Images, Heart, History, Download, Moon, Sun, User } from 'lucide-react';
 import { useAppContext } from '@/lib/store';
 
 const NAV_ITEMS = [
   { id: 'home',     icon: House,             href: '/',          label: 'Trang chủ', tile: 'tile-blue'   },
   { id: 'explore',  icon: Compass,           href: '/#explore-section', label: 'Khám phá', tile: 'tile-teal'   },
-  { id: 'chat',     icon: MessageSquareText, href: '/chat',      label: 'Trò chuyện', tile: 'tile-purple' },
-  { id: 'music',    icon: Music2,            href: '/music',     label: 'Âm nhạc',    tile: 'tile-orange' },
+  { id: 'images',   icon: Images,            href: '/images',    label: 'Thư viện ảnh', tile: 'tile-orange' },
 ];
 
 const PERSONAL_ITEMS = [
