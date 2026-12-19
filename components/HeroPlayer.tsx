@@ -23,7 +23,10 @@ export const HeroPlayer = () => {
  const [downloadProgress, setDownloadProgress] = useState(0);
  const [isAutoPlay, setIsAutoPlay] = useState(true);
  const [isShareCopied, setIsShareCopied] = useState(false);
- const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  // 'false' = trình phát Tani (hls.js) · 'true' = trình phát nhúng KKPhim (dự phòng khi luồng HLS bị chặn)
+  const [useEmbed, setUseEmbed] = useState(false);
+  const [playerAttempt, setPlayerAttempt] = useState(0);
 
 
  const handleShare = () => {
@@ -275,9 +278,12 @@ export const HeroPlayer = () => {
  // --- Custom Video Player Logic ---
  useEffect(() => {
  if (!activeEpisode?.link_m3u8 || !videoRef.current) return;
- const video = videoRef.current;
- let hls: Hls | null = null;
- let revokedBlobUrl: string | null = null;
+  const video = videoRef.current;
+  let hls: Hls | null = null;
+  let revokedBlobUrl: string | null = null;
+  let manifestOk = false;
+  let fatalCount = 0;
+  let watchdog: ReturnType<typeof setTimeout> | null = null;
  
  setIsPlaying(false);
  setProgress(0);
@@ -292,10 +298,12 @@ export const HeroPlayer = () => {
  hls.loadSource(activeEpisode.link_m3u8);
  hls.attachMedia(video);
  
- hls.on(Hls.Events.MANIFEST_PARSED, () => {
- setIsBuffering(false);
- video.play().catch(e => console.log('Auto-play prevented:', e));
- });
+  hls.on(Hls.Events.MANIFEST_PARSED, () => {
+    manifestOk = true;
+    if (watchdog) clearTimeout(watchdog);
+    setIsBuffering(false);
+    video.play().catch(e => console.log('Auto-play prevented:', e));
+  });
  
  // Manage Subtitles from Hls.js
  hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, (_, data) => {
@@ -305,18 +313,29 @@ export const HeroPlayer = () => {
  setCurrentSubtitleIdx(data.id);
  });
 
- hls.on(Hls.Events.ERROR, (event, data) => {
- // Anti-Ads: request QC bị chặn — bỏ qua, không hồi phục/tải lại
- const err: any = data.error;
- if (err?.code === 410 || err?.adBlocked) return;
- if (data.fatal) {
- switch (data.type) {
- case Hls.ErrorTypes.NETWORK_ERROR: hls?.startLoad(); break;
- case Hls.ErrorTypes.MEDIA_ERROR: hls?.recoverMediaError(); break;
- default: hls?.destroy(); break;
- }
- }
- });
+  hls.on(Hls.Events.ERROR, (event, data) => {
+    // Anti-Ads: request QC bị chặn — bỏ qua, không hồi phục/tải lại
+    const err: any = data.error;
+    if (err?.code === 410 || err?.adBlocked) return;
+    if (data.fatal) {
+      fatalCount++;
+      // Lặp lỗi nghiêm trọng (CORS/referrer CDN chặn...) → chuyển sang trình phát nhúng KKPhim
+      if (fatalCount >= 3) {
+        if (watchdog) clearTimeout(watchdog);
+        setUseEmbed(true);
+        hls?.destroy();
+        return;
+      }
+      switch (data.type) {
+        case Hls.ErrorTypes.NETWORK_ERROR: hls?.startLoad(); break;
+        case Hls.ErrorTypes.MEDIA_ERROR: hls?.recoverMediaError(); break;
+        default: hls?.destroy(); setUseEmbed(true); break;
+      }
+    }
+  });
+
+  // Không tải được manifest trong 12s → chuyển trình phát nhúng (không để quay vĩnh viễn)
+  watchdog = setTimeout(() => { if (!manifestOk) setUseEmbed(true); }, 12000);
  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
  // Safari native HLS — làm sạch playlist trước khi phát (chặn QC trong m3u8)
  (async () => {
@@ -337,9 +356,9 @@ export const HeroPlayer = () => {
  const blobUrl = URL.createObjectURL(new Blob([manifest], { type: 'application/vnd.apple.mpegurl' }));
  revokedBlobUrl = blobUrl;
  video.src = blobUrl;
- } catch {
- video.src = activeEpisode.link_m3u8;
- }
+  } catch {
+    setUseEmbed(true);
+  }
  })();
  video.addEventListener('loadedmetadata', () => {
  setIsBuffering(false);
@@ -355,13 +374,14 @@ export const HeroPlayer = () => {
  });
  }
 
- return () => {
- if (hls) {
- hls.destroy();
- }
- if (revokedBlobUrl) URL.revokeObjectURL(revokedBlobUrl);
- };
- }, [activeEpisode]);
+  return () => {
+    if (watchdog) clearTimeout(watchdog);
+    if (hls) {
+      hls.destroy();
+    }
+    if (revokedBlobUrl) URL.revokeObjectURL(revokedBlobUrl);
+  };
+  }, [activeEpisode, useEmbed, playerAttempt]);
 
  const changeSubtitle = (idx: number) => {
  if (hlsRef.current) {
@@ -694,10 +714,31 @@ export const HeroPlayer = () => {
  <div className="flex items-center justify-center w-full h-full absolute inset-0 z-10">
  <div className="w-12 h-12 border-4 border-[var(--terminal-border)] border-t-[var(--terminal-cyan)] rounded-[12px] animate-spin"></div>
  </div>
- ) : activeEpisode ? (
- <>
- {/* Native Video Element */}
- <video 
+  ) : activeEpisode ? (
+    useEmbed ? (
+    <>
+    {/* Trình phát nhúng KKPhim — dự phòng khi luồng HLS bị CDN chặn */}
+    <iframe
+      key={activeEpisode.link_embed || activeEpisode.link_m3u8}
+      src={activeEpisode.link_embed}
+      className="absolute inset-0 w-full h-full border-0 bg-black"
+      allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+      allowFullScreen
+    />
+    <div className="absolute top-4 left-4 z-40 flex items-center gap-2 bg-[var(--terminal-panel)]/90 backdrop-blur-md border border-[var(--terminal-border-strong)] rounded-full pl-4 pr-1.5 py-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
+      <span className="text-[0.78rem] font-bold text-[var(--terminal-ink)] whitespace-nowrap max-md:hidden">Trình phát KKPhim</span>
+      <button
+        onClick={() => { setUseEmbed(false); setPlayerAttempt(p => p + 1); }}
+        className="text-[0.75rem] font-bold bg-[var(--terminal-green)] text-[#111211] rounded-full px-3.5 py-1.5 hover:-translate-y-0.5 transition-all whitespace-nowrap"
+      >
+        Về trình phát Tani
+      </button>
+    </div>
+    </>
+  ) : (
+    <>
+    {/* Native Video Element */}
+    <video 
  ref={videoRef}
  crossOrigin="anonymous"
  className="w-full h-full absolute top-0 left-0 object-contain cursor-pointer"
@@ -872,6 +913,15 @@ export const HeroPlayer = () => {
  )}
  </div>
 
+ {/* Chuyển sang trình phát nhúng KKPhim */}
+ <button
+  onClick={() => setUseEmbed(true)}
+  className="text-[var(--terminal-ink-soft)] hover:text-[var(--terminal-green)] transition-colors hover:scale-110 active:scale-95"
+  title="Phát bằng trình phát KKPhim"
+ >
+  <MonitorPlay size={22} />
+ </button>
+
  {/* Fullscreen */}
  <button onClick={toggleFullscreen} className="text-[var(--terminal-ink-soft)] hover:text-[var(--terminal-green)] transition-colors hover:scale-110 active:scale-95">
  {isFullscreen ? <Minimize size={24} /> : <Maximize size={24} />}
@@ -879,9 +929,10 @@ export const HeroPlayer = () => {
  </div>
  </div>
  </div>
- </>
- ) : (
- <div className="flex flex-col items-center justify-center w-full h-full text-[var(--terminal-muted)] gap-4 px-8 text-center">
+    </>
+  )
+  ) : (
+    <div className="flex flex-col items-center justify-center w-full h-full text-[var(--terminal-muted)] gap-4 px-8 text-center">
  {loadError ? (
  <>
  <AlertTriangle size={44} className="text-[var(--terminal-cyan)]" />
