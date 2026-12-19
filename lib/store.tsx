@@ -64,7 +64,7 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: React.ReactNode }) => {
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>('light');
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [preferences, setPreferences] = useState<string[]>([]);
   const [favorites, setFavorites] = useState<Movie[]>([]);
@@ -187,9 +187,14 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('tanime_theme') as 'dark' | 'light' || 'dark';
+    const savedTheme = localStorage.getItem('tanime_theme') as 'dark' | 'light' || 'light';
     setTheme(savedTheme);
-    document.documentElement.setAttribute('data-theme', savedTheme);
+    // Light là mặc định (không cần attr), chỉ gắn attr khi ở chế độ đêm
+    if (savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
 
     const savedProfile = localStorage.getItem('tanime_profile');
     if (savedProfile) setUserProfile(JSON.parse(savedProfile));
@@ -220,8 +225,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     const newTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(newTheme);
     localStorage.setItem('tanime_theme', newTheme);
-    if (newTheme === 'light') {
-      document.documentElement.setAttribute('data-theme', 'light');
+    if (newTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
     } else {
       document.documentElement.removeAttribute('data-theme');
     }

@@ -32,6 +32,18 @@ Các endpoint đang dùng (`lib/api.ts`):
 Áp dụng cho cả trình duyệt dùng hls.js (Chrome/Edge/Firefox/Android) lẫn
 Safari (làm sạch playlist trước khi gán cho `<video>`).
 
+## Thiết kế UX/UI — "PILO" (premium minimal)
+
+- Nền **off-white trung tính**, tương phản cao: khối **đen** `#171716` + thẻ **trắng**, MỘT điểm nhấn **lime** `#c6f432`
+- Font sạch: **Manrope** (tiêu đề, tracking chặt) · **Inter** (nội dung)
+- **Banner khối tối** bo góc lớn + CTA **pill lime chữ đen + vòng tròn đen** (kiểu "Book a ride") + card số liệu nổi (số lime trên nền tối)
+- Chip **outline** nhỏ (kiểu "PILO APP IN REAL LIFE"); rating = pill đen + ★ lime
+- **Nút tròn** cho nav (active = vòng lime + icon đen; inactive = vòng xám nhạt)
+- Thanh điều hướng trắng bo tròn-full chứa các nút tròn; sidebar cùng ngôn ngữ
+- Thẻ phim trắng bo góc, poster + tên + meta — tối giản, nhiều khoảng trắng
+- Chế độ **sáng** là mặc định, kèm chế độ đêm trung tính (nút ở sidebar/header)
+
+
 ## Chạy dự án
 
 ```bash

@@ -14,8 +14,8 @@ const ToggleRow = ({
     onClick={() => onToggle(keyName)}
   >
     <div>
-      <div className="text-[1.05rem] font-black font-mono uppercase tracking-wider text-[var(--terminal-green)]">{label}</div>
-      <div className="text-[0.85rem] text-[var(--terminal-muted)] font-mono font-bold mt-1 uppercase">{desc}</div>
+      <div className="text-[1.05rem] font-black font-mono  text-[var(--terminal-green)]">{label}</div>
+      <div className="text-[0.85rem] text-[var(--terminal-muted)] font-mono font-bold mt-1">{desc}</div>
     </div>
     <div
       className={`w-12 h-6 border border-[var(--terminal-border-strong)] rounded-full p-0.5 transition-colors relative ${enabled ? 'bg-[var(--terminal-green)]' : 'bg-[var(--terminal-bg-2)]'}`}
@@ -38,15 +38,15 @@ export const NotificationModal = () => {
 
   return (
     <div className="fixed inset-0 bg-[var(--terminal-bg-2)]/80 z-[3000] flex items-center justify-center p-4 backdrop-blur-sm">
-      <div className="bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[var(--terminal-radius)] shadow-[0_18px_60px_rgba(0,0,0,0.42)] flex flex-col w-full max-w-[500px]">
+      <div className="bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[var(--terminal-radius)] shadow-[0_18px_60px_rgba(0,0,0,0.15)] flex flex-col w-full max-w-[500px]">
         <div className="p-8 border-b border-[var(--terminal-border)] flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-[14px] border border-[var(--terminal-border)] bg-[var(--terminal-bg-2)] shadow-[0_4px_16px_rgba(0,0,0,0.22)] flex items-center justify-center text-[var(--terminal-green)]">
+            <div className="w-12 h-12 rounded-[14px] border border-[var(--terminal-border)] bg-[var(--terminal-bg-2)] shadow-[0_4px_16px_rgba(0,0,0,0.10)] flex items-center justify-center text-[var(--terminal-green)]">
               <Bell size={24} />
             </div>
             <div>
-              <h2 className="text-[1.4rem] font-black font-mono tracking-widest uppercase text-[var(--terminal-green)]">[ CÀI ĐẶT THÔNG BÁO ]</h2>
-              <p className="text-[0.85rem] text-[var(--terminal-muted)] font-mono font-bold mt-1 uppercase">[ Tùy chỉnh thông báo bạn muốn nhận ]</p>
+              <h2 className="text-[1.4rem] font-black font-mono  text-[var(--terminal-green)]">[ CÀI ĐẶT THÔNG BÁO ]</h2>
+              <p className="text-[0.85rem] text-[var(--terminal-muted)] font-mono font-bold mt-1">[ Tùy chỉnh thông báo bạn muốn nhận ]</p>
             </div>
           </div>
           <button
@@ -58,14 +58,14 @@ export const NotificationModal = () => {
         </div>
 
         <div className="p-8 flex flex-col gap-6">
-          <ToggleRow label="[ TẬP PHIM MỚI ]" desc="Thông báo khi có tập mới của phim đang theo dõi" keyName="newEpisodes" enabled={notificationSettings.newEpisodes} onToggle={handleToggle} />
-          <ToggleRow label="[ GỢI Ý PHIM ]" desc="Nhận đề xuất phim dựa trên sở thích của bạn" keyName="recommendations" enabled={notificationSettings.recommendations} onToggle={handleToggle} />
-          <ToggleRow label="[ CẬP NHẬT HỆ THỐNG ]" desc="Thông báo về tính năng mới và bảo trì" keyName="systemUpdates" enabled={notificationSettings.systemUpdates} onToggle={handleToggle} />
+          <ToggleRow label="Tập phim mới" desc="Thông báo khi có tập mới của phim đang theo dõi" keyName="newEpisodes" enabled={notificationSettings.newEpisodes} onToggle={handleToggle} />
+          <ToggleRow label="Gợi ý phim" desc="Nhận đề xuất phim dựa trên sở thích của bạn" keyName="recommendations" enabled={notificationSettings.recommendations} onToggle={handleToggle} />
+          <ToggleRow label="Cập nhật hệ thống" desc="Thông báo về tính năng mới và bảo trì" keyName="systemUpdates" enabled={notificationSettings.systemUpdates} onToggle={handleToggle} />
         </div>
 
         <div className="p-6 border-t border-[var(--terminal-border)] flex justify-end">
           <button
-            className="px-8 py-3.5 rounded-[14px] border border-[var(--terminal-border-strong)] bg-[var(--terminal-green)] text-[var(--terminal-bg-2)] shadow-[0_0_24px_rgba(126,247,199,0.12)] hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgba(126,247,199,0.18)] transition-all font-black font-mono uppercase tracking-widest flex items-center gap-2"
+            className="px-8 py-3.5 rounded-[14px] border border-[var(--terminal-border-strong)] bg-[var(--terminal-green)] text-[#111211] shadow-[0_0_24px_rgba(198,244,50,0.12)] hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgba(198,244,50,0.18)] transition-all font-extrabold flex items-center gap-2"
             onClick={() => setIsNotificationModalOpen(false)}
           >
             <X size={20} className="font-bold" /> [ ĐÓNG ]

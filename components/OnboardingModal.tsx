@@ -54,12 +54,12 @@ export const OnboardingModal = () => {
 
   return (
     <div className="fixed inset-0 bg-[var(--terminal-bg-2)]/60 z-[3000] flex items-center justify-center p-4 backdrop-blur-sm">
-      <div className="bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[var(--terminal-radius)] p-8 md:p-10 max-w-[500px] w-[90%] text-center shadow-[0_18px_60px_rgba(0,0,0,0.42)]">
-        <h2 className="text-[1.8rem] md:text-[2.2rem] font-black font-mono tracking-widest text-[var(--terminal-green)] uppercase mb-2">[ HỒ SƠ CỦA BẠN ]</h2>
-        <p className="text-[var(--terminal-muted)] mb-8 text-[0.95rem] font-mono font-bold leading-[1.6]">[ Hãy cập nhật danh tính để chuẩn bị gia nhập rạp phim nhé! ]</p>
+      <div className="bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[var(--terminal-radius)] p-8 md:p-10 max-w-[500px] w-[90%] text-center shadow-[0_18px_60px_rgba(0,0,0,0.15)]">
+        <h2 className="text-[1.8rem] md:text-[2.2rem] font-black font-mono tracking-widest text-[var(--terminal-green)] mb-2">Hồ sơ của bạn</h2>
+        <p className="text-[var(--terminal-muted)] mb-8 text-[0.95rem] font-mono font-bold leading-[1.6]">Hãy cập nhật danh tính để chuẩn bị gia nhập rạp phim nhé!</p>
 
         <div className="flex flex-col items-center gap-5 mb-8">
-          <div className="w-24 h-24 rounded-[18px] border border-[var(--terminal-border)] shadow-[0_0_24px_rgba(126,247,199,0.08)] overflow-hidden relative flex items-center justify-center bg-[var(--terminal-bg-2)] grayscale contrast-125">
+          <div className="w-24 h-24 rounded-[18px] border border-[var(--terminal-border)] shadow-[0_0_24px_rgba(198,244,50,0.08)] overflow-hidden relative flex items-center justify-center bg-[var(--terminal-bg-2)] grayscale contrast-125">
             <img
               src={avatar || 'https://api.dicebear.com/7.x/adventurer/svg?seed=Felix'}
               alt="Avatar"
@@ -72,29 +72,29 @@ export const OnboardingModal = () => {
         <div className="flex flex-col gap-4 text-left">
           <input
             type="text"
-            placeholder="[ NHẬP TÊN CỦA BẠN (BẮT BUỘC)... ]"
-            className="w-full rounded-[14px] p-4 terminal-input placeholder:text-[var(--terminal-muted)] uppercase"
+            placeholder="Nhập tên của bạn (bắt buộc)..."
+            className="w-full rounded-[14px] p-4 terminal-input placeholder:text-[var(--terminal-muted)]"
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          <div className="flex items-center text-center text-[var(--terminal-muted)] font-black font-mono uppercase tracking-widest text-[0.85rem] my-4 w-full before:content-[''] before:flex-1 before:border-t before:border-[var(--terminal-border)] before:mx-4 after:content-[''] after:flex-1 after:border-t after:border-[var(--terminal-border)] after:mx-4">
-            [ HOẶC URL ẢNH ]
+          <div className="flex items-center text-center text-[var(--terminal-muted)] font-extrabold text-[0.85rem] my-4 w-full before:content-[''] before:flex-1 before:border-t before:border-[var(--terminal-border)] before:mx-4 after:content-[''] after:flex-1 after:border-t after:border-[var(--terminal-border)] after:mx-4">
+            Hoặc URL ảnh
           </div>
           <input
             type="text"
-            placeholder="[ DÁN LINK ẢNH VÀO ĐÂY... ]"
-            className="w-full rounded-[14px] p-4 terminal-input placeholder:text-[var(--terminal-muted)] uppercase"
+            placeholder="Dán link ảnh vào đây..."
+            className="w-full rounded-[14px] p-4 terminal-input placeholder:text-[var(--terminal-muted)]"
             value={avatar}
             onChange={(e) => setAvatar(e.target.value)}
           />
         </div>
 
         <button
-          className="w-full mt-8 py-3.5 px-6 rounded-[14px] border border-[var(--terminal-border-strong)] bg-[var(--terminal-green)] text-[var(--terminal-bg-2)] font-black font-mono uppercase tracking-widest cursor-pointer transition-all flex items-center justify-center gap-2 hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgba(126,247,199,0.18)] disabled:opacity-40 disabled:cursor-not-allowed"
+          className="pixel-button w-full mt-8 py-3.5 px-6 flex items-center justify-center gap-2.5 disabled:opacity-40 disabled:cursor-not-allowed"
           disabled={!name.trim()}
           onClick={handleSave}
         >
-          [ GIA NHẬP NGAY ] <Check size={24} className="font-bold" />
+          <span className="btn-orb"><Check size={19} /></span> Gia nhập ngay
         </button>
       </div>
     </div>

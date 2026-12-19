@@ -7,34 +7,31 @@ import { House, Compass, PlayCircle, User } from 'lucide-react';
 export const MobileNav = () => {
   const { openSidePanel, setIsStoryModeOpen, userProfile } = useAppContext();
 
-  const base =
-    'flex flex-col items-center gap-1 text-[0.7rem] font-black font-mono tracking-widest uppercase transition-all py-3 rounded-[14px] border border-[var(--terminal-border)] hover:translate-y-[-2px] hover:shadow-[0_0_18px_rgba(126,247,199,0.12)]';
-
   return (
-    <nav className="hidden max-lg:flex fixed bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-[380px] h-[64px] bg-[var(--terminal-panel)]/95 border border-[var(--terminal-border-strong)] shadow-[0_0_28px_rgba(126,247,199,0.08)] z-[900] items-center justify-around px-2 rounded-[18px] backdrop-blur-xl">
-      <a href="/" className={`${base} text-[var(--terminal-muted)] hover:text-[var(--terminal-green)] hover:bg-[var(--terminal-bg-2)]/60`}>
-        <House size={24} className="mb-1" />
-        <span>[ NHÀ ]</span>
+    <nav className="hidden max-lg:flex fixed bottom-5 left-1/2 -translate-x-1/2 w-[92%] max-w-[400px] h-[74px] bg-white shadow-[0_18px_44px_rgba(0,0,0,0.14)] z-[880] items-center justify-around px-4 rounded-full">
+      <a href="/" className="flex flex-col items-center gap-1 group">
+        <span className="w-[44px] h-[44px] rounded-full bg-[#c6f432] shadow-[0_10px_22px_rgba(198,244,50,0.5)] flex items-center justify-center">
+          <House size={19} strokeWidth={2.5} className="text-[#111211]" />
+        </span>
+        <span className="text-[9px] font-semibold text-[#111211]">Nhà</span>
       </a>
-      <a href="#explore-section" className={`${base} text-[var(--terminal-muted)] hover:text-[var(--terminal-cyan)] hover:bg-[var(--terminal-bg-2)]/60`}>
-        <Compass size={24} className="mb-1" />
-        <span>[ KHÁM PHÁ ]</span>
+      <a href="#explore-section" className="flex flex-col items-center gap-1 group">
+        <span className="w-[44px] h-[44px] rounded-full bg-[#efefea] flex items-center justify-center transition-all group-hover:bg-[#e4e4dd]">
+          <Compass size={19} className="text-[#8a8a84] group-hover:text-[#111211]" />
+        </span>
+        <span className="text-[9px] font-semibold text-[#8a8a84]">Khám phá</span>
       </a>
-      <div
-        className={`${base} text-[var(--terminal-muted)] hover:text-[var(--terminal-green)] hover:bg-[var(--terminal-bg-2)]/60 cursor-pointer`}
-        onClick={() => setIsStoryModeOpen(true)}
-      >
-        <PlayCircle size={24} className="mb-1" />
-        <span>[ T-STORY ]</span>
+      <div className="flex flex-col items-center gap-1 cursor-pointer group" onClick={() => setIsStoryModeOpen(true)}>
+        <span className="w-[44px] h-[44px] rounded-full bg-[#efefea] flex items-center justify-center transition-all group-hover:bg-[#e4e4dd]">
+          <PlayCircle size={19} className="text-[#8a8a84] group-hover:text-[#111211]" />
+        </span>
+        <span className="text-[9px] font-semibold text-[#8a8a84]">T-Story</span>
       </div>
-      <div
-        className={`${base} text-[var(--terminal-muted)] hover:text-[var(--terminal-green)] hover:bg-[var(--terminal-bg-2)]/60 cursor-pointer`}
-        onClick={() => openSidePanel('fav')}
-      >
-        <div className="w-6 h-6 rounded-[10px] border border-[var(--terminal-border)] overflow-hidden flex items-center justify-center bg-[var(--terminal-bg-2)] mb-1 shadow-[0_0_8px_rgba(0,0,0,0.22)]">
-          {userProfile?.avatar ? <img src={userProfile.avatar} alt="Avatar" className="w-full h-full object-cover grayscale contrast-125" /> : <User size={16} className="text-[var(--terminal-muted)]" />}
-        </div>
-        <span>[ CÁ NHÂN ]</span>
+      <div className="flex flex-col items-center gap-1 cursor-pointer group" onClick={() => openSidePanel('fav')}>
+        <span className="w-[44px] h-[44px] rounded-full bg-[#efefea] flex items-center justify-center overflow-hidden transition-all group-hover:bg-[#e4e4dd]">
+          {userProfile?.avatar ? <img src={userProfile.avatar} alt="Avatar" className="w-full h-full object-cover" /> : <User size={17} className="text-[#8a8a84]" />}
+        </span>
+        <span className="text-[9px] font-semibold text-[#8a8a84]">Cá nhân</span>
       </div>
     </nav>
   );

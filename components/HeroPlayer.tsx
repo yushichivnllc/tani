@@ -704,7 +704,7 @@ export const HeroPlayer = () => {
  <div className="flex-1 flex flex-col min-w-0 w-full">
   <div 
   ref={playerContainerRef}
-  className="relative w-full aspect-video bg-[var(--terminal-panel)] rounded-[20px] border-2 border-[var(--terminal-border-strong)] overflow-hidden shadow-[0_18px_40px_rgba(0,0,0,0.28)] z-[2] max-md:border max-md:shadow-[0_8px_24px_rgba(0,0,0,0.28)] group"
+  className="relative w-full aspect-video bg-[var(--terminal-panel)] rounded-[20px] border-2 border-[var(--terminal-border-strong)] overflow-hidden shadow-[0_18px_40px_rgba(0,0,0,0.12)] z-[2] max-md:border max-md:shadow-[0_8px_24px_rgba(0,0,0,0.12)] group"
  onMouseMove={handleMouseMove}
  onMouseLeave={handleMouseLeave}
  >
@@ -738,14 +738,14 @@ export const HeroPlayer = () => {
   <div className="bg-[var(--terminal-panel)]/80 backdrop-blur-md rounded-full p-4 mb-2 animate-bounce border border-[var(--terminal-border)]">
   {doubleTapSide === 'left' ? <RotateCcw size={40} className="text-[var(--terminal-green)]" /> : <RotateCw size={40} className="text-[var(--terminal-green)]" />}
   </div>
-  <span className="text-[var(--terminal-green)] font-black text-xl drop-shadow-[0_0_12px_rgba(126,247,199,0.3)]">{doubleTapSide === 'left' ? '-10 giây' : '+10 giây'}</span>
+  <span className="text-[var(--terminal-green)] font-black text-xl drop-shadow-[0_0_12px_rgba(198,244,50,0.3)]">{doubleTapSide === 'left' ? '-10 giây' : '+10 giây'}</span>
   </div>
   )}
 
  {/* Buffering Indicator */}
   {isBuffering && (
   <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
-  <div className="w-16 h-16 border-4 border-[var(--terminal-border)] border-t-[var(--terminal-cyan)] rounded-[12px] animate-spin shadow-[0_0_30px_rgba(126,247,199,0.3)]"></div>
+  <div className="w-16 h-16 border-4 border-[var(--terminal-border)] border-t-[var(--terminal-cyan)] rounded-[12px] animate-spin shadow-[0_0_30px_rgba(198,244,50,0.3)]"></div>
   </div>
   )}
 
@@ -753,9 +753,9 @@ export const HeroPlayer = () => {
   {showSkipIntro && (
   <button 
   onClick={handleSkipIntro}
-  className="absolute bottom-24 right-5 z-40 bg-[var(--terminal-green)] text-[var(--terminal-bg-2)] border border-[var(--terminal-border-strong)] px-5 py-2.5 rounded-[14px] font-bold font-mono transition-all shadow-[0_0_24px_rgba(126,247,199,0.18)] flex items-center gap-2 hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgba(126,247,199,0.22)] animate-in slide-in-from-right-8 fade-in uppercase tracking-widest"
+  className="absolute bottom-24 right-5 z-40 bg-[var(--terminal-green)] text-[#111211] border border-[var(--terminal-border-strong)] px-5 py-2.5 rounded-[14px] font-bold font-mono transition-all shadow-[0_0_24px_rgba(198,244,50,0.18)] flex items-center gap-2 hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgba(198,244,50,0.22)] animate-in slide-in-from-right-8 fade-in "
   >
-  <SkipForward size={18} className="fill-[var(--terminal-bg-2)]" /> [ SKIP INTRO ]
+  <SkipForward size={18} className="fill-white" /> Bỏ qua mở đầu
   </button>
   )}
 
@@ -832,18 +832,18 @@ export const HeroPlayer = () => {
   title="Phụ đề (Subtitles)"
   >
   <Subtitles size={24} className="max-md:w-5 max-md:h-5" />
-  <span className="text-[0.8rem] font-bold bg-[var(--terminal-bg-2)]/50 px-1.5 py-0.5 rounded-[8px] min-w-[28px] text-center max-md:hidden uppercase">
+  <span className="text-[0.8rem] font-bold bg-[var(--terminal-bg-2)]/50 px-1.5 py-0.5 rounded-[8px] min-w-[28px] text-center max-md:hidden">
   {currentSubtitleIdx !== -1 && subtitleTracks[currentSubtitleIdx] ? (subtitleTracks[currentSubtitleIdx].name || 'CC').substring(0,3) : 'TẮT'}
   </span>
   </button>
   
   {/* Dropdown Subtitles */}
   {showSubMenu && (
-  <div className="absolute bottom-full right-0 mb-4 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[16px] flex flex-col p-2 shadow-[0_10px_40px_rgba(0,0,0,0.55)] z-40 max-h-[220px] overflow-y-auto custom-scrollbar transition-all scale-100 origin-bottom">
+  <div className="absolute bottom-full right-0 mb-4 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[16px] flex flex-col p-2 shadow-[0_10px_40px_rgba(0,0,0,0.18)] z-40 max-h-[220px] overflow-y-auto custom-scrollbar transition-all scale-100 origin-bottom">
   <button 
   onClick={() => changeSubtitle(-1)}
   className={`px-5 py-2.5 rounded-[12px] font-bold font-mono text-[0.9rem] transition-colors whitespace-nowrap text-left border-b border-[var(--terminal-border)]
-  ${currentSubtitleIdx === -1 ? 'bg-[var(--terminal-green)] text-[var(--terminal-bg-2)]' : 'text-[var(--terminal-ink-soft)] hover:bg-[var(--terminal-bg-2)] hover:text-[var(--terminal-green)]'}`}
+  ${currentSubtitleIdx === -1 ? 'bg-[var(--terminal-green)] text-[#111211]' : 'text-[var(--terminal-ink-soft)] hover:bg-[var(--terminal-bg-2)] hover:text-[var(--terminal-green)]'}`}
   >
   Tắt Phụ Đề
   </button>
@@ -853,7 +853,7 @@ export const HeroPlayer = () => {
   key={idx}
   onClick={() => changeSubtitle(idx)}
   className={`px-5 py-2.5 rounded-[12px] font-bold font-mono text-[0.9rem] transition-colors whitespace-nowrap text-left
-  ${currentSubtitleIdx === idx ? 'bg-[var(--terminal-green)] text-[var(--terminal-bg-2)]' : 'text-[var(--terminal-ink-soft)] hover:bg-[var(--terminal-bg-2)] hover:text-[var(--terminal-green)]'}`}
+  ${currentSubtitleIdx === idx ? 'bg-[var(--terminal-green)] text-[#111211]' : 'text-[var(--terminal-ink-soft)] hover:bg-[var(--terminal-bg-2)] hover:text-[var(--terminal-green)]'}`}
   >
   {track.name || `Phụ đề ${idx + 1}`}
   </button>
@@ -875,13 +875,13 @@ export const HeroPlayer = () => {
  
  {/* Dropdown Speed */}
  {showSpeedMenu && (
- <div className="absolute bottom-full right-0 mb-4 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[16px] flex flex-col p-2 shadow-[0_10px_40px_rgba(0,0,0,0.55)] z-40 max-h-[160px] overflow-y-auto custom-scrollbar transition-all scale-100 origin-bottom">
+ <div className="absolute bottom-full right-0 mb-4 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[16px] flex flex-col p-2 shadow-[0_10px_40px_rgba(0,0,0,0.18)] z-40 max-h-[160px] overflow-y-auto custom-scrollbar transition-all scale-100 origin-bottom">
  {[0.5, 0.75, 1, 1.25, 1.5, 2].map((rate) => (
  <button 
  key={rate}
  onClick={() => changeSpeed(rate)}
  className={`px-6 py-2 rounded-[12px] font-mono font-bold text-[0.9rem] transition-colors whitespace-nowrap
- ${playbackRate === rate ? 'bg-[var(--terminal-green)] text-[var(--terminal-bg-2)]' : 'text-[var(--terminal-ink-soft)] hover:bg-[var(--terminal-bg-2)] hover:text-[var(--terminal-green)]'}`}
+ ${playbackRate === rate ? 'bg-[var(--terminal-green)] text-[#111211]' : 'text-[var(--terminal-ink-soft)] hover:bg-[var(--terminal-bg-2)] hover:text-[var(--terminal-green)]'}`}
  >
  {rate === 1 ? 'Chẩn (1x)' : `${rate}x`}
  </button>
@@ -911,31 +911,31 @@ export const HeroPlayer = () => {
  setCurrentMovieSlug(null);
  setTimeout(() => setCurrentMovieSlug(slug), 60);
  }}
- className="flex items-center gap-2 px-6 py-3 rounded-[14px] bg-[var(--terminal-green)] text-[var(--terminal-bg-2)] font-black font-mono uppercase tracking-widest hover:-translate-y-0.5 transition-all shadow-[0_0_24px_rgba(126,247,199,0.18)]"
+ className="flex items-center gap-2 px-6 py-3 rounded-[14px] bg-[var(--terminal-green)] text-[#111211] font-extrabold hover:-translate-y-0.5 transition-all shadow-[0_0_24px_rgba(198,244,50,0.18)]"
  >
- <RefreshCw size={18} /> [ THỬ LẠI ]
+ <RefreshCw size={18} /> Thử lại
  </button>
  </>
  ) : (
  <>
  <MonitorPlay size={48} />
- <p className="font-mono font-bold text-[0.9rem] uppercase tracking-widest">[ CHỌN MỘT TẬP ĐỂ BẮT ĐẦU ]</p>
+ <p className="font-mono font-bold text-[0.9rem] ">Chọn một tập để bắt đầu</p>
  </>
  )}
  </div>
  )}
 
  {/* Anti-Ads badge — trạng thái bảo vệ / số luồng QC đã chặn */}
- <div className={`absolute top-4 left-4 z-40 flex items-center gap-2 px-3.5 py-2 rounded-[12px] border font-mono font-black text-[0.72rem] uppercase tracking-widest backdrop-blur-md transition-all duration-500 pointer-events-none ${adStats.blockedStreams > 0 ? 'bg-[var(--terminal-green)] text-[var(--terminal-bg-2)] border-[var(--terminal-green)] shadow-[0_0_24px_rgba(126,247,199,0.35)]' : 'bg-[var(--terminal-panel)]/85 text-[var(--terminal-green)] border-[var(--terminal-border)]'}`}>
+ <div className={`absolute top-4 left-4 z-40 flex items-center gap-2 px-3.5 py-2 rounded-[12px] border font-mono font-black text-[0.72rem]  backdrop-blur-md transition-all duration-500 pointer-events-none ${adStats.blockedStreams > 0 ? 'bg-[var(--terminal-green)] text-[#111211] border-[var(--terminal-green)] shadow-[0_0_24px_rgba(198,244,50,0.35)]' : 'bg-[var(--terminal-panel)]/85 text-[#111211] border-[var(--terminal-border)]'}`}>
  {adStats.blockedStreams > 0 ? <ShieldAlert size={15} /> : <Shield size={15} />}
  {adStats.blockedStreams > 0
- ? `ĐÃ CHẶN ${adStats.blockedStreams} LUỒNG QC`
- : 'ANTI-ADS · ĐANG BẢO VỆ'}
+ ? `Đã chặn ${adStats.blockedStreams} quảng cáo`
+ : 'Anti-Ads · Đang bảo vệ'}
  </div>
 
  {/* Anti-Ads toast khi vừa chặn được quảng cáo */}
  {adToast && (
- <div className="absolute top-16 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-5 py-3 rounded-[14px] bg-[var(--terminal-panel)] border border-[var(--terminal-green)] shadow-[0_0_30px_rgba(126,247,199,0.3)] font-mono font-black text-[0.82rem] text-[var(--terminal-green)] uppercase tracking-widest animate-in slide-in-from-top-4 fade-in duration-300 pointer-events-none">
+ <div className="absolute top-16 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-5 py-3 rounded-[14px] bg-[var(--terminal-panel)] border border-[var(--terminal-green)] shadow-[0_0_30px_rgba(198,244,50,0.3)] font-mono font-black text-[0.82rem] text-[#111211]  animate-in slide-in-from-top-4 fade-in duration-300 pointer-events-none">
  <ShieldAlert size={18} />
  Đã chặn {adStats.blockedStreams} luồng quảng cáo trong luồng phát
  <button className="pointer-events-auto text-[var(--terminal-muted)] hover:text-[var(--terminal-ink)] transition-colors" onClick={() => setAdToast(false)}>
@@ -945,20 +945,20 @@ export const HeroPlayer = () => {
  )}
  </div>
  
- <div className="relative z-[20] mx-auto w-full max-w-[100%] md:max-w-[95%] xl:max-w-full mt-0 md:mt-6 pt-6 md:pt-8 px-5 md:px-10 pb-8 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[var(--terminal-radius)] shadow-[0_18px_60px_rgba(0,0,0,0.42)] flex flex-col gap-4 md:gap-5 items-center md:items-start transition-all">
+ <div className="relative z-[20] mx-auto w-full max-w-[100%] md:max-w-[95%] xl:max-w-full mt-0 md:mt-6 pt-6 md:pt-8 px-5 md:px-10 pb-8 bg-[var(--terminal-panel)] border-2 border-white rounded-[var(--terminal-radius)] shadow-[0_18px_60px_rgba(0,0,0,0.15)] flex flex-col gap-4 md:gap-5 items-center md:items-start transition-all">
  
- {/* Drag handle (aesthetic) */}
+ {/* Kẹp giấy sticker (trang trí) */}
  <div className="w-12 h-2 bg-[var(--terminal-border)] rounded-[6px] mb-1 md:hidden"></div>
 
  {/* Title Area */}
  <div className="text-center md:text-left w-full flex flex-col items-center md:items-start">
- <h1 className="text-[1.8rem] md:text-[3.5rem] font-black font-mono tracking-tighter uppercase text-[var(--terminal-ink)] leading-[1.1] flex items-center justify-center md:justify-start gap-2.5 md:gap-3 flex-wrap">
+ <h1 className="text-[1.75rem] md:text-[3.2rem] font-black font-mono tracking-tight text-[var(--terminal-ink)] leading-[1.08] flex items-center justify-center md:justify-start gap-2.5 md:gap-3 flex-wrap">
  {isLoading ? (
  <div className="w-[80%] md:w-[400px] h-10 bg-[var(--terminal-border-soft)] border border-[var(--terminal-border)] rounded-[8px] animate-pulse"></div>
- ) : (movieData?.name || 'CHỌN MỘT BỘ PHIM')}
- {movieData?.quality && <span className="text-[0.65rem] md:text-[0.75rem] px-2.5 py-1 border border-[var(--terminal-border)] rounded-[10px] font-black font-mono bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] uppercase shadow-[0_0_12px_rgba(126,247,199,0.08)]">{movieData.quality}</span>}
+ ) : (movieData?.name || 'Chọn một bộ phim')}
+ {movieData?.quality && <span className="text-[0.72rem] md:text-[0.8rem] px-3 py-1 rounded-full font-bold bg-white text-[var(--terminal-ink)] shadow-[0_6px_16px_rgba(0,0,0,0.10)]">{movieData.quality}</span>}
  </h1>
- <p className="text-[var(--terminal-muted)] mt-1 md:mt-2 text-sm md:text-base font-mono font-bold tracking-wide uppercase">
+ <p className="text-[var(--terminal-muted)] mt-1 md:mt-2 text-sm md:text-base font-mono font-bold tracking-wide">
  {movieData?.origin_name || 'Let there be carnage'}
  </p>
  </div>
@@ -967,19 +967,19 @@ export const HeroPlayer = () => {
  <div className="flex flex-col md:flex-row items-center justify-between w-full mt-1 gap-3 md:gap-4">
  <div className="flex gap-2 md:gap-2.5 flex-wrap justify-center md:justify-start">
  {movieData?.year ? (
- <span className="bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] px-3 md:px-4 py-1.5 md:py-2 border border-[var(--terminal-border)] rounded-[10px] text-[0.75rem] md:text-sm font-black font-mono uppercase shadow-[0_0_12px_rgba(126,247,199,0.08)] flex items-center gap-1.5"><Calendar size={13} /> {movieData.year}</span>
+ <span className="bg-white text-[var(--terminal-ink)] px-3.5 md:px-4 py-1.5 md:py-2 rounded-full text-[0.78rem] md:text-[0.85rem] font-bold shadow-[0_6px_16px_rgba(0,0,0,0.10)] flex items-center gap-1.5"><Calendar size={13} /> {movieData.year}</span>
  ) : null}
  {movieData?.time ? (
- <span className="bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] px-3 md:px-4 py-1.5 md:py-2 border border-[var(--terminal-border)] rounded-[10px] text-[0.75rem] md:text-sm font-black font-mono uppercase shadow-[0_0_12px_rgba(126,247,199,0.08)] flex items-center gap-1.5"><Clock size={13} /> {movieData.time}</span>
+ <span className="bg-white text-[var(--terminal-ink)] px-3.5 md:px-4 py-1.5 md:py-2 rounded-full text-[0.78rem] md:text-[0.85rem] font-bold shadow-[0_6px_16px_rgba(0,0,0,0.10)] flex items-center gap-1.5"><Clock size={13} /> {movieData.time}</span>
  ) : null}
  {(movieData?.category || []).slice(0, 2).map((c: any) => (
- <span key={c.slug || c.name} className="bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] px-3 md:px-4 py-1.5 md:py-2 border border-[var(--terminal-border)] rounded-[10px] text-[0.75rem] md:text-sm font-black font-mono uppercase shadow-[0_0_12px_rgba(126,247,199,0.08)] flex items-center gap-1.5"><Layers size={13} /> {c.name}</span>
+ <span key={c.slug || c.name} className="bg-white text-[var(--terminal-ink)] px-3.5 md:px-4 py-1.5 md:py-2 rounded-full text-[0.78rem] md:text-[0.85rem] font-bold shadow-[0_6px_16px_rgba(0,0,0,0.10)] flex items-center gap-1.5"><Layers size={13} /> {c.name}</span>
  ))}
  {movieData?.country?.[0]?.name ? (
- <span className="bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] px-3 md:px-4 py-1.5 md:py-2 border border-[var(--terminal-border)] rounded-[10px] text-[0.75rem] md:text-sm font-black font-mono uppercase shadow-[0_0_12px_rgba(126,247,199,0.08)] flex items-center gap-1.5"><Globe size={13} /> {movieData.country[0].name}</span>
+ <span className="bg-white text-[var(--terminal-ink)] px-3.5 md:px-4 py-1.5 md:py-2 rounded-full text-[0.78rem] md:text-[0.85rem] font-bold shadow-[0_6px_16px_rgba(0,0,0,0.10)] flex items-center gap-1.5"><Globe size={13} /> {movieData.country[0].name}</span>
  ) : null}
- <span className="bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] px-3 md:px-5 py-1.5 md:py-2 border border-[var(--terminal-border)] rounded-[10px] text-[0.75rem] md:text-sm font-black font-mono uppercase shadow-[0_0_12px_rgba(126,247,199,0.08)] flex items-center gap-1.5">
- <Star size={14} className="fill-[var(--terminal-green)] text-[var(--terminal-green)]" />
+ <span className="bg-white text-[var(--terminal-ink)] px-3.5 md:px-4 py-1.5 md:py-2 rounded-full text-[0.78rem] md:text-[0.85rem] font-bold shadow-[0_6px_16px_rgba(0,0,0,0.10)] flex items-center gap-1.5">
+ <Star size={14} className="fill-[#111211] text-[#111211]" />
  {(movieData?.tmdb?.vote_average || movieData?.imdb?.vote_average)
  ? Number(movieData?.tmdb?.vote_average || movieData?.imdb?.vote_average).toFixed(1)
  : '—'}
@@ -988,16 +988,16 @@ export const HeroPlayer = () => {
  
  <div className="flex items-center gap-4 md:gap-5">
  <div className="relative">
- <button onClick={handleShare} className="w-10 h-10 border border-[var(--terminal-border-strong)] bg-[var(--terminal-bg-2)] shadow-[0_0_12px_rgba(0,0,0,0.22)] hover:shadow-[0_0_24px_rgba(126,247,199,0.18)] hover:translate-y-[-2px] hover:bg-[var(--terminal-green)] hover:text-[var(--terminal-bg-2)] text-[var(--terminal-ink)] flex items-center justify-center transition-all rounded-[14px]">
+ <button onClick={handleShare} className="w-10 h-10 border border-[var(--terminal-border-strong)] bg-[var(--terminal-bg-2)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:shadow-[0_0_24px_rgba(198,244,50,0.18)] hover:translate-y-[-2px] hover:bg-[var(--terminal-green)] hover:text-[#111211] text-[var(--terminal-ink)] flex items-center justify-center transition-all rounded-[14px]">
  {isShareCopied ? <Check size={20} className="font-bold" /> : <Share2 size={20} className="font-bold" />}
  </button>
  {isShareCopied && (
- <span className="absolute -top-10 left-1/2 -translate-x-1/2 bg-[var(--terminal-panel)] text-[var(--terminal-green)] px-3 py-1.5 text-[0.75rem] font-black font-mono whitespace-nowrap border border-[var(--terminal-border-strong)] shadow-[0_0_16px_rgba(126,247,199,0.18)] z-50 uppercase tracking-widest">
- [ ĐÃ COPY LINK ]
+ <span className="absolute -top-10 left-1/2 -translate-x-1/2 bg-[var(--terminal-panel)] text-[#111211] px-3 py-1.5 text-[0.75rem] font-black font-mono whitespace-nowrap border border-[var(--terminal-border-strong)] shadow-[0_0_16px_rgba(198,244,50,0.18)] z-50 ">
+ Đã copy link
  </span>
  )}
  </div>
- <button className={`w-10 h-10 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_0_12px_rgba(0,0,0,0.22)] hover:translate-y-[-2px] hover:bg-[var(--terminal-green)] hover:text-[var(--terminal-bg-2)] flex items-center justify-center transition-all rounded-[14px] ${isLiked ? 'text-[var(--terminal-green)]' : 'text-[var(--terminal-ink)]'}`} onClick={() => movieData && toggleFavorite(movieData)}>
+ <button className={`w-10 h-10 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:bg-[var(--terminal-green)] hover:text-[#111211] flex items-center justify-center transition-all rounded-[14px] ${isLiked ? 'text-[#111211]' : 'text-[var(--terminal-ink)]'}`} onClick={() => movieData && toggleFavorite(movieData)}>
  <Heart size={20} className={isLiked ? 'fill-current' : 'font-bold'} />
  </button>
  </div>
@@ -1005,7 +1005,7 @@ export const HeroPlayer = () => {
  
  {/* Story Line */}
  <div className="w-full text-left mt-2">
-<h2 className="text-[var(--terminal-green)] font-black font-mono tracking-widest uppercase text-[1.2rem] mb-2">[ STORY LINE ]</h2>
+<h2 className="text-[#111211] font-black font-mono text-[1.2rem] mb-2">Nội dung</h2>
 <p className="text-[var(--terminal-muted)] font-mono font-bold text-[0.95rem] leading-[1.6]">
  {isLoading ? (
  <span className="block w-full h-16 bg-[var(--terminal-border-soft)] border border-[var(--terminal-border)] animate-pulse rounded-[10px]"></span>
@@ -1019,9 +1019,9 @@ export const HeroPlayer = () => {
  {movieData?.content && (movieData.content.replace(/<[^>]*>?/gm, '').trim().length > 180) && (
  <button
  onClick={() => setIsExpanded(v => !v)}
- className="text-[var(--terminal-green)] font-black underline cursor-pointer hover:bg-[var(--terminal-border-soft)] hover:text-[var(--terminal-ink)] px-1"
+ className="text-[#111211] font-black underline cursor-pointer hover:bg-[var(--terminal-border-soft)] hover:text-[var(--terminal-ink)] px-1"
  >
- {isExpanded ? '[ THU GỌN ]' : '[ MORE ]'}
+ {isExpanded ? 'Thu gọn' : 'Xem thêm'}
  </button>
  )}
  </>
@@ -1031,23 +1031,23 @@ export const HeroPlayer = () => {
 
  {/* Action Buttons */}
  <div className="flex max-md:flex-col w-full gap-3 mt-2 md:mt-4">
- <button className="flex-1 flex max-md:w-full items-center justify-center gap-2 px-6 py-3.5 md:py-4 bg-[var(--terminal-green)] text-[var(--terminal-bg-2)] border border-[var(--terminal-border-strong)] rounded-[14px] font-black font-mono tracking-widest uppercase shadow-[0_0_24px_rgba(126,247,199,0.18)] hover:translate-y-[-2px] hover:shadow-[0_0_28px_rgba(126,247,199,0.22)] hover:brightness-110 transition-all text-[0.95rem] md:text-[1rem]" onClick={() => episodes.length > 0 && handleSelectEpisode(0)}>
- <PlayCircle size={22} className="font-bold" /> [ PLAY ]
+ <button className="pixel-button flex-1 flex max-md:w-full items-center justify-center gap-2.5 px-7 py-3.5 md:py-4 text-[0.95rem] md:text-[1rem]" onClick={() => episodes.length > 0 && handleSelectEpisode(0)}>
+ <span className="btn-orb"><PlayCircle size={19} /></span> Xem ngay
  </button>
  <div className="flex w-full gap-3">
- <button className="flex-[2] flex items-center justify-center gap-2 px-6 py-3.5 md:py-4 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] rounded-[14px] font-black font-mono tracking-widest uppercase border border-[var(--terminal-border-strong)] shadow-[0_0_12px_rgba(0,0,0,0.22)] hover:translate-y-[-2px] hover:shadow-[0_0_24px_rgba(126,247,199,0.12)] hover:bg-[var(--terminal-green)] hover:text-[var(--terminal-bg-2)] transition-all text-[0.9rem] md:text-[1rem] relative" onClick={() => setIsWatchPartyOpen(true)}>
+ <button className="flex-[2] flex items-center justify-center gap-2 px-6 py-3.5 md:py-4 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] rounded-[14px] font-black font-mono  border border-[var(--terminal-border-strong)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:shadow-[0_0_24px_rgba(198,244,50,0.12)] hover:bg-[var(--terminal-green)] hover:text-[#111211] transition-all text-[0.9rem] md:text-[1rem] relative" onClick={() => setIsWatchPartyOpen(true)}>
  {unreadCount > 0 && (
- <span className="absolute -top-2 -right-2 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] text-[var(--terminal-green)] text-[10px] font-black w-6 h-6 rounded-[10px] flex items-center justify-center shadow-[0_0_12px_rgba(126,247,199,0.18)] animate-bounce z-10">
+ <span className="absolute -top-2 -right-2 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] text-[#111211] text-[10px] font-black w-6 h-6 rounded-[10px] flex items-center justify-center shadow-[0_0_12px_rgba(198,244,50,0.18)] animate-bounce z-10">
  {unreadCount}
  </span>
  )}
- <Users size={20} className="font-bold" /> [ WATCH PARTY ]
+ <Users size={20} className="font-bold" /> Xem chung
  </button>
-<button className="flex-1 flex items-center justify-center px-6 py-3.5 md:py-4 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] rounded-[14px] font-black font-mono border border-[var(--terminal-border-strong)] shadow-[0_0_12px_rgba(0,0,0,0.22)] hover:translate-y-[-2px] hover:shadow-[0_0_24px_rgba(126,247,199,0.12)] hover:bg-[var(--terminal-green)] hover:text-[var(--terminal-bg-2)] transition-all relative overflow-hidden group" onClick={handleDownload} title="Tải Về" disabled={isDownloading}>
+<button className="flex-1 flex items-center justify-center px-6 py-3.5 md:py-4 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] rounded-[14px] font-black font-mono border border-[var(--terminal-border-strong)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:shadow-[0_0_24px_rgba(198,244,50,0.12)] hover:bg-[var(--terminal-green)] hover:text-[#111211] transition-all relative overflow-hidden group" onClick={handleDownload} title="Tải Về" disabled={isDownloading}>
 {isDownloading ? (
 <>
-<div className="absolute inset-0 bg-[rgba(126,247,199,0.15)] origin-left transition-transform duration-300" style={{ transform: `scaleX(${downloadProgress / 100})` }}></div>
-<span className="relative z-10 whitespace-nowrap text-[0.85rem] group-hover:text-[var(--terminal-bg-2)] transition-colors">[ {downloadProgress}% ]</span>
+<div className="absolute inset-0 bg-[rgba(198,244,50,0.15)] origin-left transition-transform duration-300" style={{ transform: `scaleX(${downloadProgress / 100})` }}></div>
+<span className="relative z-10 whitespace-nowrap text-[0.85rem] group-hover:text-[#111211] transition-colors">Đang tải {downloadProgress}%</span>
 </>
 ) : (
 <Download size={20} className="font-bold relative z-10" />
@@ -1059,10 +1059,10 @@ export const HeroPlayer = () => {
  </div>
 
  {/* Right: Episodes Panel */}
- <div className="w-full lg:w-[320px] xl:w-[360px] lg:sticky lg:top-[100px] lg:max-h-[calc(100vh-120px)] flex flex-col bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[var(--terminal-radius)] p-6 shadow-[0_18px_60px_rgba(0,0,0,0.42)] max-md:relative max-md:top-0 max-md:min-h-[350px] max-md:max-h-none">
+ <div className="w-full lg:w-[320px] xl:w-[360px] lg:sticky lg:top-[100px] lg:max-h-[calc(100vh-120px)] flex flex-col bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[var(--terminal-radius)] p-6 shadow-[0_18px_60px_rgba(0,0,0,0.15)] max-md:relative max-md:top-0 max-md:min-h-[350px] max-md:max-h-none">
  <div className="flex flex-col mb-6 gap-4">
- <div className="text-[1.4rem] font-black font-mono tracking-widest uppercase text-[var(--terminal-green)] flex items-center gap-2.5">
- <MonitorPlay size={24} className="font-bold" /> [ CHỌN TẬP ]
+ <div className="text-[1.4rem] font-black font-mono  text-[var(--terminal-green)] flex items-center gap-2.5">
+ <MonitorPlay size={24} className="font-bold" /> Chọn tập
  </div>
  {servers.length > 1 && (
  <div className="flex gap-2 flex-wrap">
@@ -1071,7 +1071,7 @@ export const HeroPlayer = () => {
  key={`${s.server_name}-${idx}`}
  onClick={() => handleSelectServer(idx)}
  title={`Chuyển sang server ${s.server_name}`}
- className={`px-3.5 py-2 rounded-[10px] border text-[0.75rem] font-black font-mono uppercase tracking-wider transition-all flex items-center gap-1.5 ${idx === activeServerIdx ? 'bg-[var(--terminal-green)] text-[var(--terminal-bg-2)] border-[var(--terminal-green)] shadow-[0_0_16px_rgba(126,247,199,0.18)]' : 'bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] border-[var(--terminal-border)] hover:border-[var(--terminal-border-strong)] hover:text-[var(--terminal-green)]'}`}
+ className={`px-3.5 py-2 rounded-[10px] border text-[0.75rem] font-black font-mono  transition-all flex items-center gap-1.5 ${idx === activeServerIdx ? 'bg-[var(--terminal-green)] text-[#111211] border-[var(--terminal-green)] shadow-[0_0_16px_rgba(198,244,50,0.18)]' : 'bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] border-[var(--terminal-border)] hover:border-[var(--terminal-border-strong)] hover:text-[var(--terminal-green)]'}`}
  >
  <Layers size={12} />
  {s.server_name}
@@ -1081,11 +1081,11 @@ export const HeroPlayer = () => {
  </div>
  )}
  <div className="flex gap-3 items-center w-full justify-between">
- <span className="text-[0.85rem] font-black font-mono uppercase bg-[var(--terminal-bg-2)] border border-[var(--terminal-border)] px-4 py-2.5 rounded-[10px] shadow-[0_0_12px_rgba(0,0,0,0.22)] text-[var(--terminal-ink)] whitespace-nowrap">
- [ {episodes.length} TẬP ]
+ <span className="text-[0.85rem] font-black font-mono bg-[var(--terminal-bg-2)] border border-[var(--terminal-border)] px-4 py-2.5 rounded-[10px] shadow-[0_0_12px_rgba(0,0,0,0.10)] text-[var(--terminal-ink)] whitespace-nowrap">
+ {episodes.length} tập
  </span>
  <div className="flex items-center gap-2 ml-auto mr-2">
- <span className="text-[0.8rem] font-black font-mono uppercase text-[var(--terminal-muted)]">AUTO CHUYỂN TẬP</span>
+ <span className="text-[0.8rem] font-black font-mono text-[var(--terminal-muted)]">Tự động</span>
  <button 
  className={`w-12 h-6 rounded-full border border-[var(--terminal-border-strong)] relative transition-colors ${isAutoPlay ? 'bg-[var(--terminal-green)]' : 'bg-[var(--terminal-bg-2)]'}`}
  onClick={() => setIsAutoPlay(!isAutoPlay)}
@@ -1095,14 +1095,14 @@ export const HeroPlayer = () => {
  </div>
  {totalChunks > 1 && (
  <select 
- className="bg-[var(--terminal-bg-2)] border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] rounded-[12px] px-4 py-2.5 text-[15px] font-black font-mono uppercase shadow-[0_0_12px_rgba(126,247,199,0.08)] outline-none cursor-pointer transition-all focus:shadow-[0_0_20px_rgba(126,247,199,0.18)]"
+ className="bg-[var(--terminal-bg-2)] border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] rounded-[12px] px-4 py-2.5 text-[15px] font-black font-mono shadow-[0_0_12px_rgba(198,244,50,0.08)] outline-none cursor-pointer transition-all focus:shadow-[0_0_20px_rgba(198,244,50,0.18)]"
  value={currentEpChunk}
  onChange={(e) => setCurrentEpChunk(parseInt(e.target.value))}
  >
  {Array.from({length: totalChunks}).map((_, i) => {
  const start = i * EP_CHUNK_SIZE + 1;
  const end = Math.min((i + 1) * EP_CHUNK_SIZE, episodes.length);
- return <option key={i} value={i} className="font-mono font-bold">[ {start} - {end} ]</option>;
+ return <option key={i} value={i} className="font-mono font-bold">{start} - {end}</option>;
  })}
  </select>
  )}
@@ -1115,7 +1115,7 @@ export const HeroPlayer = () => {
  return (
  <button 
  key={`${ep.slug}-${realIdx}`}
- className={`px-1 py-3 rounded-[12px] border text-[0.9rem] font-black font-mono transition-all block text-center whitespace-nowrap overflow-hidden text-ellipsis w-full ${isActive ? 'bg-[var(--terminal-green)] text-[var(--terminal-bg-2)] border-[var(--terminal-border-strong)] shadow-[0_0_16px_rgba(126,247,199,0.12)] -translate-y-[1px]' : 'bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] border-[var(--terminal-border)] shadow-[0_2px_8px_rgba(0,0,0,0.22)] hover:translate-y-[-2px] hover:shadow-[0_0_16px_rgba(126,247,199,0.12)] hover:bg-[var(--terminal-green)] hover:text-[var(--terminal-bg-2)]'}`}
+ className={`px-1 py-3 rounded-full text-[0.88rem] font-bold transition-all block text-center whitespace-nowrap overflow-hidden text-ellipsis w-full ${isActive ? 'bg-[var(--terminal-green)] text-[#111211] border-[var(--terminal-border-strong)] shadow-[0_0_16px_rgba(198,244,50,0.12)] -translate-y-[1px]' : 'bg-white text-[var(--terminal-ink)] shadow-[0_4px_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:shadow-[0_10px_22px_rgba(198,244,50,0.16)] hover:bg-[#c6f432] hover:text-[#111211]'}`}
  title={ep.name}
  onClick={() => handleSelectEpisode(realIdx)}
  >

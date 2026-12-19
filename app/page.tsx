@@ -44,9 +44,9 @@ const MainContent = () => {
   return (
   <div className="min-h-screen w-full flex opacity-100 transition-opacity duration-500 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] font-sans">
   <Sidebar />
-  <main className="ml-[100px] max-lg:ml-0 flex-1 flex flex-col min-h-screen relative w-[calc(100%-100px)] max-lg:w-full max-lg:pb-[100px] overflow-x-hidden bg-[var(--terminal-radial)]">
+  <main className="ml-[104px] max-lg:ml-0 flex-1 flex flex-col min-h-screen relative w-[calc(100%-104px)] max-lg:w-full max-lg:pb-[110px] overflow-x-hidden bg-[var(--terminal-radial)]">
  <Header />
- <div className="pt-[100px] md:px-10 pb-[60px] max-w-[1600px] mx-auto flex flex-col gap-6 w-full max-md:pt-[86px] max-md:px-0 max-md:pb-[80px] max-md:gap-5 overflow-x-hidden">
+ <div className="pt-[104px] md:px-12 lg:px-16 pb-24 max-w-[1560px] mx-auto flex flex-col gap-12 w-full max-md:pt-[86px] max-md:px-4 max-md:pb-[100px] max-md:gap-10 overflow-x-hidden">
  <HeroPlayer />
  <HeroCarousel />
  <ContinueWatching />
