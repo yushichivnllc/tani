@@ -27,6 +27,7 @@ import {
   karaDuration,
   karaPage,
   karaPoster,
+  karaRawVideo,
   karaSeries,
   karaSinger,
   karaTitle,
@@ -38,8 +39,9 @@ import {
 } from '@/lib/kara';
 
 /* ------------------------------------------------------------------ */
-/* Media with CORP-safe fallback: cors mode first (server sends ACAO:*), */
-/* then a plain no-cors retry, then a styled placeholder.               */
+/* Media tải theo chuỗi dự phòng: thử kiểu thường (no-cors) trước —     */
+/* tương thích nhất với reverse proxy của kara.moe — rồi mới thử cors-   */
+/* mode, và cuối cùng là video gốc chưa đính phụ đề.                    */
 /* ------------------------------------------------------------------ */
 
 function PosterLayer({
@@ -51,8 +53,9 @@ function PosterLayer({
   alt: string;
   blur?: boolean;
 }) {
-  const [mode, setMode] = useState<'cors' | 'plain' | 'dead'>('cors');
-  if (mode === 'dead') {
+  const [attempt, setAttempt] = useState(0);
+  const attempts = [false, true]; // false = no-cors thường, true = cors-mode
+  if (!src || attempt >= attempts.length) {
     return blur ? (
       <div className="absolute inset-0 bg-[#101010]" />
     ) : (
@@ -66,11 +69,11 @@ function PosterLayer({
   }
   return (
     <img
-      key={mode}
+      key={attempt}
       src={src}
       alt={alt}
-      crossOrigin={mode === 'cors' ? 'anonymous' : undefined}
-      onError={() => setMode(mode === 'cors' ? 'plain' : 'dead')}
+      crossOrigin={attempts[attempt] ? 'anonymous' : undefined}
+      onError={() => setAttempt((a) => a + 1)}
       className={`absolute inset-0 h-full w-full ${
         blur
           ? 'scale-110 object-cover blur-2xl brightness-[0.35]'
@@ -92,33 +95,47 @@ function KaraVideo({
   muted: boolean;
   onToggleMute: () => void;
 }) {
-  const src = karaVideo(kara);
   const poster = karaPoster(kara);
   const vidRef = useRef<HTMLVideoElement>(null);
-  const [mode, setMode] = useState<'cors' | 'plain' | 'dead'>('cors');
   const [playing, setPlaying] = useState(false);
-  const [failed, setFailed] = useState(!src);
+
+  /* chuỗi nguồn dự phòng: hardsub (có lời) → media gốc, mỗi nguồn thử
+     no-cors trước rồi cors-mode */
+  const sources = React.useMemo(() => {
+    const list: { url: string; cors: boolean }[] = [];
+    for (const url of [karaVideo(kara), karaRawVideo(kara)]) {
+      if (url) {
+        list.push({ url, cors: false });
+        list.push({ url, cors: true });
+      }
+    }
+    return list;
+  }, [kara]);
+
+  const [attempt, setAttempt] = useState(0);
+  const current = sources[attempt];
+  const dead = !current;
 
   useEffect(() => {
     const v = vidRef.current;
     if (!v) return;
-    if (active && !failed) {
+    if (active && !dead) {
       v.play().catch(() => undefined);
     } else {
       v.pause();
     }
-  }, [active, failed, mode]);
+  }, [active, dead, attempt]);
 
   /* React chỉ set thuộc tính muted lúc mount, không cập nhật khi prop đổi —
      phải đồng bộ thủ công qua ref, không thì bấm loa không bao giờ có tiếng. */
   useEffect(() => {
     const v = vidRef.current;
     if (v) v.muted = muted;
-  }, [muted, mode]);
+  }, [muted, attempt]);
 
   const togglePlay = () => {
     const v = vidRef.current;
-    if (!v || failed) return;
+    if (!v || dead) return;
     if (v.paused) {
       // bấm phát là thao tác rõ ràng của người dùng → bật tiếng luôn
       if (muted) onToggleMute();
@@ -135,14 +152,14 @@ function KaraVideo({
       <PosterLayer src={poster} alt="" blur />
       {/* video 16:9 luôn giữ đúng tỷ lệ, căn giữa */}
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="relative aspect-video w-full max-w-[min(100%,calc(100dvh_*_16/9))]">
+        <div className="relative aspect-video w-full max-w-[calc(100dvh_*_16/9)]">
           <PosterLayer src={poster} alt={karaTitle(kara)} />
-          {src && !failed && mode !== 'dead' && (
+          {current && (
             <video
-              key={mode}
+              key={attempt}
               ref={vidRef}
-              src={src}
-              crossOrigin={mode === 'cors' ? 'anonymous' : undefined}
+              src={current.url}
+              crossOrigin={current.cors ? 'anonymous' : undefined}
               muted={muted}
               loop
               playsInline
@@ -150,18 +167,12 @@ function KaraVideo({
               onClick={togglePlay}
               onPlay={() => setPlaying(true)}
               onPause={() => setPlaying(false)}
-              onError={() => {
-                if (mode === 'cors') setMode('plain');
-                else {
-                  setMode('dead');
-                  setFailed(true);
-                }
-              }}
+              onError={() => setAttempt((a) => a + 1)}
               className="absolute inset-0 h-full w-full cursor-pointer object-contain"
             />
           )}
           {/* nút phát lớn ở giữa */}
-          {src && !failed && (
+          {!dead && (
             <button
               type="button"
               onClick={togglePlay}
@@ -177,9 +188,18 @@ function KaraVideo({
               )}
             </button>
           )}
-          {failed && (
-            <div className="absolute left-1/2 top-[calc(50%+56px)] z-10 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/12 bg-black/55 px-3.5 py-2 text-[11px] text-white/75 backdrop-blur">
-              <VideoOff size={13} /> Video không phát được
+          {dead && (
+            <div className="absolute left-1/2 top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-3">
+              <div className="flex items-center gap-2 rounded-full border border-white/12 bg-black/55 px-4 py-2.5 text-[12px] text-white/80 backdrop-blur">
+                <VideoOff size={15} /> Không phát được video này
+              </div>
+              <button
+                type="button"
+                onClick={() => setAttempt(0)}
+                className="flex h-10 items-center gap-2 rounded-full bg-[#c6f432] px-4 text-[12px] font-semibold text-[#111211] transition-transform hover:scale-105"
+              >
+                <RefreshCw size={14} /> Thử lại
+              </button>
             </div>
           )}
         </div>

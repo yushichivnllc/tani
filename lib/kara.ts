@@ -84,6 +84,11 @@ export function karaVideo(k: Kara): string {
     : '';
 }
 
+/** Video gốc (chưa đính phụ đề) — dự phòng khi hardsub lỗi/404. */
+export function karaRawVideo(k: Kara): string {
+  return k.mediafile ? `https://kara.moe/downloads/medias/${k.mediafile}` : '';
+}
+
 export function karaPage(k: Kara): string {
   return `https://kara.moe/kara/${k.kid}`;
 }
