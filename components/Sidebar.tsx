@@ -68,11 +68,11 @@ export const Sidebar = () => {
         <button
           onClick={toggleTheme}
           title={theme === 'dark' ? 'Chế độ sáng' : 'Chế độ đêm'}
-          className="w-11 h-11 rounded-full bg-white shadow-[0_10px_24px_rgba(0,0,0,0.14)] flex items-center justify-center text-[var(--terminal-ink)] hover:-translate-y-0.5 transition-transform cursor-pointer"
+          className="w-11 h-11 rounded-full bg-[var(--terminal-panel)] shadow-[0_10px_24px_rgba(0,0,0,0.14)] flex items-center justify-center text-[var(--terminal-ink)] hover:-translate-y-0.5 transition-transform cursor-pointer"
         >
           {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
         </button>
-        <button onClick={() => openSidePanel('fav')} className="w-11 h-11 rounded-full overflow-hidden shadow-[0_10px_24px_rgba(0,0,0,0.14)] bg-white flex items-center justify-center text-[var(--terminal-ink-muted)] cursor-pointer hover:-translate-y-0.5 transition-transform">
+        <button onClick={() => openSidePanel('fav')} className="w-11 h-11 rounded-full overflow-hidden shadow-[0_10px_24px_rgba(0,0,0,0.14)] bg-[var(--terminal-panel)] flex items-center justify-center text-[var(--terminal-ink-muted)] cursor-pointer hover:-translate-y-0.5 transition-transform">
           {userProfile?.avatar ? <img src={userProfile.avatar} alt="Avatar" className="w-full h-full object-cover" /> : <User size={19} />}
         </button>
       </div>

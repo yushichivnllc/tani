@@ -135,7 +135,7 @@ export const WatchPartyPanel = () => {
 
                 <button
                   onClick={handleCreateRoom}
-                  className={`${baseBtn} w-full bg-[var(--terminal-green)] text-[#111211] hover:bg-[var(--terminal-cyan)] hover:text-[#111211]`}
+                  className={`${baseBtn} w-full bg-[var(--terminal-green)] text-[#111211] hover:bg-[var(--terminal-cyan)] hover:text-[var(--terminal-ink)]`}
                 >
                   <span className="relative z-10 flex items-center justify-center gap-2"><Sparkles size={18} /> TẠO RẠP CỦA RIÊNG MÌNH</span>
                 </button>

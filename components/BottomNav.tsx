@@ -22,7 +22,7 @@ export const BottomNav = () => {
   ];
 
   return (
-    <div className="fixed bottom-5 left-1/2 -translate-x-1/2 w-[92%] max-w-[440px] h-[76px] bg-white shadow-[0_18px_44px_rgba(0,0,0,0.14)] z-[900] flex items-center justify-between px-4 md:hidden rounded-full">
+    <div className="fixed bottom-5 left-1/2 -translate-x-1/2 w-[92%] max-w-[440px] h-[76px] bg-[var(--terminal-panel)] border border-[var(--terminal-border)] shadow-[0_18px_44px_rgba(0,0,0,0.14)] z-[900] flex items-center justify-between px-4 md:hidden rounded-full">
       {navItems.map((item) => {
         const Icon = item.icon;
         const isActive = pathname === item.path || (item.path !== '/' && pathname.startsWith(item.path));
@@ -38,12 +38,12 @@ export const BottomNav = () => {
               className={`w-[46px] h-[46px] rounded-full flex items-center justify-center transition-all duration-300 ${
                 isActive
                   ? 'bg-[#c6f432] shadow-[0_10px_22px_rgba(198,244,50,0.5)] scale-105'
-                  : 'bg-[#efefea] group-hover:bg-[#e4e4dd] group-hover:scale-105'
+                  : 'bg-[var(--terminal-bg-2)] group-hover:bg-[var(--terminal-panel-2)] group-hover:scale-105'
               }`}
             >
-              <Icon size={20} strokeWidth={isActive ? 2.6 : 2.1} className={isActive ? 'text-[#111211]' : 'text-[#8a8a84] group-hover:text-[#111211]'} />
+              <Icon size={20} strokeWidth={isActive ? 2.6 : 2.1} className={isActive ? 'text-[#111211]' : 'text-[var(--terminal-ink-muted)] group-hover:text-[var(--terminal-ink)]'} />
             </span>
-            <span className={`text-[9px] font-semibold tracking-wide ${isActive ? 'text-[#111211]' : 'text-[#8a8a84]'}`}>
+            <span className={`text-[9px] font-semibold tracking-wide ${isActive ? 'text-[var(--terminal-ink)]' : 'text-[var(--terminal-ink-muted)]'}`}>
               {item.label}
             </span>
           </Link>

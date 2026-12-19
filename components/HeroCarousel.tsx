@@ -71,7 +71,7 @@ export const HeroCarousel = () => {
   return (
     <section className="relative w-full flex flex-col">
       {/* Banner tối — khối "Book a ride" đặc trưng */}
-      <div className="relative overflow-hidden rounded-[28px] bg-[#171716] px-8 py-10 md:px-14 md:py-14 shadow-[0_24px_60px_rgba(0,0,0,0.28)]">
+      <div className="relative overflow-hidden rounded-[32px] bg-[#171716] border border-white/10 px-8 py-10 md:px-14 md:py-14 shadow-[0_24px_60px_rgba(0,0,0,0.28)]">
         {/* trang trí lime tối giản */}
         <div className="absolute right-[-60px] top-[-60px] w-[280px] h-[280px] rounded-full border-[3px] border-[#c6f432]/25"></div>
         <div className="absolute right-[72px] top-[64px] w-2.5 h-2.5 rounded-full bg-[#c6f432] shadow-[0_0_18px_rgba(198,244,50,0.8)]"></div>
@@ -118,21 +118,21 @@ export const HeroCarousel = () => {
       {/* Đầu mục + nút trượt */}
       <div className="flex items-end justify-between mt-10 mb-4 px-1">
         <div>
-          <h2 className="pixel-title text-[1.55rem] md:text-[1.95rem] leading-none">Danh sách đề cử</h2>
-          <p className="text-[0.9rem] text-[#8a8a84] font-semibold mt-1.5">Kéo ngang để xem thêm nhiều phim hay</p>
+          <h2 className="pixel-title text-[1.55rem] md:text-[1.95rem] leading-none flex items-center gap-2.5"><span className="w-2.5 h-2.5 rounded-[4px] bg-[#c6f432] shadow-[0_0_12px_rgba(198,244,50,0.7)] inline-block"></span>Danh sách đề cử</h2>
+          <p className="text-[0.9rem] text-[var(--terminal-ink-muted)] font-semibold mt-1.5">Kéo ngang để xem thêm nhiều phim hay</p>
         </div>
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => scroll('left')}
-            className={`w-10 h-10 rounded-full bg-white shadow-[0_10px_24px_rgba(0,0,0,0.14)] flex items-center justify-center transition-all hover:-translate-y-0.5 cursor-pointer ${canScrollLeft ? 'opacity-100' : 'opacity-35 pointer-events-none'}`}
+            className={`w-10 h-10 rounded-full bg-[var(--terminal-panel)] shadow-[0_10px_24px_rgba(0,0,0,0.14)] flex items-center justify-center transition-all hover:-translate-y-0.5 cursor-pointer ${canScrollLeft ? 'opacity-100' : 'opacity-35 pointer-events-none'}`}
           >
-            <ChevronLeft className="w-5 h-5 text-[#111211]" />
+            <ChevronLeft className="w-5 h-5 text-[var(--terminal-ink)]" />
           </button>
           <button
             onClick={() => scroll('right')}
-            className={`w-10 h-10 rounded-full bg-white shadow-[0_10px_24px_rgba(0,0,0,0.14)] flex items-center justify-center transition-all hover:-translate-y-0.5 cursor-pointer ${canScrollRight ? 'opacity-100' : 'opacity-35 pointer-events-none'}`}
+            className={`w-10 h-10 rounded-full bg-[var(--terminal-panel)] shadow-[0_10px_24px_rgba(0,0,0,0.14)] flex items-center justify-center transition-all hover:-translate-y-0.5 cursor-pointer ${canScrollRight ? 'opacity-100' : 'opacity-35 pointer-events-none'}`}
           >
-            <ChevronRight className="w-5 h-5 text-[#111211]" />
+            <ChevronRight className="w-5 h-5 text-[var(--terminal-ink)]" />
           </button>
         </div>
       </div>

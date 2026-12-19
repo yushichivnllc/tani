@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { PlayCircle, Heart, Download, Share2, Star, Clock, MonitorPlay, Cast, Play, Pause, Volume2, VolumeX, Maximize, Minimize, Settings, Subtitles, SkipForward, Users, RotateCcw, RotateCw, Check, Shield, ShieldAlert, AlertTriangle, RefreshCw, Calendar, Globe, Layers, X } from 'lucide-react';
+import { PlayCircle, Heart, Download, Share2, Star, Clock, MonitorPlay, Cast, Play, Pause, Volume2, VolumeX, Maximize, Minimize, Settings, Subtitles, SkipForward, Users, RotateCcw, RotateCw, Check, AlertTriangle, RefreshCw, Calendar, Globe, Layers } from 'lucide-react';
 import { useAppContext } from '@/lib/store';
 import { fetchMovieDetails, resolveImage, FALLBACK_POSTER, type Server } from '@/lib/api';
-import { adGuardedHlsConfig, cleanPlaylist, subscribeAdBlockStats, resetAdBlockStats, isAdUrl, type AdBlockStats } from '@/lib/hlsAdBlock';
+ import { adGuardedHlsConfig, cleanPlaylist, isAdUrl } from '@/lib/hlsAdBlock';
 import Hls from 'hls.js';
 
 const EP_CHUNK_SIZE = 100;
@@ -24,9 +24,7 @@ export const HeroPlayer = () => {
  const [isAutoPlay, setIsAutoPlay] = useState(true);
  const [isShareCopied, setIsShareCopied] = useState(false);
  const [isExpanded, setIsExpanded] = useState(false);
- const [adStats, setAdStats] = useState<AdBlockStats>({ blockedStreams: 0, blockedSegments: 0, blockedRequests: 0 });
- const [adToast, setAdToast] = useState(false);
- const adToastShownRef = useRef(false);
+
 
  const handleShare = () => {
  const url = window.location.href;
@@ -184,19 +182,6 @@ export const HeroPlayer = () => {
  });
  }, [setVideoSyncCallback]);
 
- // Anti-Ads stats subscription (per-episode)
- useEffect(() => {
- const unsub = subscribeAdBlockStats((s) => {
- setAdStats(s);
- if (s.blockedStreams > 0 && !adToastShownRef.current) {
- adToastShownRef.current = true;
- setAdToast(true);
- setTimeout(() => setAdToast(false), 5000);
- }
- });
- return unsub;
- }, [activeEpisode]);
-
  useEffect(() => {
  const loadMovie = async () => {
  if (!currentMovieSlug) return;
@@ -299,9 +284,6 @@ export const HeroPlayer = () => {
  setIsBuffering(true);
  setSubtitleTracks([]);
  setCurrentSubtitleIdx(-1);
- // Anti-Ads: thống kê riêng cho từng tập phim
- adToastShownRef.current = false;
- resetAdBlockStats();
 
  if (Hls.isSupported()) {
  hls = new Hls({ maxBufferLength: 30, maxMaxBufferLength: 60, ...adGuardedHlsConfig(Hls) });
@@ -925,27 +907,9 @@ export const HeroPlayer = () => {
  </div>
  )}
 
- {/* Anti-Ads badge — trạng thái bảo vệ / số luồng QC đã chặn */}
- <div className={`absolute top-4 left-4 z-40 flex items-center gap-2 px-3.5 py-2 rounded-[12px] border font-mono font-black text-[0.72rem]  backdrop-blur-md transition-all duration-500 pointer-events-none ${adStats.blockedStreams > 0 ? 'bg-[var(--terminal-green)] text-[#111211] border-[var(--terminal-green)] shadow-[0_0_24px_rgba(198,244,50,0.35)]' : 'bg-[var(--terminal-panel)]/85 text-[#111211] border-[var(--terminal-border)]'}`}>
- {adStats.blockedStreams > 0 ? <ShieldAlert size={15} /> : <Shield size={15} />}
- {adStats.blockedStreams > 0
- ? `Đã chặn ${adStats.blockedStreams} quảng cáo`
- : 'Anti-Ads · Đang bảo vệ'}
- </div>
-
- {/* Anti-Ads toast khi vừa chặn được quảng cáo */}
- {adToast && (
- <div className="absolute top-16 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-5 py-3 rounded-[14px] bg-[var(--terminal-panel)] border border-[var(--terminal-green)] shadow-[0_0_30px_rgba(198,244,50,0.3)] font-mono font-black text-[0.82rem] text-[#111211]  animate-in slide-in-from-top-4 fade-in duration-300 pointer-events-none">
- <ShieldAlert size={18} />
- Đã chặn {adStats.blockedStreams} luồng quảng cáo trong luồng phát
- <button className="pointer-events-auto text-[var(--terminal-muted)] hover:text-[var(--terminal-ink)] transition-colors" onClick={() => setAdToast(false)}>
- <X size={16} />
- </button>
- </div>
- )}
  </div>
  
- <div className="relative z-[20] mx-auto w-full max-w-[100%] md:max-w-[95%] xl:max-w-full mt-0 md:mt-6 pt-6 md:pt-8 px-5 md:px-10 pb-8 bg-[var(--terminal-panel)] border-2 border-white rounded-[var(--terminal-radius)] shadow-[0_18px_60px_rgba(0,0,0,0.15)] flex flex-col gap-4 md:gap-5 items-center md:items-start transition-all">
+ <div className="relative z-[20] mx-auto w-full max-w-[100%] md:max-w-[95%] xl:max-w-full mt-0 md:mt-6 pt-6 md:pt-8 px-5 md:px-10 pb-8 bg-[var(--terminal-panel)] rounded-[var(--terminal-radius)] border border-[var(--terminal-border)] shadow-[0_18px_60px_rgba(0,0,0,0.15)] flex flex-col gap-4 md:gap-5 items-center md:items-start transition-all">
  
  {/* Kẹp giấy sticker (trang trí) */}
  <div className="w-12 h-2 bg-[var(--terminal-border)] rounded-[6px] mb-1 md:hidden"></div>
@@ -956,7 +920,7 @@ export const HeroPlayer = () => {
  {isLoading ? (
  <div className="w-[80%] md:w-[400px] h-10 bg-[var(--terminal-border-soft)] border border-[var(--terminal-border)] rounded-[8px] animate-pulse"></div>
  ) : (movieData?.name || 'Chọn một bộ phim')}
- {movieData?.quality && <span className="text-[0.72rem] md:text-[0.8rem] px-3 py-1 rounded-full font-bold bg-white text-[var(--terminal-ink)] shadow-[0_6px_16px_rgba(0,0,0,0.10)]">{movieData.quality}</span>}
+ {movieData?.quality && <span className="text-[0.72rem] md:text-[0.8rem] px-3 py-1 rounded-full font-bold bg-[var(--terminal-panel-2)] text-[var(--terminal-ink)] shadow-[0_6px_16px_rgba(0,0,0,0.10)]">{movieData.quality}</span>}
  </h1>
  <p className="text-[var(--terminal-muted)] mt-1 md:mt-2 text-sm md:text-base font-mono font-bold tracking-wide">
  {movieData?.origin_name || 'Let there be carnage'}
@@ -967,19 +931,19 @@ export const HeroPlayer = () => {
  <div className="flex flex-col md:flex-row items-center justify-between w-full mt-1 gap-3 md:gap-4">
  <div className="flex gap-2 md:gap-2.5 flex-wrap justify-center md:justify-start">
  {movieData?.year ? (
- <span className="bg-white text-[var(--terminal-ink)] px-3.5 md:px-4 py-1.5 md:py-2 rounded-full text-[0.78rem] md:text-[0.85rem] font-bold shadow-[0_6px_16px_rgba(0,0,0,0.10)] flex items-center gap-1.5"><Calendar size={13} /> {movieData.year}</span>
+ <span className="bg-[var(--terminal-panel-2)] text-[var(--terminal-ink)] px-3.5 md:px-4 py-1.5 md:py-2 rounded-full text-[0.78rem] md:text-[0.85rem] font-bold shadow-[0_6px_16px_rgba(0,0,0,0.10)] flex items-center gap-1.5"><Calendar size={13} /> {movieData.year}</span>
  ) : null}
  {movieData?.time ? (
- <span className="bg-white text-[var(--terminal-ink)] px-3.5 md:px-4 py-1.5 md:py-2 rounded-full text-[0.78rem] md:text-[0.85rem] font-bold shadow-[0_6px_16px_rgba(0,0,0,0.10)] flex items-center gap-1.5"><Clock size={13} /> {movieData.time}</span>
+ <span className="bg-[var(--terminal-panel-2)] text-[var(--terminal-ink)] px-3.5 md:px-4 py-1.5 md:py-2 rounded-full text-[0.78rem] md:text-[0.85rem] font-bold shadow-[0_6px_16px_rgba(0,0,0,0.10)] flex items-center gap-1.5"><Clock size={13} /> {movieData.time}</span>
  ) : null}
  {(movieData?.category || []).slice(0, 2).map((c: any) => (
- <span key={c.slug || c.name} className="bg-white text-[var(--terminal-ink)] px-3.5 md:px-4 py-1.5 md:py-2 rounded-full text-[0.78rem] md:text-[0.85rem] font-bold shadow-[0_6px_16px_rgba(0,0,0,0.10)] flex items-center gap-1.5"><Layers size={13} /> {c.name}</span>
+ <span key={c.slug || c.name} className="bg-[var(--terminal-panel-2)] text-[var(--terminal-ink)] px-3.5 md:px-4 py-1.5 md:py-2 rounded-full text-[0.78rem] md:text-[0.85rem] font-bold shadow-[0_6px_16px_rgba(0,0,0,0.10)] flex items-center gap-1.5"><Layers size={13} /> {c.name}</span>
  ))}
  {movieData?.country?.[0]?.name ? (
- <span className="bg-white text-[var(--terminal-ink)] px-3.5 md:px-4 py-1.5 md:py-2 rounded-full text-[0.78rem] md:text-[0.85rem] font-bold shadow-[0_6px_16px_rgba(0,0,0,0.10)] flex items-center gap-1.5"><Globe size={13} /> {movieData.country[0].name}</span>
+ <span className="bg-[var(--terminal-panel-2)] text-[var(--terminal-ink)] px-3.5 md:px-4 py-1.5 md:py-2 rounded-full text-[0.78rem] md:text-[0.85rem] font-bold shadow-[0_6px_16px_rgba(0,0,0,0.10)] flex items-center gap-1.5"><Globe size={13} /> {movieData.country[0].name}</span>
  ) : null}
- <span className="bg-white text-[var(--terminal-ink)] px-3.5 md:px-4 py-1.5 md:py-2 rounded-full text-[0.78rem] md:text-[0.85rem] font-bold shadow-[0_6px_16px_rgba(0,0,0,0.10)] flex items-center gap-1.5">
- <Star size={14} className="fill-[#111211] text-[#111211]" />
+ <span className="bg-[var(--terminal-panel-2)] text-[var(--terminal-ink)] px-3.5 md:px-4 py-1.5 md:py-2 rounded-full text-[0.78rem] md:text-[0.85rem] font-bold shadow-[0_6px_16px_rgba(0,0,0,0.10)] flex items-center gap-1.5">
+ <Star size={14} className="fill-[#111211] text-[var(--terminal-ink)]" />
  {(movieData?.tmdb?.vote_average || movieData?.imdb?.vote_average)
  ? Number(movieData?.tmdb?.vote_average || movieData?.imdb?.vote_average).toFixed(1)
  : '—'}
@@ -992,12 +956,12 @@ export const HeroPlayer = () => {
  {isShareCopied ? <Check size={20} className="font-bold" /> : <Share2 size={20} className="font-bold" />}
  </button>
  {isShareCopied && (
- <span className="absolute -top-10 left-1/2 -translate-x-1/2 bg-[var(--terminal-panel)] text-[#111211] px-3 py-1.5 text-[0.75rem] font-black font-mono whitespace-nowrap border border-[var(--terminal-border-strong)] shadow-[0_0_16px_rgba(198,244,50,0.18)] z-50 ">
+ <span className="absolute -top-10 left-1/2 -translate-x-1/2 bg-[var(--terminal-panel)] text-[var(--terminal-ink)] px-3 py-1.5 text-[0.75rem] font-black font-mono whitespace-nowrap border border-[var(--terminal-border-strong)] shadow-[0_0_16px_rgba(198,244,50,0.18)] z-50 ">
  Đã copy link
  </span>
  )}
  </div>
- <button className={`w-10 h-10 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:bg-[var(--terminal-green)] hover:text-[#111211] flex items-center justify-center transition-all rounded-[14px] ${isLiked ? 'text-[#111211]' : 'text-[var(--terminal-ink)]'}`} onClick={() => movieData && toggleFavorite(movieData)}>
+ <button className={`w-10 h-10 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:bg-[var(--terminal-green)] hover:text-[#111211] flex items-center justify-center transition-all rounded-[14px] ${isLiked ? 'text-[var(--terminal-ink)]' : 'text-[var(--terminal-ink)]'}`} onClick={() => movieData && toggleFavorite(movieData)}>
  <Heart size={20} className={isLiked ? 'fill-current' : 'font-bold'} />
  </button>
  </div>
@@ -1005,7 +969,7 @@ export const HeroPlayer = () => {
  
  {/* Story Line */}
  <div className="w-full text-left mt-2">
-<h2 className="text-[#111211] font-black font-mono text-[1.2rem] mb-2">Nội dung</h2>
+<h2 className="text-[var(--terminal-ink)] font-black font-mono text-[1.2rem] mb-2">Nội dung</h2>
 <p className="text-[var(--terminal-muted)] font-mono font-bold text-[0.95rem] leading-[1.6]">
  {isLoading ? (
  <span className="block w-full h-16 bg-[var(--terminal-border-soft)] border border-[var(--terminal-border)] animate-pulse rounded-[10px]"></span>
@@ -1019,7 +983,7 @@ export const HeroPlayer = () => {
  {movieData?.content && (movieData.content.replace(/<[^>]*>?/gm, '').trim().length > 180) && (
  <button
  onClick={() => setIsExpanded(v => !v)}
- className="text-[#111211] font-black underline cursor-pointer hover:bg-[var(--terminal-border-soft)] hover:text-[var(--terminal-ink)] px-1"
+ className="text-[var(--terminal-ink)] font-black underline cursor-pointer hover:bg-[var(--terminal-border-soft)] hover:text-[var(--terminal-ink)] px-1"
  >
  {isExpanded ? 'Thu gọn' : 'Xem thêm'}
  </button>
@@ -1037,7 +1001,7 @@ export const HeroPlayer = () => {
  <div className="flex w-full gap-3">
  <button className="flex-[2] flex items-center justify-center gap-2 px-6 py-3.5 md:py-4 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] rounded-[14px] font-black font-mono  border border-[var(--terminal-border-strong)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:shadow-[0_0_24px_rgba(198,244,50,0.12)] hover:bg-[var(--terminal-green)] hover:text-[#111211] transition-all text-[0.9rem] md:text-[1rem] relative" onClick={() => setIsWatchPartyOpen(true)}>
  {unreadCount > 0 && (
- <span className="absolute -top-2 -right-2 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] text-[#111211] text-[10px] font-black w-6 h-6 rounded-[10px] flex items-center justify-center shadow-[0_0_12px_rgba(198,244,50,0.18)] animate-bounce z-10">
+ <span className="absolute -top-2 -right-2 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] text-[10px] font-black w-6 h-6 rounded-[10px] flex items-center justify-center shadow-[0_0_12px_rgba(198,244,50,0.18)] animate-bounce z-10">
  {unreadCount}
  </span>
  )}
@@ -1047,7 +1011,7 @@ export const HeroPlayer = () => {
 {isDownloading ? (
 <>
 <div className="absolute inset-0 bg-[rgba(198,244,50,0.15)] origin-left transition-transform duration-300" style={{ transform: `scaleX(${downloadProgress / 100})` }}></div>
-<span className="relative z-10 whitespace-nowrap text-[0.85rem] group-hover:text-[#111211] transition-colors">Đang tải {downloadProgress}%</span>
+<span className="relative z-10 whitespace-nowrap text-[0.85rem] group-hover:text-[var(--terminal-ink)] transition-colors">Đang tải {downloadProgress}%</span>
 </>
 ) : (
 <Download size={20} className="font-bold relative z-10" />
@@ -1115,7 +1079,7 @@ export const HeroPlayer = () => {
  return (
  <button 
  key={`${ep.slug}-${realIdx}`}
- className={`px-1 py-3 rounded-full text-[0.88rem] font-bold transition-all block text-center whitespace-nowrap overflow-hidden text-ellipsis w-full ${isActive ? 'bg-[var(--terminal-green)] text-[#111211] border-[var(--terminal-border-strong)] shadow-[0_0_16px_rgba(198,244,50,0.12)] -translate-y-[1px]' : 'bg-white text-[var(--terminal-ink)] shadow-[0_4px_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:shadow-[0_10px_22px_rgba(198,244,50,0.16)] hover:bg-[#c6f432] hover:text-[#111211]'}`}
+ className={`px-1 py-3 rounded-full text-[0.88rem] font-bold transition-all block text-center whitespace-nowrap overflow-hidden text-ellipsis w-full ${isActive ? 'bg-[var(--terminal-green)] text-[#111211] border-[var(--terminal-border-strong)] shadow-[0_0_16px_rgba(198,244,50,0.12)] -translate-y-[1px]' : 'bg-[var(--terminal-panel-2)] text-[var(--terminal-ink)] shadow-[0_4px_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:shadow-[0_10px_22px_rgba(198,244,50,0.16)] hover:bg-[#c6f432] hover:text-[#111211]'}`}
  title={ep.name}
  onClick={() => handleSelectEpisode(realIdx)}
  >

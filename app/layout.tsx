@@ -4,7 +4,7 @@ import { Providers } from '@/components/Providers';
 
 export const metadata: Metadata = {
  title: 'T-ANIME | Xem phim online miễn phí · KKPhim',
- description: 'Xem phim, anime, chiếu rạp trực tuyến miễn phí — Nguồn dữ liệu KKPhim (kkphim.com), phát HLS mượt với Anti-Ads chặn quảng cáo trong luồng m3u8.',
+  description: 'Xem phim, anime, chiếu rạp trực tuyến miễn phí — Nguồn dữ liệu KKPhim (kkphim.com), phát HLS mượt, không quảng cáo.',
 };
 
 export default function RootLayout({children}: {children: React.ReactNode}) {

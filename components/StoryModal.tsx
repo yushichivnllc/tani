@@ -152,7 +152,7 @@ export const StoryModal = () => {
                       className="flex items-center gap-2.5 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] border border-[var(--terminal-border-strong)] shadow-[0_4px_16px_rgba(0,0,0,0.10)] py-3 px-5 rounded-[14px] cursor-pointer transition-all font-bold hover:bg-[var(--terminal-green)] hover:text-[#111211] max-lg:flex-col max-lg:p-0 max-lg:border-0 max-lg:bg-transparent max-lg:gap-1.5 max-lg:shadow-none"
                       onClick={() => alert("Đã copy link phim vào khay nhớ tạm!")}
                     >
-                      <div className="max-lg:bg-[var(--terminal-panel)] max-lg:border max-lg:border-[var(--terminal-border)] max-lg:shadow-[0_4px_16px_rgba(0,0,0,0.10)] max-lg:rounded-[14px] max-lg:w-[52px] max-lg:h-[52px] max-lg:flex max-lg:items-center max-lg:justify-center max-lg:text-[var(--terminal-ink)] max-lg:transition-transform max-lg:hover:translate-y-[-2px] max-lg:hover:bg-[var(--terminal-green)] max-lg:hover:text-[#111211]">
+                      <div className="max-lg:bg-[var(--terminal-panel)] max-lg:border max-lg:border-[var(--terminal-border)] max-lg:shadow-[0_4px_16px_rgba(0,0,0,0.10)] max-lg:rounded-[14px] max-lg:w-[52px] max-lg:h-[52px] max-lg:flex max-lg:items-center max-lg:justify-center max-lg:text-[var(--terminal-ink)] max-lg:transition-transform max-lg:hover:translate-y-[-2px] max-lg:hover:bg-[var(--terminal-green)] max-lg:hover:text-[var(--terminal-ink)]">
                         <Share2 size={24} className="fill-current" />
                       </div>
                       <span className="max-lg:text-[0.8rem] max-lg:font-mono max-lg:font-bold max-lg:text-[var(--terminal-muted)]">[ CHIA SẺ ]</span>

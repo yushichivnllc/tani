@@ -73,7 +73,7 @@ export const ScanModal = () => {
                 <FileCode size={20} className="font-bold" /> Tải JSON
               </button>
               <button
-                className="w-full py-3.5 px-6 rounded-[14px] border border-[var(--terminal-border-strong)] bg-[var(--terminal-cyan)] text-white font-black font-mono  cursor-pointer transition-all flex items-center justify-center gap-2 hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgba(122,216,255,0.18)]"
+                className="w-full py-3.5 px-6 rounded-[14px] border border-[var(--terminal-border-strong)] bg-[var(--terminal-cyan)] text-[#111211] font-black font-mono  cursor-pointer transition-all flex items-center justify-center gap-2 hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgba(122,216,255,0.18)]"
                 onClick={() => startScan('csv')}
               >
                 <FileSpreadsheet size={20} className="font-bold" /> Tải CSV

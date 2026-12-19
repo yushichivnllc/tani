@@ -102,28 +102,28 @@ function ChatContent() {
             <div className="flex items-start justify-between gap-4 mb-6">
               <div>
                 <div className="pixel-badge mb-3">Community</div>
-                <h1 className="text-3xl md:text-5xl font-black tracking-[-0.06em] leading-none text-[#111211]">Chat chung</h1>
+                <h1 className="text-3xl md:text-5xl font-black tracking-[-0.06em] leading-none text-[var(--terminal-ink)]">Chat chung</h1>
               </div>
-              <div className="flex items-center gap-2 rounded-full border border-[#c6f432]/20 bg-[#f0f0ec] px-3 py-2 shadow-[0_0_20px_rgba(198,244,50,0.08)]">
-                <Sparkles className="text-[#111211]" size={16} />
-                <span className="text-sm font-bold tracking-[0.12em] text-[#111211]">Live</span>
+              <div className="flex items-center gap-2 rounded-full border border-[#c6f432]/20 bg-[var(--terminal-panel-2)] px-3 py-2 shadow-[0_0_20px_rgba(198,244,50,0.08)]">
+                <Sparkles className="text-[var(--terminal-ink)]" size={16} />
+                <span className="text-sm font-bold tracking-[0.12em] text-[var(--terminal-ink)]">Live</span>
               </div>
             </div>
 
             <div className="flex flex-col gap-4">
-              <div ref={scrollRef} className="min-h-[420px] max-h-[520px] overflow-y-auto rounded-[24px] border border-[#c6f432]/10 bg-white/90 p-4 md:p-5 shadow-[inset_0_0_24px_rgba(198,244,50,0.03)]">
+              <div ref={scrollRef} className="min-h-[420px] max-h-[520px] overflow-y-auto rounded-[24px] border border-[#c6f432]/10 bg-[var(--terminal-panel)]/90 p-4 md:p-5 shadow-[inset_0_0_24px_rgba(198,244,50,0.03)]">
                 {loading ? (
-                  <div className="flex h-full min-h-[320px] items-center justify-center text-[#8a8a84]">
-                    <Loader2 className="animate-spin mr-2 text-[#111211]" size={18} />
+                  <div className="flex h-full min-h-[320px] items-center justify-center text-[var(--terminal-ink-muted)]">
+                    <Loader2 className="animate-spin mr-2 text-[var(--terminal-ink)]" size={18} />
                     Đang tải tin nhắn...
                   </div>
                 ) : error ? (
                   <div className="flex h-full min-h-[320px] items-center justify-center text-red-300 font-medium">{error}</div>
                 ) : messages.length === 0 ? (
-                  <div className="flex h-full min-h-[320px] items-center justify-center text-center text-[#8a8a84]">
+                  <div className="flex h-full min-h-[320px] items-center justify-center text-center text-[var(--terminal-ink-muted)]">
                     <div>
-                      <MessageSquareText size={28} className="mx-auto mb-3 opacity-80 text-[#111211]" />
-                      <p className="font-semibold text-[#111211]">Chưa có tin nhắn nào.</p>
+                      <MessageSquareText size={28} className="mx-auto mb-3 opacity-80 text-[var(--terminal-ink)]" />
+                      <p className="font-semibold text-[var(--terminal-ink)]">Chưa có tin nhắn nào.</p>
                       <p className="text-sm mt-1">Hãy là người đầu tiên gửi lời chào.</p>
                     </div>
                   </div>
@@ -136,7 +136,7 @@ function ChatContent() {
                           <div className={`max-w-[80%] rounded-[22px] border px-4 py-3 ${
                             isMine
                               ? 'bg-[#c6f432] text-[#111211] border-[#c6f432]'
-                              : 'bg-[#f0f0ec] border-[#c6f432]/15 text-[#111211]'
+                              : 'bg-[var(--terminal-panel-2)] border-[#c6f432]/15 text-[var(--terminal-ink)]'
                           }`}>
                             <div className="mb-1 text-[11px] font-black tracking-[0.12em] opacity-80">
                               {msg.sender_name}
@@ -144,7 +144,7 @@ function ChatContent() {
                             <div className="whitespace-pre-wrap break-words text-[15px] leading-relaxed">
                               {msg.content}
                             </div>
-                            <div className={`mt-2 text-[10px] tracking-[0.1em] opacity-70 ${isMine ? 'text-white/70' : 'text-[#8a8a84]'}`}>
+                            <div className={`mt-2 text-[10px] tracking-[0.1em] opacity-70 ${isMine ? 'text-white/70' : 'text-[var(--terminal-ink-muted)]'}`}>
                               {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </div>
                           </div>
@@ -155,13 +155,13 @@ function ChatContent() {
                 )}
               </div>
 
-              <div className="flex items-end gap-3 rounded-[24px] border border-[#c6f432]/10 bg-white/90 p-3 md:p-4 shadow-[0_0_20px_rgba(198,244,50,0.05)]">
+              <div className="flex items-end gap-3 rounded-[24px] border border-[#c6f432]/10 bg-[var(--terminal-panel)]/90 p-3 md:p-4 shadow-[0_0_20px_rgba(198,244,50,0.05)]">
                 <textarea
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   rows={1}
                   placeholder="Nhắn gì đó cho cộng đồng..."
-                  className="flex-1 resize-none border-none bg-transparent px-2 py-2 text-[15px] text-[#111211] placeholder:text-[#8a8a84]/80 outline-none"
+                  className="flex-1 resize-none border-none bg-transparent px-2 py-2 text-[15px] text-[var(--terminal-ink)] placeholder:text-[var(--terminal-ink-muted)]/80 outline-none"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();
