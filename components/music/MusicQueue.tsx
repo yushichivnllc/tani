@@ -57,7 +57,7 @@ export const MusicQueue = () => {
             <div className="flex items-center justify-between p-5 border-b-2 border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)]">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(0,0,0,0.09)] flex items-center justify-center" style={{ background: accentColor }}>
-                  <ListMusic size={20} className="text-white" />
+                  <ListMusic size={20} className="text-[#111211]" />
                 </div>
                 <div>
                   <h2 className="font-black text-lg tracking-tight text-[var(--terminal-ink)]">Hàng Đợi</h2>
@@ -89,7 +89,7 @@ export const MusicQueue = () => {
               {queueTracks.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full gap-4 opacity-70">
                   <div className="p-4 border border-[var(--terminal-border-strong)] border-dashed bg-[var(--terminal-panel)]">
-                    <Music2 size={40} className="text-white" />
+                    <Music2 size={40} className="text-[#111211]" />
                   </div>
                   <div className="text-center text-[var(--terminal-ink)]">
                     <div className="font-black ">Hàng đợi trống</div>

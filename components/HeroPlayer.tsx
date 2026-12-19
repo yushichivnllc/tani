@@ -735,7 +735,7 @@ export const HeroPlayer = () => {
   {showSkipIntro && (
   <button 
   onClick={handleSkipIntro}
-  className="absolute bottom-24 right-5 z-40 bg-[var(--terminal-green)] text-[#111211] border border-[var(--terminal-border-strong)] px-5 py-2.5 rounded-[14px] font-bold font-mono transition-all shadow-[0_0_24px_rgba(198,244,50,0.18)] flex items-center gap-2 hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgba(198,244,50,0.22)] animate-in slide-in-from-right-8 fade-in "
+  className="absolute bottom-24 right-5 z-40 bg-[var(--terminal-green)] text-[#111211] border border-[var(--terminal-border-strong)] px-5 py-2.5 rounded-full font-bold transition-all shadow-[0_0_24px_rgba(198,244,50,0.18)] flex items-center gap-2 hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgba(198,244,50,0.22)] animate-in slide-in-from-right-8 fade-in "
   >
   <SkipForward size={18} className="fill-white" /> Bỏ qua mở đầu
   </button>
@@ -999,7 +999,7 @@ export const HeroPlayer = () => {
  <span className="btn-orb"><PlayCircle size={19} /></span> Xem ngay
  </button>
  <div className="flex w-full gap-3">
- <button className="flex-[2] flex items-center justify-center gap-2 px-6 py-3.5 md:py-4 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] rounded-[14px] font-black font-mono  border border-[var(--terminal-border-strong)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:shadow-[0_0_24px_rgba(198,244,50,0.12)] hover:bg-[var(--terminal-green)] hover:text-[#111211] transition-all text-[0.9rem] md:text-[1rem] relative" onClick={() => setIsWatchPartyOpen(true)}>
+ <button className="flex-[2] flex items-center justify-center gap-2 px-6 py-3.5 md:py-4 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] rounded-full font-bold border border-[var(--terminal-border-strong)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:shadow-[0_0_24px_rgba(198,244,50,0.12)] hover:bg-[var(--terminal-green)] hover:text-[#111211] transition-all text-[0.9rem] md:text-[1rem] relative" onClick={() => setIsWatchPartyOpen(true)}>
  {unreadCount > 0 && (
  <span className="absolute -top-2 -right-2 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] text-[10px] font-black w-6 h-6 rounded-[10px] flex items-center justify-center shadow-[0_0_12px_rgba(198,244,50,0.18)] animate-bounce z-10">
  {unreadCount}
@@ -1007,7 +1007,7 @@ export const HeroPlayer = () => {
  )}
  <Users size={20} className="font-bold" /> Xem chung
  </button>
-<button className="flex-1 flex items-center justify-center px-6 py-3.5 md:py-4 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] rounded-[14px] font-black font-mono border border-[var(--terminal-border-strong)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:shadow-[0_0_24px_rgba(198,244,50,0.12)] hover:bg-[var(--terminal-green)] hover:text-[#111211] transition-all relative overflow-hidden group" onClick={handleDownload} title="Tải Về" disabled={isDownloading}>
+<button className="flex-1 flex items-center justify-center px-6 py-3.5 md:py-4 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] rounded-full font-bold border border-[var(--terminal-border-strong)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:shadow-[0_0_24px_rgba(198,244,50,0.12)] hover:bg-[var(--terminal-green)] hover:text-[#111211] transition-all relative overflow-hidden group" onClick={handleDownload} title="Tải Về" disabled={isDownloading}>
 {isDownloading ? (
 <>
 <div className="absolute inset-0 bg-[rgba(198,244,50,0.15)] origin-left transition-transform duration-300" style={{ transform: `scaleX(${downloadProgress / 100})` }}></div>
@@ -1025,7 +1025,7 @@ export const HeroPlayer = () => {
  {/* Right: Episodes Panel */}
  <div className="w-full lg:w-[320px] xl:w-[360px] lg:sticky lg:top-[100px] lg:max-h-[calc(100vh-120px)] flex flex-col bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[var(--terminal-radius)] p-6 shadow-[0_18px_60px_rgba(0,0,0,0.15)] max-md:relative max-md:top-0 max-md:min-h-[350px] max-md:max-h-none">
  <div className="flex flex-col mb-6 gap-4">
- <div className="text-[1.4rem] font-black font-mono  text-[var(--terminal-green)] flex items-center gap-2.5">
+ <div className="text-[1.4rem] font-extrabold text-[var(--terminal-ink)] flex items-center gap-2.5"><span className="w-2.5 h-2.5 rounded-[4px] bg-[#c6f432] shadow-[0_0_12px_rgba(198,244,50,0.7)] inline-block"></span>
  <MonitorPlay size={24} className="font-bold" /> Chọn tập
  </div>
  {servers.length > 1 && (
@@ -1035,7 +1035,7 @@ export const HeroPlayer = () => {
  key={`${s.server_name}-${idx}`}
  onClick={() => handleSelectServer(idx)}
  title={`Chuyển sang server ${s.server_name}`}
- className={`px-3.5 py-2 rounded-[10px] border text-[0.75rem] font-black font-mono  transition-all flex items-center gap-1.5 ${idx === activeServerIdx ? 'bg-[var(--terminal-green)] text-[#111211] border-[var(--terminal-green)] shadow-[0_0_16px_rgba(198,244,50,0.18)]' : 'bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] border-[var(--terminal-border)] hover:border-[var(--terminal-border-strong)] hover:text-[var(--terminal-green)]'}`}
+ className={`px-4 py-2 rounded-full border text-[0.78rem] font-bold transition-all flex items-center gap-1.5 ${idx === activeServerIdx ? 'bg-[var(--terminal-green)] text-[#111211] border-[var(--terminal-green)] shadow-[0_0_16px_rgba(198,244,50,0.18)]' : 'bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] border-[var(--terminal-border)] hover:border-[var(--terminal-border-strong)] hover:text-[var(--terminal-ink)]'}`}
  >
  <Layers size={12} />
  {s.server_name}
@@ -1045,7 +1045,7 @@ export const HeroPlayer = () => {
  </div>
  )}
  <div className="flex gap-3 items-center w-full justify-between">
- <span className="text-[0.85rem] font-black font-mono bg-[var(--terminal-bg-2)] border border-[var(--terminal-border)] px-4 py-2.5 rounded-[10px] shadow-[0_0_12px_rgba(0,0,0,0.10)] text-[var(--terminal-ink)] whitespace-nowrap">
+ <span className="text-[0.85rem] font-semibold bg-[var(--terminal-bg-2)] border border-[var(--terminal-border)] px-5 py-2.5 rounded-full shadow-[0_0_12px_rgba(0,0,0,0.10)] text-[var(--terminal-ink)] whitespace-nowrap">
  {episodes.length} tập
  </span>
  <div className="flex items-center gap-2 ml-auto mr-2">

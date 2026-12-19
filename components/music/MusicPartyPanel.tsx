@@ -113,7 +113,7 @@ export const MusicPartyPanel = () => {
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(0,0,0,0.09)] flex items-center justify-center" style={{ background: accentColor }}>
-                    <Users size={20} className="text-white" />
+                    <Users size={20} className="text-[#111211]" />
                   </div>
                   <div>
                     <h2 className="font-black text-lg tracking-tight text-[var(--terminal-ink)]">🎵 Nghe Cùng Nhau</h2>
@@ -194,7 +194,7 @@ export const MusicPartyPanel = () => {
                 ) : (
                   <>
                     <div className="w-24 h-24 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_12px_36px_rgba(0,0,0,0.12)] flex items-center justify-center" style={{ background: accentColor }}>
-                      <Users size={48} className="text-white" />
+                      <Users size={48} className="text-[#111211]" />
                     </div>
                     <div className="text-center text-[var(--terminal-ink)]">
                       <h3 className="text-2xl font-black tracking-tight">Nghe Cùng Bạn Bè</h3>
@@ -205,7 +205,7 @@ export const MusicPartyPanel = () => {
 
                     <motion.button
                       onClick={handleCreate}
-                      className="w-full py-4 border border-[var(--terminal-border-strong)] font-black text-lg  shadow-[0_10px_30px_rgba(0,0,0,0.11)] flex items-center justify-center gap-2 text-[var(--terminal-ink)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(0,0,0,0.09)]"
+                      className="w-full py-4 border border-[var(--terminal-border-strong)] font-black text-lg  shadow-[0_10px_30px_rgba(0,0,0,0.11)] flex items-center justify-center gap-2 text-[#111211] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(0,0,0,0.09)]"
                       style={{ background: accentColor }}
                       whileTap={{ scale: 0.95 }}
                     >

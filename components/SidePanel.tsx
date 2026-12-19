@@ -35,7 +35,7 @@ export const SidePanel = () => {
         className={`fixed top-0 right-0 w-[400px] max-md:w-full h-screen bg-[var(--terminal-panel)] border-l border-[var(--terminal-border-strong)] z-[2001] transform transition-transform duration-400 flex flex-col shadow-[-8px_0_24px_rgba(0,0,0,0.15)] ${isSidePanelOpen ? 'translate-x-0' : 'translate-x-full'}`}
       >
         <div className="flex items-center justify-between p-6 md:p-8 border-b border-[var(--terminal-border)]">
-          <div className="text-[1.1rem] font-black text-[var(--terminal-green)] flex items-center gap-3 font-mono ">
+          <div className="text-[1.15rem] font-extrabold text-[var(--terminal-ink)] flex items-center gap-3"><span className="w-2.5 h-2.5 rounded-[4px] bg-[#c6f432] shadow-[0_0_12px_rgba(198,244,50,0.7)] inline-block"></span>
             {icon} {title}
           </div>
           <div

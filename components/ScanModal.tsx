@@ -58,7 +58,7 @@ export const ScanModal = () => {
   return (
     <div className="fixed inset-0 bg-[var(--terminal-bg-2)]/80 z-[3000] backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[var(--terminal-radius)] p-10 max-w-[500px] w-[90%] shadow-[0_18px_60px_rgba(0,0,0,0.15)] relative overflow-hidden">
-        <h3 className="text-[1.8rem] font-black font-mono  mb-6 text-[var(--terminal-green)] flex items-center gap-3">
+        <h3 className="text-[1.8rem] font-extrabold mb-6 text-[var(--terminal-ink)] flex items-center gap-3"><span className="w-3 h-3 rounded-[5px] bg-[#c6f432] shadow-[0_0_14px_rgba(198,244,50,0.7)] inline-block"></span>
           <Database size={28} className="fill-current" /> Quét dữ liệu
         </h3>
 
@@ -94,7 +94,7 @@ export const ScanModal = () => {
                 <div className="absolute -inset-1 opacity-40" style={{ backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(0,0,0,0.11) 4px, rgba(0,0,0,0.11) 8px)' }}></div>
               </div>
             </div>
-            <div className="text-[var(--terminal-green)] font-extrabold mb-2 text-[0.9rem]">{status}</div>
+            <div className="text-[var(--terminal-ink)] font-bold mb-2 text-[0.92rem]">{status}</div>
             <div className="text-[var(--terminal-muted)] font-mono font-bold text-[0.8rem] mb-8">[ ĐÃ QUÉT: {scannedCount} PHIM ]</div>
 
             <button

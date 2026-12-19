@@ -150,7 +150,7 @@ export const HeroCarousel = () => {
         {movies.map((movie, i) => (
           <div
             key={movie.slug}
-            className={`flex-shrink-0 w-[158px] md:w-[218px] group cursor-pointer rounded-[22px] p-2.5 transition-transform duration-300 hover:-translate-y-1.5 ${['tint-yellow', 'tint-pink', 'tint-lavender', 'tint-green', 'tint-sky', 'tint-orange'][i % 6]}`}
+            className={`flex-shrink-0 w-[158px] md:w-[218px] group cursor-pointer rounded-[22px] p-2.5 border border-[var(--terminal-border)] transition-transform duration-300 hover:-translate-y-1.5 ${['tint-yellow', 'tint-pink', 'tint-lavender', 'tint-green', 'tint-sky', 'tint-orange'][i % 6]}`}
             onClick={() => {
               setCurrentMovieSlug(movie.slug);
               window.scrollTo({ top: 0, behavior: 'smooth' });

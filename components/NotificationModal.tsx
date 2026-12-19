@@ -14,7 +14,7 @@ const ToggleRow = ({
     onClick={() => onToggle(keyName)}
   >
     <div>
-      <div className="text-[1.05rem] font-black font-mono  text-[var(--terminal-green)]">{label}</div>
+      <div className="text-[1.05rem] font-bold text-[var(--terminal-ink)]">{label}</div>
       <div className="text-[0.85rem] text-[var(--terminal-muted)] font-mono font-bold mt-1">{desc}</div>
     </div>
     <div
@@ -41,11 +41,11 @@ export const NotificationModal = () => {
       <div className="bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[var(--terminal-radius)] shadow-[0_18px_60px_rgba(0,0,0,0.15)] flex flex-col w-full max-w-[500px]">
         <div className="p-8 border-b border-[var(--terminal-border)] flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-[14px] border border-[var(--terminal-border)] bg-[var(--terminal-bg-2)] shadow-[0_4px_16px_rgba(0,0,0,0.10)] flex items-center justify-center text-[var(--terminal-green)]">
+            <div className="w-12 h-12 rounded-[14px] border border-[var(--terminal-border)] bg-[var(--terminal-bg-2)] shadow-[0_4px_16px_rgba(0,0,0,0.10)] flex items-center justify-center text-[var(--terminal-ink)]">
               <Bell size={24} />
             </div>
             <div>
-              <h2 className="text-[1.4rem] font-black font-mono  text-[var(--terminal-green)]">[ CÀI ĐẶT THÔNG BÁO ]</h2>
+              <h2 className="pixel-title text-[1.55rem] flex items-center gap-2.5"><span className="w-2.5 h-2.5 rounded-[4px] bg-[#c6f432] shadow-[0_0_12px_rgba(198,244,50,0.7)] inline-block"></span>Cài đặt thông báo</h2>
               <p className="text-[0.85rem] text-[var(--terminal-muted)] font-mono font-bold mt-1">[ Tùy chỉnh thông báo bạn muốn nhận ]</p>
             </div>
           </div>

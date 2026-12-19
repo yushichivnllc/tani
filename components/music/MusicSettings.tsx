@@ -252,7 +252,7 @@ export const MusicSettings = () => {
                           onClick={() => {
                             navigator.clipboard.writeText(editingTxt);
                           }}
-                          className="flex-1 py-3 border border-[var(--terminal-border-strong)] text-sm font-black  shadow-[0_6px_16px_rgba(0,0,0,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all text-white"
+                          className="flex-1 py-3 border border-[var(--terminal-border-strong)] text-sm font-black  shadow-[0_6px_16px_rgba(0,0,0,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all text-[#111211]"
                           style={{ background: accentColor }}
                           whileTap={{ scale: 0.97 }}
                         >

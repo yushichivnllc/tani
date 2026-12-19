@@ -76,7 +76,7 @@ color: view === v ? 'var(--terminal-bg-2)' : 'var(--terminal-ink)',
 
         <motion.button
           onClick={() => setIsAddTxtOpen(true)}
-          className="flex items-center justify-center gap-2 px-5 py-3 border border-[var(--terminal-border-strong)] text-white text-sm font-black  shadow-[0_6px_16px_rgba(0,0,0,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all shrink-0"
+          className="flex items-center justify-center gap-2 px-5 py-3 border border-[var(--terminal-border-strong)] text-[#111211] text-sm font-black  shadow-[0_6px_16px_rgba(0,0,0,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all shrink-0"
           style={{ background: accentColor }}
         >
           <Plus size={18} /> Thêm Nhạc
@@ -92,7 +92,7 @@ color: view === v ? 'var(--terminal-bg-2)' : 'var(--terminal-ink)',
       {filtered.length === 0 && (
         <div className="flex flex-col items-center justify-center py-20 gap-6 border border-[var(--terminal-border-strong)] border-dashed bg-[var(--terminal-panel)]">
           <div className="w-24 h-24 flex items-center justify-center border border-[var(--terminal-border-strong)] shadow-[0_10px_30px_rgba(0,0,0,0.11)]" style={{ background: accentColor }}>
-            <Music2 size={40} className="text-white" />
+            <Music2 size={40} className="text-[#111211]" />
           </div>
           <div className="text-center text-[var(--terminal-ink)]">
             <div className="font-black text-xl tracking-tight">
@@ -105,7 +105,7 @@ color: view === v ? 'var(--terminal-bg-2)' : 'var(--terminal-ink)',
           {!search && (
             <button
               onClick={() => setIsAddTxtOpen(true)}
-              className="flex items-center gap-2 px-6 py-3 border border-[var(--terminal-border-strong)] font-black  shadow-[0_10px_30px_rgba(0,0,0,0.11)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all text-white"
+              className="flex items-center gap-2 px-6 py-3 border border-[var(--terminal-border-strong)] font-black  shadow-[0_10px_30px_rgba(0,0,0,0.11)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all text-[#111211]"
               style={{ background: accentColor }}
             >
               <Plus size={18} /> Thêm Nhạc Ngay
@@ -130,7 +130,7 @@ color: view === v ? 'var(--terminal-bg-2)' : 'var(--terminal-ink)',
                 <img src={track.thumbnail} alt="" className="w-full h-full object-cover grayscale-[20%] contrast-125" />
                 <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all bg-black/40 backdrop-blur-sm">
                   <div className="w-16 h-16 rounded-full border border-[var(--terminal-border-strong)] flex items-center justify-center shadow-[0_10px_30px_rgba(0,0,0,0.11)]" style={{ background: accentColor }}>
-                    <Play size={28} fill="currentColor" className="text-white translate-x-[2px]" />
+                    <Play size={28} fill="currentColor" className="text-[#111211] translate-x-[2px]" />
                   </div>
                 </div>
                 {currentTrackId === track.id && isPlaying && (

@@ -247,7 +247,7 @@ export const CreatePlaylistModal = () => {
                 <motion.button
                   onClick={handleCreate}
                   disabled={!newName.trim()}
-                  className="flex-1 py-4 border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] font-black  shadow-[0_10px_30px_rgba(0,0,0,0.11)] disabled:opacity-50 disabled:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(0,0,0,0.09)] transition-all"
+                  className="flex-1 py-4 border border-[var(--terminal-border-strong)] text-[#111211] font-black  shadow-[0_10px_30px_rgba(0,0,0,0.11)] disabled:opacity-50 disabled:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(0,0,0,0.09)] transition-all"
                   style={{
                     background: newName.trim() ? accentColor : '#E5E5E5',
                   }}

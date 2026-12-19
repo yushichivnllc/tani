@@ -141,7 +141,7 @@ export const MusicPlayerBar = () => {
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center" style={{ background: accentColor }}>
-                  <Music2 size={20} className="text-white" />
+                  <Music2 size={20} className="text-[#111211]" />
                 </div>
               )}
             </motion.div>
@@ -161,7 +161,7 @@ export const MusicPlayerBar = () => {
             <button
               onClick={toggleShuffle}
               className={`p-2 border border-[var(--terminal-border-strong)] transition-all hidden md:flex items-center justify-center shadow-[0_6px_16px_rgba(0,0,0,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none
-                ${isShuffle ? 'text-[var(--terminal-ink)]' : 'bg-[var(--terminal-panel)] text-[var(--terminal-ink)]'}`}
+                ${isShuffle ? 'text-[#111211]' : 'bg-[var(--terminal-panel)] text-[var(--terminal-ink)]'}`}
               style={{ background: isShuffle ? accentColor : 'var(--terminal-panel)' }}
             >
               <Shuffle size={16} />
@@ -178,7 +178,7 @@ export const MusicPlayerBar = () => {
             {/* Play Button */}
             <motion.button
               onClick={togglePlay}
-              className="w-12 h-12 flex items-center justify-center border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] shadow-[0_6px_16px_rgba(0,0,0,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+              className="w-12 h-12 flex items-center justify-center border border-[var(--terminal-border-strong)] text-[#111211] shadow-[0_6px_16px_rgba(0,0,0,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
               style={{ background: accentColor }}
               whileTap={{ scale: 0.9 }}
             >
@@ -206,7 +206,7 @@ export const MusicPlayerBar = () => {
             <button
               onClick={toggleLoop}
               className={`p-2 border border-[var(--terminal-border-strong)] transition-all hidden md:flex items-center justify-center shadow-[0_6px_16px_rgba(0,0,0,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none
-                ${isLoop ? 'text-[var(--terminal-ink)]' : 'bg-[var(--terminal-panel)] text-[var(--terminal-ink)]'}`}
+                ${isLoop ? 'text-[#111211]' : 'bg-[var(--terminal-panel)] text-[var(--terminal-ink)]'}`}
               style={{ background: isLoop ? accentColor : 'var(--terminal-panel)' }}
             >
               {isLoop ? <Repeat1 size={16} /> : <Repeat size={16} />}

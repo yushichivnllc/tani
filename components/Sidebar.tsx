@@ -34,13 +34,14 @@ export const Sidebar = () => {
       <nav className="flex flex-col gap-4 items-center">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const isActive = item.id === 'home' ? pathname === '/' : pathname.startsWith(item.href.split('#')[0] || '/');
+          const base = item.href.split('#')[0] || '/';
+          const isActive = base === '/' ? pathname === '/' : pathname.startsWith(base);
           return (
             <Link key={item.id} href={item.href} className="flex flex-col items-center gap-1.5 group">
               <span className={`tile ${item.tile} w-[52px] h-[52px] ${isActive ? 'ring-2 ring-[#111211]/70 scale-105' : 'opacity-80 group-hover:opacity-100'}`}>
                 <Icon size={22} strokeWidth={2.4} />
               </span>
-              <span className="text-[10px] font-extrabold text-[var(--terminal-ink-muted)] tracking-wide">{item.label}</span>
+              <span className={`text-[10px] tracking-wide ${isActive ? 'font-extrabold text-[var(--terminal-ink)]' : 'font-bold text-[var(--terminal-ink-muted)]'}`}>{item.label}</span>
             </Link>
           );
         })}
