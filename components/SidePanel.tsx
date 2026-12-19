@@ -32,7 +32,7 @@ export const SidePanel = () => {
         onClick={closeSidePanel}
       ></div>
       <aside
-        className={`fixed top-0 right-0 w-[400px] max-md:w-full h-screen bg-[var(--terminal-panel)] border-l border-[var(--terminal-border-strong)] z-[2001] transform transition-transform duration-400 flex flex-col shadow-[-8px_0_24px_rgba(43,108,230,0.15)] ${isSidePanelOpen ? 'translate-x-0' : 'translate-x-full'}`}
+        className={`fixed top-0 right-0 w-[400px] max-md:w-full h-screen bg-[var(--terminal-panel)] border-l border-[var(--terminal-border-strong)] z-[2001] transform transition-transform duration-400 flex flex-col shadow-[-8px_0_24px_rgba(70,130,50,0.15)] ${isSidePanelOpen ? 'translate-x-0' : 'translate-x-full'}`}
       >
         <div className="flex items-center justify-between p-6 md:p-8 border-b border-[var(--terminal-border)]">
           <div className="text-[1.1rem] font-black text-[var(--terminal-green)] flex items-center gap-3 font-mono ">
@@ -66,7 +66,7 @@ export const SidePanel = () => {
             data.map((item, index) => (
               <div
                 key={`${item.slug}-${index}`}
-                className="flex gap-4 p-3 rounded-[18px] bg-[var(--terminal-bg-2)]/60 border border-[var(--terminal-border)] mb-4 transition-all cursor-pointer relative group hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(59,123,240,0.06)]"
+                className="flex gap-4 p-3 rounded-[18px] bg-[var(--terminal-bg-2)]/60 border border-[var(--terminal-border)] mb-4 transition-all cursor-pointer relative group hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(66,194,78,0.06)]"
                 onClick={() => handleItemClick(item.slug)}
               >
                 <div className="w-16 h-[90px] rounded-[14px] border border-[var(--terminal-border)] overflow-hidden shrink-0">

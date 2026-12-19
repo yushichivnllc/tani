@@ -167,7 +167,7 @@ export const AddTxtModal = () => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-            className="fixed inset-4 md:inset-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-[600px] md:max-h-[85vh] bg-[var(--terminal-bg-2)] border border-[var(--terminal-border-strong)] shadow-[0_14px_40px_rgba(43,108,230,0.13)] flex flex-col z-[3001]"
+            className="fixed inset-4 md:inset-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-[600px] md:max-h-[85vh] bg-[var(--terminal-bg-2)] border border-[var(--terminal-border-strong)] shadow-[0_14px_40px_rgba(70,130,50,0.13)] flex flex-col z-[3001]"
           >
             {/* Header */}
             <div className="flex items-center justify-between p-5 border-b border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)]">
@@ -177,7 +177,7 @@ export const AddTxtModal = () => {
               </div>
               <motion.button
                 onClick={handleClose}
-                className="p-2 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
+                className="p-2 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(70,130,50,0.09)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
                 whileTap={{ scale: 0.9 }}
               >
                 <X size={20} strokeWidth={3} />
@@ -193,7 +193,7 @@ export const AddTxtModal = () => {
                   className="flex-1 py-3 border border-[var(--terminal-border-strong)] text-sm font-black  transition-all"
                   style={{
                     background: mode === m ? accentColor : 'var(--terminal-panel)',
-                    boxShadow: mode === m ? 'none' : '0 6px 16px rgba(43,108,230,0.09)',
+                    boxShadow: mode === m ? 'none' : '0 6px 16px rgba(70,130,50,0.09)',
                     transform: mode === m ? 'translate(2px, 2px)' : 'none',
                     color: mode === m ? 'var(--terminal-bg-2)' : 'var(--terminal-ink)',
                   }}
@@ -227,7 +227,7 @@ export const AddTxtModal = () => {
                         inp.click();
                       }}
                     >
-                      <div className="w-20 h-20 border border-[var(--terminal-border-strong)] flex items-center justify-center shadow-[0_10px_30px_rgba(43,108,230,0.11)] bg-[var(--terminal-panel)]">
+                      <div className="w-20 h-20 border border-[var(--terminal-border-strong)] flex items-center justify-center shadow-[0_10px_30px_rgba(70,130,50,0.11)] bg-[var(--terminal-panel)]">
                         <Upload size={36} className="text-[var(--terminal-ink)]" />
                       </div>
                       <div className="text-center text-[var(--terminal-ink)]">
@@ -247,7 +247,7 @@ export const AddTxtModal = () => {
                       <motion.button
                         onClick={handlePaste}
                         disabled={!pasteText.trim()}
-                        className="py-4 border border-[var(--terminal-border-strong)] font-black  flex items-center justify-center gap-3 text-[var(--terminal-ink)] shadow-[0_10px_30px_rgba(43,108,230,0.11)] disabled:opacity-50 disabled:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(43,108,230,0.09)]"
+                        className="py-4 border border-[var(--terminal-border-strong)] font-black  flex items-center justify-center gap-3 text-[var(--terminal-ink)] shadow-[0_10px_30px_rgba(70,130,50,0.11)] disabled:opacity-50 disabled:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(70,130,50,0.09)]"
                         style={{ background: pasteText.trim() ? accentColor : '#E5E5E5' }}
                         whileTap={{ scale: 0.95 }}
                       >
@@ -261,17 +261,17 @@ export const AddTxtModal = () => {
                   {/* Status Summary */}
                   {status !== 'idle' && (
                     <div className="flex gap-3 text-[var(--terminal-ink)]">
-                      <div className="flex items-center gap-2 px-4 py-2 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-sm font-black shadow-[0_6px_16px_rgba(43,108,230,0.09)]">
+                      <div className="flex items-center gap-2 px-4 py-2 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-sm font-black shadow-[0_6px_16px_rgba(70,130,50,0.09)]">
                         <Loader2 size={16} className={status === 'resolving' ? 'animate-spin' : ''} />
                         {trackStates.filter(ts => ts.status !== 'pending').length} / {trackStates.length}
                       </div>
                       {successCount > 0 && (
-                        <div className="flex items-center gap-2 px-4 py-2 border-2 border-[#3b7bf0] bg-[var(--terminal-panel)] text-sm font-black text-[#3b7bf0] shadow-[2px_2px_0px_#3b7bf0]">
+                        <div className="flex items-center gap-2 px-4 py-2 border-2 border-[#42c24e] bg-[var(--terminal-panel)] text-sm font-black text-[#42c24e] shadow-[2px_2px_0px_#42c24e]">
                           <CheckCircle2 size={16} /> {successCount} OK
                         </div>
                       )}
                       {errorCount > 0 && (
-                        <div className="flex items-center gap-2 px-4 py-2 border-2 border-[#ef4444] bg-[var(--terminal-panel)] text-sm font-black text-[#ef4444] shadow-[2px_2px_0px_#ef4444]">
+                        <div className="flex items-center gap-2 px-4 py-2 border-2 border-[#ff5a5f] bg-[var(--terminal-panel)] text-sm font-black text-[#ff5a5f] shadow-[2px_2px_0px_#ff5a5f]">
                           <AlertCircle size={16} /> {errorCount} Lỗi
                         </div>
                       )}
@@ -286,7 +286,7 @@ export const AddTxtModal = () => {
                         initial={{ opacity: 0, x: -10 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: i * 0.03 }}
-                        className="flex items-center gap-4 p-3 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_6px_16px_rgba(43,108,230,0.09)]"
+                        className="flex items-center gap-4 p-3 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_6px_16px_rgba(70,130,50,0.09)]"
                       >
                         {/* Thumbnail or Icon */}
                         <div className="w-12 h-12 border border-[var(--terminal-border-strong)] overflow-hidden shrink-0 bg-[var(--terminal-bg-2)] flex items-center justify-center">
@@ -296,7 +296,7 @@ export const AddTxtModal = () => {
                             ts.status === 'loading' ? (
                               <Loader2 size={20} className="animate-spin text-[var(--terminal-ink)]" />
                             ) : ts.status === 'error' ? (
-                              <AlertCircle size={20} className="text-[#ef4444]" />
+                              <AlertCircle size={20} className="text-[#ff5a5f]" />
                             ) : (
                               <Link2 size={20} className="text-[var(--terminal-ink)]" />
                             )
@@ -315,13 +315,13 @@ export const AddTxtModal = () => {
 
                         {/* Status icon */}
                         <div className="shrink-0 flex items-center gap-3">
-                          {ts.status === 'success' && <CheckCircle2 size={20} className="text-[#3b7bf0]" strokeWidth={3} />}
-                          {ts.status === 'error' && <AlertCircle size={20} className="text-[#ef4444]" strokeWidth={3} />}
+                          {ts.status === 'success' && <CheckCircle2 size={20} className="text-[#42c24e]" strokeWidth={3} />}
+                          {ts.status === 'error' && <AlertCircle size={20} className="text-[#ff5a5f]" strokeWidth={3} />}
                           {ts.status === 'loading' && <Loader2 size={20} className="animate-spin text-[var(--terminal-ink)]" strokeWidth={3} />}
                           
                           <motion.button
                             onClick={() => removeTrackState(i)}
-                            className="p-2 border-2 border-transparent hover:border-[#ef4444] text-[#ef4444] transition-all bg-[var(--terminal-panel)]"
+                            className="p-2 border-2 border-transparent hover:border-[#ff5a5f] text-[#ff5a5f] transition-all bg-[var(--terminal-panel)]"
                             whileTap={{ scale: 0.9 }}
                           >
                             <Trash2 size={18} />
@@ -339,7 +339,7 @@ export const AddTxtModal = () => {
               {trackStates.length > 0 && status === 'idle' && (
                 <motion.button
                   onClick={resolveAll}
-                  className="flex-1 py-4 border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] font-black  shadow-[0_10px_30px_rgba(43,108,230,0.11)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(43,108,230,0.09)] flex items-center justify-center gap-3"
+                  className="flex-1 py-4 border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] font-black  shadow-[0_10px_30px_rgba(70,130,50,0.11)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(70,130,50,0.09)] flex items-center justify-center gap-3"
                   style={{ background: accentColor }}
                   whileTap={{ scale: 0.95 }}
                 >
@@ -348,7 +348,7 @@ export const AddTxtModal = () => {
               )}
 
               {status === 'resolving' && (
-                <div className="flex-1 py-4 border border-[var(--terminal-border-strong)] font-black  shadow-[0_10px_30px_rgba(43,108,230,0.11)] flex items-center justify-center gap-3 opacity-60 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)]">
+                <div className="flex-1 py-4 border border-[var(--terminal-border-strong)] font-black  shadow-[0_10px_30px_rgba(70,130,50,0.11)] flex items-center justify-center gap-3 opacity-60 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)]">
                   <Loader2 size={20} className="animate-spin" /> Đang tải...
                 </div>
               )}
@@ -356,7 +356,7 @@ export const AddTxtModal = () => {
               {status === 'done' && successCount > 0 && (
                 <motion.button
                   onClick={handleAddAll}
-                  className="flex-1 py-4 border-2 border-[#3b7bf0] text-[#3b7bf0] font-black  shadow-[4px_4px_0px_#3b7bf0] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#3b7bf0] flex items-center justify-center gap-3 bg-green-50"
+                  className="flex-1 py-4 border-2 border-[#42c24e] text-[#42c24e] font-black  shadow-[4px_4px_0px_#42c24e] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#42c24e] flex items-center justify-center gap-3 bg-green-50"
                   whileTap={{ scale: 0.95 }}
                 >
                   <CheckCircle2 size={20} strokeWidth={3} /> Thêm {successCount} bài
@@ -365,7 +365,7 @@ export const AddTxtModal = () => {
 
               <motion.button
                 onClick={handleClose}
-                className="px-8 py-4 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] font-black  shadow-[0_10px_30px_rgba(43,108,230,0.11)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(43,108,230,0.09)]"
+                className="px-8 py-4 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] font-black  shadow-[0_10px_30px_rgba(70,130,50,0.11)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(70,130,50,0.09)]"
                 whileTap={{ scale: 0.95 }}
               >
                 Đóng

@@ -54,12 +54,12 @@ export const OnboardingModal = () => {
 
   return (
     <div className="fixed inset-0 bg-[var(--terminal-bg-2)]/60 z-[3000] flex items-center justify-center p-4 backdrop-blur-sm">
-      <div className="bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[var(--terminal-radius)] p-8 md:p-10 max-w-[500px] w-[90%] text-center shadow-[0_18px_60px_rgba(43,108,230,0.15)]">
+      <div className="bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[var(--terminal-radius)] p-8 md:p-10 max-w-[500px] w-[90%] text-center shadow-[0_18px_60px_rgba(70,130,50,0.15)]">
         <h2 className="text-[1.8rem] md:text-[2.2rem] font-black font-mono tracking-widest text-[var(--terminal-green)] mb-2">Hồ sơ của bạn</h2>
         <p className="text-[var(--terminal-muted)] mb-8 text-[0.95rem] font-mono font-bold leading-[1.6]">Hãy cập nhật danh tính để chuẩn bị gia nhập rạp phim nhé!</p>
 
         <div className="flex flex-col items-center gap-5 mb-8">
-          <div className="w-24 h-24 rounded-[18px] border border-[var(--terminal-border)] shadow-[0_0_24px_rgba(59,123,240,0.08)] overflow-hidden relative flex items-center justify-center bg-[var(--terminal-bg-2)] grayscale contrast-125">
+          <div className="w-24 h-24 rounded-[18px] border border-[var(--terminal-border)] shadow-[0_0_24px_rgba(66,194,78,0.08)] overflow-hidden relative flex items-center justify-center bg-[var(--terminal-bg-2)] grayscale contrast-125">
             <img
               src={avatar || 'https://api.dicebear.com/7.x/adventurer/svg?seed=Felix'}
               alt="Avatar"

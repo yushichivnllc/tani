@@ -38,10 +38,10 @@ export const NotificationModal = () => {
 
   return (
     <div className="fixed inset-0 bg-[var(--terminal-bg-2)]/80 z-[3000] flex items-center justify-center p-4 backdrop-blur-sm">
-      <div className="bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[var(--terminal-radius)] shadow-[0_18px_60px_rgba(43,108,230,0.15)] flex flex-col w-full max-w-[500px]">
+      <div className="bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[var(--terminal-radius)] shadow-[0_18px_60px_rgba(70,130,50,0.15)] flex flex-col w-full max-w-[500px]">
         <div className="p-8 border-b border-[var(--terminal-border)] flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-[14px] border border-[var(--terminal-border)] bg-[var(--terminal-bg-2)] shadow-[0_4px_16px_rgba(43,108,230,0.10)] flex items-center justify-center text-[var(--terminal-green)]">
+            <div className="w-12 h-12 rounded-[14px] border border-[var(--terminal-border)] bg-[var(--terminal-bg-2)] shadow-[0_4px_16px_rgba(70,130,50,0.10)] flex items-center justify-center text-[var(--terminal-green)]">
               <Bell size={24} />
             </div>
             <div>
@@ -65,7 +65,7 @@ export const NotificationModal = () => {
 
         <div className="p-6 border-t border-[var(--terminal-border)] flex justify-end">
           <button
-            className="px-8 py-3.5 rounded-[14px] border border-[var(--terminal-border-strong)] bg-[var(--terminal-green)] text-white shadow-[0_0_24px_rgba(59,123,240,0.12)] hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgba(59,123,240,0.18)] transition-all font-extrabold flex items-center gap-2"
+            className="px-8 py-3.5 rounded-[14px] border border-[var(--terminal-border-strong)] bg-[var(--terminal-green)] text-white shadow-[0_0_24px_rgba(66,194,78,0.12)] hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgba(66,194,78,0.18)] transition-all font-extrabold flex items-center gap-2"
             onClick={() => setIsNotificationModalOpen(false)}
           >
             <X size={20} className="font-bold" /> [ ĐÓNG ]

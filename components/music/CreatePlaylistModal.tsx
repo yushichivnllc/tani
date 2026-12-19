@@ -71,7 +71,7 @@ export const CreatePlaylistModal = () => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-            className="fixed inset-4 md:inset-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-[540px] md:max-h-[85vh] bg-[var(--terminal-bg-2)] border border-[var(--terminal-border-strong)] shadow-[0_14px_40px_rgba(43,108,230,0.13)] flex flex-col z-[3001]"
+            className="fixed inset-4 md:inset-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-[540px] md:max-h-[85vh] bg-[var(--terminal-bg-2)] border border-[var(--terminal-border-strong)] shadow-[0_14px_40px_rgba(70,130,50,0.13)] flex flex-col z-[3001]"
           >
             {/* Header */}
             <div className="flex items-center justify-between p-5 border-b border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)]">
@@ -79,7 +79,7 @@ export const CreatePlaylistModal = () => {
                 {step !== 'list' && (
                   <motion.button
                     onClick={() => setStep('list')}
-                    className="p-2 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
+                    className="p-2 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(70,130,50,0.09)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
                   >
                     ←
                   </motion.button>
@@ -90,7 +90,7 @@ export const CreatePlaylistModal = () => {
               </div>
               <motion.button
                 onClick={handleClose}
-                className="p-2 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
+                className="p-2 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(70,130,50,0.09)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
                 whileTap={{ scale: 0.9 }}
               >
                 <X size={20} strokeWidth={3} />
@@ -105,7 +105,7 @@ export const CreatePlaylistModal = () => {
                 <>
                   <motion.button
                     onClick={() => setStep('create')}
-                    className="flex items-center justify-center gap-3 p-4 border-2 border-dashed border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] hover:bg-[var(--terminal-border-soft)] transition-all shadow-[0_6px_16px_rgba(43,108,230,0.09)] font-black tracking-widest"
+                    className="flex items-center justify-center gap-3 p-4 border-2 border-dashed border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] hover:bg-[var(--terminal-border-soft)] transition-all shadow-[0_6px_16px_rgba(70,130,50,0.09)] font-black tracking-widest"
                     whileTap={{ scale: 0.97 }}
                   >
                     <Plus size={20} strokeWidth={3} /> Tạo playlist mới
@@ -129,7 +129,7 @@ export const CreatePlaylistModal = () => {
                             initial={{ opacity: 0, x: -10 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: i * 0.05 }}
-                            className="flex items-center gap-4 p-3 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] cursor-pointer group shadow-[0_10px_30px_rgba(43,108,230,0.11)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(43,108,230,0.09)] transition-all"
+                            className="flex items-center gap-4 p-3 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] cursor-pointer group shadow-[0_10px_30px_rgba(70,130,50,0.11)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(70,130,50,0.09)] transition-all"
                             onClick={() => { setActivePlaylistId(pl.id); setStep('detail'); }}
                           >
                             <div className="w-16 h-16 border border-[var(--terminal-border-strong)] overflow-hidden shrink-0 bg-[var(--terminal-bg-2)] flex items-center justify-center">
@@ -144,7 +144,7 @@ export const CreatePlaylistModal = () => {
                               <div className="text-sm font-bold opacity-70 text-[var(--terminal-ink)] mt-1">{pl.trackIds.length} BÀI HÁT</div>
                             </div>
                             <motion.button
-                              className="p-3 border-2 border-transparent hover:border-[#ef4444] text-[#ef4444] transition-all bg-[var(--terminal-panel)] mr-2 opacity-0 group-hover:opacity-100"
+                              className="p-3 border-2 border-transparent hover:border-[#ff5a5f] text-[#ff5a5f] transition-all bg-[var(--terminal-panel)] mr-2 opacity-0 group-hover:opacity-100"
                               whileTap={{ scale: 0.8 }}
                               onClick={e => { e.stopPropagation(); deletePlaylist(pl.id); }}
                             >
@@ -220,7 +220,7 @@ export const CreatePlaylistModal = () => {
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: i * 0.04 }}
-                      className="flex items-center gap-4 p-3 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] cursor-pointer group shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
+                      className="flex items-center gap-4 p-3 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] cursor-pointer group shadow-[0_6px_16px_rgba(70,130,50,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
                       onClick={() => playTrack(track.id, activePlaylist.trackIds)}
                     >
                       <div className="w-12 h-12 border border-[var(--terminal-border-strong)] overflow-hidden shrink-0 bg-[var(--terminal-cyan)]">
@@ -247,7 +247,7 @@ export const CreatePlaylistModal = () => {
                 <motion.button
                   onClick={handleCreate}
                   disabled={!newName.trim()}
-                  className="flex-1 py-4 border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] font-black  shadow-[0_10px_30px_rgba(43,108,230,0.11)] disabled:opacity-50 disabled:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(43,108,230,0.09)] transition-all"
+                  className="flex-1 py-4 border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] font-black  shadow-[0_10px_30px_rgba(70,130,50,0.11)] disabled:opacity-50 disabled:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(70,130,50,0.09)] transition-all"
                   style={{
                     background: newName.trim() ? accentColor : '#E5E5E5',
                   }}
@@ -257,7 +257,7 @@ export const CreatePlaylistModal = () => {
                 </motion.button>
                 <motion.button
                   onClick={() => setStep('list')}
-                  className="px-8 py-4 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] font-black  shadow-[0_10px_30px_rgba(43,108,230,0.11)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(43,108,230,0.09)] transition-all"
+                  className="px-8 py-4 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] font-black  shadow-[0_10px_30px_rgba(70,130,50,0.11)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[0_6px_16px_rgba(70,130,50,0.09)] transition-all"
                   whileTap={{ scale: 0.95 }}
                 >
                   Hủy

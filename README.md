@@ -32,16 +32,17 @@ Các endpoint đang dùng (`lib/api.ts`):
 Áp dụng cho cả trình duyệt dùng hls.js (Chrome/Edge/Firefox/Android) lẫn
 Safari (làm sạch playlist trước khi gán cho `<video>`).
 
-## Thiết kế UX/UI — "Soft Blue" (app mobile hiện đại)
+## Thiết kế UX/UI — "Fresh Lime" (app nội dung tươi sáng)
 
-- Nền **xanh dương pastel** nhẹ (gradient mềm), không gian thoáng — bố cục ít chi tiết, nhiều khoảng trắng
-- Font bo tròn: **Baloo 2** (tiêu đề lớn) · **Nunito** (nội dung)
-- Thẻ trắng bo góc lớn (24–28px), bóng đổ ánh xanh mềm; card phim tối giản (1 chip đánh giá + tên + meta)
-- **Nút pill đen** chữ trắng + vòng tròn icon (CTA "Xem ngay", "Gia nhập ngay", "Xem tất cả kết quả")
-- **Tile gradient màu** (sidebar) + thanh điều hướng dưới có nút FAB tròn ở giữa
-- Filter pill trắng bo tròn, active màu đen đậm (như filter của app mobile)
-- Chữ **sentence-case** (bỏ IN HOA dày đặc), phân cấp tiêu đề rõ ràng
-- Chế độ **sáng** là mặc định, kèm chế độ đêm xanh navy (nút ở sidebar/header)
+- Nền **xanh lá lime + vàng pastel** (gradient glow), thẻ bo tròn lớn, nhiều khoảng trắng
+- Font bo tròn: **Baloo 2** (tiêu đề) · **Nunito** (nội dung)
+- **Banner đậm bo tròn** với linh vật đậu xanh + sticker hoa/sao + chip "Tuần lễ phim hay"
+- Thẻ phim **nền pastel** (vàng/hồng/tím/lục/thanh/cam) bo tròn, poster lồng khung
+- **Tab chữ + chấm tròn** (kiểu 全部/小说/短剧), danh sách "Xem tiếp" dạng hàng trắng
+- Nút pill xanh gradient + vòng tròn trắng (CTA "Xem ngay", "Gia nhập ngay")
+- **Thanh điều hướng tối bo tròn** (`#223020`), tab active màu xanh lá
+- Header pill sáng + logo vui + chip "Mới"; tìm kiếm pill trắng + nút tròn xanh
+- Chế độ **sáng lime** là mặc định, kèm chế độ đêm xanh rừng (nút ở sidebar/header)
 
 
 ## Chạy dự án

@@ -13,52 +13,37 @@ export const BottomNav = () => {
   // Ẩn Bottom Nav khi mở Trạm Điểm Gian tránh vướng phím
   if (isWatchPartyOpen) return null;
 
-  const leftItems = [
+  const navItems = [
     { icon: House, path: '/', id: 'home', label: 'Trang chủ' },
+    { icon: Search, path: '/search', id: 'search', label: 'Tìm kiếm' },
     { icon: MessageSquareText, path: '/chat', id: 'chat', label: 'Chat' },
-  ];
-  const rightItems = [
     { icon: Music2, path: '/music', id: 'music', label: 'Nhạc' },
     { icon: Heart, path: '/favorites', id: 'favorites', label: 'Yêu thích' },
   ];
 
-  const renderTab = (item: { icon: typeof House; path: string; id: string; label: string }) => {
-    const Icon = item.icon;
-    const isActive = pathname === item.path || (item.path !== '/' && pathname.startsWith(item.path));
-    return (
-      <Link
-        key={item.id}
-        href={item.path}
-        className="flex flex-col items-center justify-center gap-0.5 w-14 py-1 rounded-2xl transition-all duration-300 group"
-      >
-        <span className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300 ${
-          isActive
-            ? 'bg-[#3b7bf0]/12 text-[#3b7bf0]'
-            : 'text-[#67799b] group-hover:bg-[#3b7bf0]/8 group-hover:text-[#3b7bf0]'
-        }`}>
-          <Icon size={21} strokeWidth={isActive ? 2.6 : 2.2} className={isActive ? 'scale-110' : 'group-hover:scale-105'} />
-        </span>
-        <span className={`text-[9.5px] font-extrabold tracking-wide ${isActive ? 'text-[#3b7bf0]' : 'text-[#67799b]'}`}>
-          {item.label}
-        </span>
-      </Link>
-    );
-  };
-
   return (
-    <div className="fixed bottom-5 left-1/2 -translate-x-1/2 w-[92%] max-w-[420px] h-[70px] bg-white/95 shadow-[0_18px_44px_rgba(43,108,230,0.18)] z-[900] flex items-center justify-between px-4 md:hidden rounded-[24px] backdrop-blur-xl">
-      {leftItems.map(renderTab)}
+    <div className="fixed bottom-5 left-1/2 -translate-x-1/2 w-[92%] max-w-[440px] h-[72px] bg-[#223020] shadow-[0_18px_44px_rgba(34,48,32,0.4)] z-[900] flex items-center justify-between px-3 md:hidden rounded-[22px]">
+      {navItems.map((item) => {
+        const Icon = item.icon;
+        const isActive = pathname === item.path || (item.path !== '/' && pathname.startsWith(item.path));
 
-      {/* FAB giữa — nút tìm kiếm (kiểu nút tròn đậm của app mobile) */}
-      <Link
-        href="/search"
-        className="relative -translate-y-4 w-[58px] h-[58px] rounded-full bg-[#17181c] shadow-[0_16px_34px_rgba(23,24,28,0.35)] flex items-center justify-center transition-transform duration-300 hover:scale-105 active:scale-95"
-      >
-        <span className="absolute inset-[5px] rounded-full border-2 border-white/15"></span>
-        <Search size={23} strokeWidth={2.6} className="text-white" />
-      </Link>
-
-      {rightItems.map(renderTab)}
+        return (
+          <Link
+            key={item.id}
+            href={item.path}
+            className="flex flex-col items-center justify-center gap-1 w-[18%] py-2 rounded-[16px] transition-all duration-300 group"
+          >
+            <Icon
+              size={21}
+              strokeWidth={isActive ? 2.6 : 2.2}
+              className={`transition-all duration-300 ${isActive ? 'text-[#6fe07a] scale-110' : 'text-white/55 group-hover:text-white/85'}`}
+            />
+            <span className={`text-[9.5px] font-extrabold tracking-wide transition-colors ${isActive ? 'text-[#6fe07a]' : 'text-white/55 group-hover:text-white/85'}`}>
+              {item.label}
+            </span>
+          </Link>
+        );
+      })}
     </div>
   );
 };

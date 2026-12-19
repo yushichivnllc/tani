@@ -102,28 +102,28 @@ function ChatContent() {
             <div className="flex items-start justify-between gap-4 mb-6">
               <div>
                 <div className="pixel-badge mb-3">Community</div>
-                <h1 className="text-3xl md:text-5xl font-black tracking-[-0.06em] leading-none text-[#17253f]">Chat chung</h1>
+                <h1 className="text-3xl md:text-5xl font-black tracking-[-0.06em] leading-none text-[#213520]">Chat chung</h1>
               </div>
-              <div className="flex items-center gap-2 rounded-full border border-[#3b7bf0]/20 bg-[#e9f1fe] px-3 py-2 shadow-[0_0_20px_rgba(59,123,240,0.08)]">
-                <Sparkles className="text-[#2f6fe4]" size={16} />
-                <span className="text-sm font-bold tracking-[0.12em] text-[#2f6fe4]">Live</span>
+              <div className="flex items-center gap-2 rounded-full border border-[#42c24e]/20 bg-[#eaf6df] px-3 py-2 shadow-[0_0_20px_rgba(66,194,78,0.08)]">
+                <Sparkles className="text-[#2f9e3a]" size={16} />
+                <span className="text-sm font-bold tracking-[0.12em] text-[#2f9e3a]">Live</span>
               </div>
             </div>
 
             <div className="flex flex-col gap-4">
-              <div ref={scrollRef} className="min-h-[420px] max-h-[520px] overflow-y-auto rounded-[24px] border border-[#3b7bf0]/10 bg-white/90 p-4 md:p-5 shadow-[inset_0_0_24px_rgba(59,123,240,0.03)]">
+              <div ref={scrollRef} className="min-h-[420px] max-h-[520px] overflow-y-auto rounded-[24px] border border-[#42c24e]/10 bg-white/90 p-4 md:p-5 shadow-[inset_0_0_24px_rgba(66,194,78,0.03)]">
                 {loading ? (
-                  <div className="flex h-full min-h-[320px] items-center justify-center text-[#67799b]">
-                    <Loader2 className="animate-spin mr-2 text-[#2f6fe4]" size={18} />
+                  <div className="flex h-full min-h-[320px] items-center justify-center text-[#6f8264]">
+                    <Loader2 className="animate-spin mr-2 text-[#2f9e3a]" size={18} />
                     Đang tải tin nhắn...
                   </div>
                 ) : error ? (
                   <div className="flex h-full min-h-[320px] items-center justify-center text-red-300 font-medium">{error}</div>
                 ) : messages.length === 0 ? (
-                  <div className="flex h-full min-h-[320px] items-center justify-center text-center text-[#67799b]">
+                  <div className="flex h-full min-h-[320px] items-center justify-center text-center text-[#6f8264]">
                     <div>
-                      <MessageSquareText size={28} className="mx-auto mb-3 opacity-80 text-[#2f6fe4]" />
-                      <p className="font-semibold text-[#17253f]">Chưa có tin nhắn nào.</p>
+                      <MessageSquareText size={28} className="mx-auto mb-3 opacity-80 text-[#2f9e3a]" />
+                      <p className="font-semibold text-[#213520]">Chưa có tin nhắn nào.</p>
                       <p className="text-sm mt-1">Hãy là người đầu tiên gửi lời chào.</p>
                     </div>
                   </div>
@@ -135,8 +135,8 @@ function ChatContent() {
                         <div key={msg.id} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
                           <div className={`max-w-[80%] rounded-[22px] border px-4 py-3 ${
                             isMine
-                              ? 'bg-[#3b7bf0] text-white border-[#3b7bf0]'
-                              : 'bg-[#e9f1fe] border-[#3b7bf0]/15 text-[#17253f]'
+                              ? 'bg-[#42c24e] text-white border-[#42c24e]'
+                              : 'bg-[#eaf6df] border-[#42c24e]/15 text-[#213520]'
                           }`}>
                             <div className="mb-1 text-[11px] font-black tracking-[0.12em] opacity-80">
                               {msg.sender_name}
@@ -144,7 +144,7 @@ function ChatContent() {
                             <div className="whitespace-pre-wrap break-words text-[15px] leading-relaxed">
                               {msg.content}
                             </div>
-                            <div className={`mt-2 text-[10px] tracking-[0.1em] opacity-70 ${isMine ? 'text-white/70' : 'text-[#67799b]'}`}>
+                            <div className={`mt-2 text-[10px] tracking-[0.1em] opacity-70 ${isMine ? 'text-white/70' : 'text-[#6f8264]'}`}>
                               {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </div>
                           </div>
@@ -155,13 +155,13 @@ function ChatContent() {
                 )}
               </div>
 
-              <div className="flex items-end gap-3 rounded-[24px] border border-[#3b7bf0]/10 bg-white/90 p-3 md:p-4 shadow-[0_0_20px_rgba(59,123,240,0.05)]">
+              <div className="flex items-end gap-3 rounded-[24px] border border-[#42c24e]/10 bg-white/90 p-3 md:p-4 shadow-[0_0_20px_rgba(66,194,78,0.05)]">
                 <textarea
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   rows={1}
                   placeholder="Nhắn gì đó cho cộng đồng..."
-                  className="flex-1 resize-none border-none bg-transparent px-2 py-2 text-[15px] text-[#17253f] placeholder:text-[#67799b]/80 outline-none"
+                  className="flex-1 resize-none border-none bg-transparent px-2 py-2 text-[15px] text-[#213520] placeholder:text-[#6f8264]/80 outline-none"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();
@@ -173,7 +173,7 @@ function ChatContent() {
                   type="button"
                   onClick={handleSend}
                   disabled={sending || !input.trim()}
-                  className="flex h-12 w-12 items-center justify-center rounded-full bg-[#3b7bf0] text-white disabled:cursor-not-allowed disabled:opacity-50 transition-transform hover:scale-[1.03]"
+                  className="flex h-12 w-12 items-center justify-center rounded-full bg-[#42c24e] text-white disabled:cursor-not-allowed disabled:opacity-50 transition-transform hover:scale-[1.03]"
                 >
                   {sending ? <Loader2 className="animate-spin" size={18} /> : <Send size={18} />}
                 </button>

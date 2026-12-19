@@ -129,7 +129,7 @@ export const MusicPlayerBar = () => {
           {/* Thumbnail + info */}
           <div className="flex items-center gap-3 flex-1 min-w-0">
             <motion.div
-              className="relative w-12 h-12 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] overflow-hidden shrink-0 cursor-pointer bg-[var(--terminal-panel)]"
+              className="relative w-12 h-12 border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(70,130,50,0.09)] overflow-hidden shrink-0 cursor-pointer bg-[var(--terminal-panel)]"
               onClick={() => setIsExpanded(!isExpanded)}
               whileTap={{ scale: 0.9, x: 2, y: 2, boxShadow: 'none' }}
             >
@@ -160,7 +160,7 @@ export const MusicPlayerBar = () => {
           <div className="flex items-center gap-2 md:gap-3 shrink-0">
             <button
               onClick={toggleShuffle}
-              className={`p-2 border border-[var(--terminal-border-strong)] transition-all hidden md:flex items-center justify-center shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none
+              className={`p-2 border border-[var(--terminal-border-strong)] transition-all hidden md:flex items-center justify-center shadow-[0_6px_16px_rgba(70,130,50,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none
                 ${isShuffle ? 'text-[var(--terminal-ink)]' : 'bg-[var(--terminal-panel)] text-[var(--terminal-ink)]'}`}
               style={{ background: isShuffle ? accentColor : 'var(--terminal-panel)' }}
             >
@@ -169,7 +169,7 @@ export const MusicPlayerBar = () => {
 
             <motion.button
               onClick={prevTrack}
-              className="p-2 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+              className="p-2 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] shadow-[0_6px_16px_rgba(70,130,50,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
               whileTap={{ scale: 0.9 }}
             >
               <SkipBack size={20} />
@@ -178,7 +178,7 @@ export const MusicPlayerBar = () => {
             {/* Play Button */}
             <motion.button
               onClick={togglePlay}
-              className="w-12 h-12 flex items-center justify-center border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+              className="w-12 h-12 flex items-center justify-center border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] shadow-[0_6px_16px_rgba(70,130,50,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
               style={{ background: accentColor }}
               whileTap={{ scale: 0.9 }}
             >
@@ -197,7 +197,7 @@ export const MusicPlayerBar = () => {
 
             <motion.button
               onClick={nextTrack}
-              className="p-2 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+              className="p-2 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] shadow-[0_6px_16px_rgba(70,130,50,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
               whileTap={{ scale: 0.9 }}
             >
               <SkipForward size={20} />
@@ -205,7 +205,7 @@ export const MusicPlayerBar = () => {
 
             <button
               onClick={toggleLoop}
-              className={`p-2 border border-[var(--terminal-border-strong)] transition-all hidden md:flex items-center justify-center shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none
+              className={`p-2 border border-[var(--terminal-border-strong)] transition-all hidden md:flex items-center justify-center shadow-[0_6px_16px_rgba(70,130,50,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none
                 ${isLoop ? 'text-[var(--terminal-ink)]' : 'bg-[var(--terminal-panel)] text-[var(--terminal-ink)]'}`}
               style={{ background: isLoop ? accentColor : 'var(--terminal-panel)' }}
             >
@@ -235,7 +235,7 @@ export const MusicPlayerBar = () => {
 
             {/* Queue */}
             <motion.button
-              className="p-2 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+              className="p-2 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] shadow-[0_6px_16px_rgba(70,130,50,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
               whileTap={{ scale: 0.9 }}
               onClick={() => setIsQueueOpen(true)}
             >
@@ -244,7 +244,7 @@ export const MusicPlayerBar = () => {
 
             {/* Party */}
             <motion.button
-              className="p-2 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+              className="p-2 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] shadow-[0_6px_16px_rgba(70,130,50,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
               whileTap={{ scale: 0.9 }}
               onClick={() => setIsMusicPartyOpen(true)}
             >

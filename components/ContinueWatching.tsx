@@ -16,32 +16,34 @@ export const ContinueWatching = () => {
 
   return (
     <section className="w-full">
-      {/* tiêu đề thoáng, ít chữ */}
+      {/* đầu mục thoáng */}
       <div className="flex items-end justify-between mb-4 px-1">
         <div>
-          <h2 className="pixel-title text-[1.55rem] md:text-[1.85rem] leading-none">Xem tiếp</h2>
-          <p className="text-[0.85rem] text-[var(--terminal-ink-muted)] font-semibold mt-1">Tiếp tục từ nơi bạn dừng lại</p>
+          <h2 className="pixel-title text-[1.55rem] md:text-[1.9rem] leading-none">Xem tiếp</h2>
+          <p className="text-[0.88rem] text-[#6f8264] font-semibold mt-1.5">Tiếp tục từ nơi bạn dừng lại</p>
         </div>
-        <button className="pixel-badge pixel-badge-dark text-[0.75rem] cursor-pointer">
+        <button className="pixel-badge text-[0.78rem] cursor-pointer">
           Xem tất cả <ChevronRight size={13} />
         </button>
       </div>
 
-      <div className="flex gap-5 overflow-x-auto pb-4 pt-1 snap-x snap-mandatory scrollbar-none scroll-smooth px-1">
+      {/* danh sách hàng — hàng trắng bo tròn */}
+      <div className="flex flex-col gap-3">
         {recentHistory.map((item, idx) => (
           <div
             key={`${item.slug}-${idx}`}
-            className="movie-card snap-start shrink-0 w-[268px] md:w-[320px] flex flex-col group"
+            className="group flex items-center gap-4 bg-white rounded-[18px] p-3 pr-5 shadow-[0_10px_28px_rgba(70,130,50,0.10)] cursor-pointer transition-transform duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_38px_rgba(70,130,50,0.16)]"
             onClick={() => {
               setCurrentMovieSlug(item.slug);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           >
-            <div className="relative w-full aspect-[16/9] overflow-hidden">
+            {/* ảnh thumb */}
+            <div className="relative w-[128px] shrink-0 aspect-[16/10] overflow-hidden rounded-[13px]">
               <img
                 src={item.snapshot || resolveImage(item.thumb_url) || FALLBACK_POSTER}
                 alt={item.name}
-                className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 onError={(e) => {
                   const img = e.currentTarget;
                   if (!img.dataset.fallback && item.thumb_url && img.src !== resolveImage(item.thumb_url)) {
@@ -52,37 +54,36 @@ export const ContinueWatching = () => {
                   }
                 }}
               />
-
-              {/* lớp phủ tối nhẹ khi hover + nút play tròn */}
-              <div className="absolute inset-0 bg-[#17253f]/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100 z-10 pointer-events-none"></div>
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[20] opacity-0 group-hover:opacity-100 transition-all duration-300 scale-75 group-hover:scale-100 pointer-events-none">
-                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-[0_12px_28px_rgba(23,24,28,0.3)]">
-                  <Play size={19} className="fill-[#3b7bf0] text-[#3b7bf0] ml-0.5" />
+              <div className="absolute inset-0 bg-[#213520]/25 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                <div className="w-9 h-9 bg-white rounded-full flex items-center justify-center shadow-[0_8px_18px_rgba(34,48,32,0.3)]">
+                  <Play size={14} className="fill-[#42c24e] text-[#42c24e] ml-0.5" />
                 </div>
               </div>
+            </div>
 
-              {/* chip tập phim — chỉ 1 chip cho gọn */}
-              <span className="absolute top-3 left-3 sticker text-[0.72rem] font-extrabold px-2.5 py-1 z-[15]">
-                Tập {item.epName}
-              </span>
-
+            {/* thông tin */}
+            <div className="flex-1 min-w-0">
+              <div className="text-[1.02rem] font-extrabold text-[#213520] leading-snug line-clamp-1">
+                {item.name}
+              </div>
+              <div className="flex items-center gap-2 mt-1.5">
+                <span className="text-[0.72rem] font-extrabold text-[#213520] bg-[#ffd84d] px-2.5 py-0.5 rounded-full">
+                  Tập {item.epName}
+                </span>
+                <span className="text-[0.78rem] font-semibold text-[#6f8264]">
+                  Đã xem {item.progress ? `${Math.round(item.progress)}%` : '0%'}
+                </span>
+              </div>
               {/* thanh tiến độ */}
-              <div className="absolute bottom-0 left-0 w-full h-[5px] bg-white/40 z-20">
+              <div className="mt-2.5 h-[6px] w-full max-w-[280px] bg-[#eaf6df] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#3b7bf0] rounded-r-full"
+                  className="h-full bg-gradient-to-r from-[#6fd16a] to-[#35a941] rounded-full"
                   style={{ width: `${item.progress || 0}%` }}
                 ></div>
               </div>
             </div>
 
-            <div className="w-full px-4 py-3.5 flex flex-col">
-              <div className="text-[1.02rem] font-extrabold text-[var(--terminal-ink)] leading-snug line-clamp-1">
-                {item.name}
-              </div>
-              <div className="text-[0.8rem] text-[var(--terminal-ink-muted)] font-semibold mt-1">
-                Đã xem {item.progress ? `${Math.round(item.progress)}%` : '0%'}
-              </div>
-            </div>
+            <ChevronRight size={18} className="text-[#a3b397] shrink-0 transition-transform group-hover:translate-x-0.5" />
           </div>
         ))}
       </div>

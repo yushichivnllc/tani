@@ -54,10 +54,10 @@ export const MusicLibrary = () => {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Tìm kiếm bài hát..."
-              className="w-full pl-11 pr-4 py-3 text-sm font-bold outline-none border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(43,108,230,0.09)] bg-[var(--terminal-panel)] focus:translate-x-[2px] focus:translate-y-[2px] focus:shadow-none transition-all placeholder:opacity-50 text-[var(--terminal-ink)]"
+              className="w-full pl-11 pr-4 py-3 text-sm font-bold outline-none border border-[var(--terminal-border-strong)] shadow-[0_6px_16px_rgba(70,130,50,0.09)] bg-[var(--terminal-panel)] focus:translate-x-[2px] focus:translate-y-[2px] focus:shadow-none transition-all placeholder:opacity-50 text-[var(--terminal-ink)]"
             />
           </div>
-          <div className="flex border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_6px_16px_rgba(43,108,230,0.09)]">
+          <div className="flex border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_6px_16px_rgba(70,130,50,0.09)]">
             {(['list', 'grid'] as const).map((v, i) => (
               <button
                 key={v}
@@ -76,7 +76,7 @@ color: view === v ? 'var(--terminal-bg-2)' : 'var(--terminal-ink)',
 
         <motion.button
           onClick={() => setIsAddTxtOpen(true)}
-          className="flex items-center justify-center gap-2 px-5 py-3 border border-[var(--terminal-border-strong)] text-white text-sm font-black  shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all shrink-0"
+          className="flex items-center justify-center gap-2 px-5 py-3 border border-[var(--terminal-border-strong)] text-white text-sm font-black  shadow-[0_6px_16px_rgba(70,130,50,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all shrink-0"
           style={{ background: accentColor }}
         >
           <Plus size={18} /> Thêm Nhạc
@@ -91,7 +91,7 @@ color: view === v ? 'var(--terminal-bg-2)' : 'var(--terminal-ink)',
       {/* Empty state */}
       {filtered.length === 0 && (
         <div className="flex flex-col items-center justify-center py-20 gap-6 border border-[var(--terminal-border-strong)] border-dashed bg-[var(--terminal-panel)]">
-          <div className="w-24 h-24 flex items-center justify-center border border-[var(--terminal-border-strong)] shadow-[0_10px_30px_rgba(43,108,230,0.11)]" style={{ background: accentColor }}>
+          <div className="w-24 h-24 flex items-center justify-center border border-[var(--terminal-border-strong)] shadow-[0_10px_30px_rgba(70,130,50,0.11)]" style={{ background: accentColor }}>
             <Music2 size={40} className="text-white" />
           </div>
           <div className="text-center text-[var(--terminal-ink)]">
@@ -105,7 +105,7 @@ color: view === v ? 'var(--terminal-bg-2)' : 'var(--terminal-ink)',
           {!search && (
             <button
               onClick={() => setIsAddTxtOpen(true)}
-              className="flex items-center gap-2 px-6 py-3 border border-[var(--terminal-border-strong)] font-black  shadow-[0_10px_30px_rgba(43,108,230,0.11)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all text-white"
+              className="flex items-center gap-2 px-6 py-3 border border-[var(--terminal-border-strong)] font-black  shadow-[0_10px_30px_rgba(70,130,50,0.11)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all text-white"
               style={{ background: accentColor }}
             >
               <Plus size={18} /> Thêm Nhạc Ngay
@@ -123,18 +123,18 @@ color: view === v ? 'var(--terminal-bg-2)' : 'var(--terminal-ink)',
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: i * 0.03 }}
-              className="border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] cursor-pointer group shadow-[0_10px_30px_rgba(43,108,230,0.11)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all relative flex flex-col"
+              className="border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] cursor-pointer group shadow-[0_10px_30px_rgba(70,130,50,0.11)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all relative flex flex-col"
               onClick={() => handlePlay(track.id)}
             >
               <div className="aspect-square relative border-b-2 border-[var(--terminal-border-strong)] bg-[var(--terminal-cyan)]">
                 <img src={track.thumbnail} alt="" className="w-full h-full object-cover grayscale-[20%] contrast-125" />
                 <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all bg-black/40 backdrop-blur-sm">
-                  <div className="w-16 h-16 rounded-full border border-[var(--terminal-border-strong)] flex items-center justify-center shadow-[0_10px_30px_rgba(43,108,230,0.11)]" style={{ background: accentColor }}>
+                  <div className="w-16 h-16 rounded-full border border-[var(--terminal-border-strong)] flex items-center justify-center shadow-[0_10px_30px_rgba(70,130,50,0.11)]" style={{ background: accentColor }}>
                     <Play size={28} fill="currentColor" className="text-white translate-x-[2px]" />
                   </div>
                 </div>
                 {currentTrackId === track.id && isPlaying && (
-                  <div className="absolute bottom-2 right-2 flex items-end gap-1 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] p-1.5 shadow-[0_6px_16px_rgba(43,108,230,0.09)]">
+                  <div className="absolute bottom-2 right-2 flex items-end gap-1 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] p-1.5 shadow-[0_6px_16px_rgba(70,130,50,0.09)]">
                     {[1, 2, 3].map((_, bi) => (
                       <motion.div
                         key={bi}
@@ -168,7 +168,7 @@ color: view === v ? 'var(--terminal-bg-2)' : 'var(--terminal-ink)',
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.02 }}
-                className="flex items-center gap-4 p-3 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] cursor-pointer group shadow-[0_6px_16px_rgba(43,108,230,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all relative"
+                className="flex items-center gap-4 p-3 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] cursor-pointer group shadow-[0_6px_16px_rgba(70,130,50,0.09)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all relative"
                 style={{
                   background: isActive ? 'rgba(122,216,255,0.12)' : 'var(--terminal-panel)',
                 }}
@@ -232,7 +232,7 @@ color: view === v ? 'var(--terminal-bg-2)' : 'var(--terminal-ink)',
                         initial={{ opacity: 0, scale: 0.9, y: -5 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.9, y: -5 }}
-                        className="absolute right-0 top-10 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_10px_30px_rgba(43,108,230,0.11)] z-10 min-w-[180px] flex flex-col"
+                        className="absolute right-0 top-10 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_10px_30px_rgba(70,130,50,0.11)] z-10 min-w-[180px] flex flex-col"
                       >
                         {[
                           {
@@ -251,7 +251,7 @@ color: view === v ? 'var(--terminal-bg-2)' : 'var(--terminal-ink)',
                             key={mi}
                             onClick={e => { e.stopPropagation(); item.action(); }}
                             className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-black  text-left transition-colors hover:bg-[var(--terminal-bg-2)] ${mi > 0 ? 'border-t-2 border-[var(--terminal-border-strong)]' : ''}`}
-                            style={{ color: item.danger ? '#ef4444' : 'var(--terminal-cyan)' }}
+                            style={{ color: item.danger ? '#ff5a5f' : 'var(--terminal-cyan)' }}
                           >
                             {item.icon} {item.label}
                           </button>
