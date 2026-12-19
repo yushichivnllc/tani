@@ -8,7 +8,6 @@ import { MobileNav } from '@/components/MobileNav';
 import { SidePanel } from '@/components/SidePanel';
 import { OnboardingModal } from '@/components/OnboardingModal';
 import { ScanModal } from '@/components/ScanModal';
-import { StoryModal } from '@/components/StoryModal';
 import { NotificationModal } from '@/components/NotificationModal';
 import { SearchResults } from '@/components/SearchResults';
 import { WatchPartyPanel } from '@/components/WatchPartyPanel';
@@ -31,7 +30,6 @@ const SearchContent = () => {
  <WatchPartyPanel />
  <OnboardingModal />
  <ScanModal />
- <StoryModal />
  <NotificationModal />
  </div>
  );

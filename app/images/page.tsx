@@ -1,17 +1,17 @@
 'use client';
 
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Sidebar } from '@/components/Sidebar';
 import { Header } from '@/components/Header';
 import { MobileNav } from '@/components/MobileNav';
 import { SidePanel } from '@/components/SidePanel';
 import { OnboardingModal } from '@/components/OnboardingModal';
 import { ScanModal } from '@/components/ScanModal';
-import { StoryModal } from '@/components/StoryModal';
 import { NotificationModal } from '@/components/NotificationModal';
 import { WatchPartyPanel } from '@/components/WatchPartyPanel';
 import { fetchGalleryBatch, mergeUnique, type GalleryImage } from '@/lib/imageSources';
-import { Images, Sparkles, X, Download, ExternalLink, RefreshCw, AlertTriangle } from 'lucide-react';
+import { Images, Sparkles, X, Download, ExternalLink, RefreshCw, AlertTriangle, House } from 'lucide-react';
 
 const ImagesContent = () => {
   const [images, setImages] = useState<GalleryImage[]>([]);
@@ -150,61 +150,73 @@ const ImagesContent = () => {
         </div>
       )}
 
-      {/* Lightbox */}
+      {/* Khung xem ảnh chi tiết — trên bo tròn, dưới vuông */}
       {active && (
         <div
-          className="fixed inset-0 z-[3000] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 md:p-8"
+          className="fixed inset-0 z-[3000] bg-black/65 backdrop-blur-md flex items-end justify-center"
           onClick={() => setLightboxIdx(null)}
         >
-          <div className="relative max-w-[920px] w-full flex flex-col gap-4 items-center" onClick={(e) => e.stopPropagation()}>
-            <img
-              key={fullSrcs[fullSrcIdx]}
-              src={fullSrcs[fullSrcIdx]}
-              alt={`Ảnh anime từ ${active.source}`}
-              className="max-h-[72vh] max-w-full rounded-[20px] border border-white/10 shadow-[0_28px_80px_rgba(0,0,0,0.5)] object-contain bg-black/40"
-              onError={() => { if (fullSrcIdx < fullSrcs.length - 1) setFullSrcIdx(i => i + 1); }}
-            />
-            <div className="w-full bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[20px] px-5 py-4 flex flex-col md:flex-row md:items-center gap-3 md:gap-5">
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <span className="text-[0.72rem] font-bold text-[#111211] bg-[#c6f432] px-3 py-1 rounded-full">{active.source}</span>
-                  <span className="text-[0.88rem] font-bold text-[var(--terminal-ink)] truncate">{active.artist || 'Không rõ tác giả'}</span>
-                </div>
-                {active.tags && active.tags.length > 0 && (
-                  <div className="flex items-center gap-1.5 flex-wrap mt-2">
-                    {active.tags.slice(0, 5).map(t => (
-                      <span key={t} className="text-[0.68rem] font-semibold text-[var(--terminal-ink-muted)] border border-[var(--terminal-border)] px-2.5 py-1 rounded-full">{t}</span>
-                    ))}
-                  </div>
-                )}
+          <div
+            className="relative w-full max-w-[680px] h-[94vh] bg-[var(--terminal-panel)] rounded-t-[32px] overflow-hidden flex flex-col shadow-[0_-20px_70px_rgba(0,0,0,0.5)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Phần trên bo tròn — hiển thị ảnh + nút về trang chủ */}
+            <div className="relative flex-1 min-h-0 bg-[#101010]">
+              <img
+                key={fullSrcs[fullSrcIdx]}
+                src={fullSrcs[fullSrcIdx]}
+                alt={`Ảnh anime từ ${active.source}`}
+                className="absolute inset-0 w-full h-full object-contain"
+                onError={() => { if (fullSrcIdx < fullSrcs.length - 1) setFullSrcIdx(i => i + 1); }}
+              />
+              <Link
+                href="/"
+                className="absolute top-4 left-4 z-10 inline-flex items-center gap-2 bg-[var(--terminal-panel)]/90 backdrop-blur-md text-[var(--terminal-ink)] border border-[var(--terminal-border-strong)] font-bold text-[0.85rem] pl-4 pr-5 py-2.5 rounded-full shadow-[0_10px_28px_rgba(0,0,0,0.3)] hover:-translate-y-0.5 transition-all"
+              >
+                <House size={16} /> Về trang chủ
+              </Link>
+              <button
+                onClick={() => setLightboxIdx(null)}
+                className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-[var(--terminal-panel)]/90 backdrop-blur-md border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] flex items-center justify-center hover:-translate-y-0.5 transition-all"
+                aria-label="Đóng"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Phần dưới vuông — thông tin ảnh + nút tải */}
+            <div className="shrink-0 border-t border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] px-6 py-5">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <span className="text-[0.72rem] font-bold text-[#111211] bg-[#c6f432] px-3 py-1 rounded-full">{active.source}</span>
+                <span className="text-[0.95rem] font-bold text-[var(--terminal-ink)] truncate">{active.artist || 'Không rõ tác giả'}</span>
               </div>
-              <div className="flex items-center gap-2.5 shrink-0">
+              {active.tags && active.tags.length > 0 && (
+                <div className="flex items-center gap-1.5 flex-wrap mt-3">
+                  {active.tags.slice(0, 6).map(t => (
+                    <span key={t} className="text-[0.68rem] font-semibold text-[var(--terminal-ink-muted)] border border-[var(--terminal-border)] px-2.5 py-1 rounded-full">{t}</span>
+                  ))}
+                </div>
+              )}
+              <div className="flex items-center gap-2.5 mt-4">
                 <a
                   href={fullSrcs[fullSrcIdx]}
                   download
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 bg-[#c6f432] text-[#111211] font-bold text-[0.85rem] px-5 py-2.5 rounded-full hover:-translate-y-0.5 transition-all"
+                  className="flex-1 inline-flex items-center justify-center gap-2 bg-[#c6f432] text-[#111211] font-bold text-[0.92rem] py-3.5 rounded-full hover:-translate-y-0.5 transition-all shadow-[0_14px_32px_rgba(198,244,50,0.3)]"
                 >
-                  <Download size={16} /> Tải xuống
+                  <Download size={17} /> Tải ảnh
                 </a>
                 {active.href && (
                   <a
                     href={active.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] font-bold text-[0.85rem] px-5 py-2.5 rounded-full hover:bg-[var(--terminal-panel-2)] transition-all"
+                    className="inline-flex items-center justify-center gap-2 border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] font-bold text-[0.92rem] px-6 py-3.5 rounded-full hover:bg-[var(--terminal-panel-2)] transition-all"
                   >
-                    <ExternalLink size={16} /> Nguồn
+                    <ExternalLink size={17} /> Nguồn
                   </a>
                 )}
-                <button
-                  onClick={() => setLightboxIdx(null)}
-                  className="w-10 h-10 rounded-full border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] flex items-center justify-center hover:bg-[var(--terminal-panel-2)] transition-all"
-                  aria-label="Đóng"
-                >
-                  <X size={18} />
-                </button>
               </div>
             </div>
           </div>
@@ -237,7 +249,6 @@ const ImagesShell = () => {
       <WatchPartyPanel />
       <OnboardingModal />
       <ScanModal />
-      <StoryModal />
       <NotificationModal />
     </div>
   );

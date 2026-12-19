@@ -28,8 +28,6 @@ interface AppContextType {
   closeSidePanel: () => void;
   isOnboardingOpen: boolean;
   setIsOnboardingOpen: (isOpen: boolean) => void;
-  isStoryModeOpen: boolean;
-  setIsStoryModeOpen: (isOpen: boolean) => void;
   isScanModalOpen: boolean;
   setIsScanModalOpen: (isOpen: boolean) => void;
   isNotificationModalOpen: boolean;
@@ -75,7 +73,6 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [isSidePanelOpen, setIsSidePanelOpen] = useState(false);
   const [sidePanelTab, setSidePanelTab] = useState<'fav' | 'history' | 'download'>('fav');
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(true);
-  const [isStoryModeOpen, setIsStoryModeOpen] = useState(false);
   const [isScanModalOpen, setIsScanModalOpen] = useState(false);
   const [isNotificationModalOpen, setIsNotificationModalOpen] = useState(false);
   const [notificationSettings, setNotificationSettings] = useState({
@@ -343,7 +340,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       theme, toggleTheme, userProfile, setUserProfile, preferences, setPreferences,
       favorites, toggleFavorite, history, addToHistory, updateHistoryProgress, updateHistorySnapshot, downloads, addDownload, removeFromList,
       isSidePanelOpen, sidePanelTab, openSidePanel, closeSidePanel,
-      isOnboardingOpen, setIsOnboardingOpen, isStoryModeOpen, setIsStoryModeOpen,
+      isOnboardingOpen, setIsOnboardingOpen,
       isScanModalOpen, setIsScanModalOpen, isNotificationModalOpen, setIsNotificationModalOpen,
       notificationSettings, setNotificationSettings, currentMovieSlug, setCurrentMovieSlug,
       recentSearches, addRecentSearch, clearRecentSearches,

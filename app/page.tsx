@@ -12,7 +12,6 @@ import { ExploreSection } from '@/components/ExploreSection';
 import { SidePanel } from '@/components/SidePanel';
 import { OnboardingModal } from '@/components/OnboardingModal';
 import { ScanModal } from '@/components/ScanModal';
-import { StoryModal } from '@/components/StoryModal';
 import { NotificationModal } from '@/components/NotificationModal';
 import { WatchPartyPanel } from '@/components/WatchPartyPanel';
 import { fetchHome, fetchMovies, getApiItems, isApiSuccess } from '@/lib/api';
@@ -58,7 +57,6 @@ const MainContent = () => {
  <WatchPartyPanel />
  <OnboardingModal />
  <ScanModal />
- <StoryModal />
  <NotificationModal />
  </div>
  );
