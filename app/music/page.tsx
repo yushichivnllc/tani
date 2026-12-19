@@ -104,10 +104,20 @@ function KaraVideo({
     }
   }, [active, failed, mode]);
 
+  /* React chỉ set thuộc tính muted lúc mount, không cập nhật khi prop đổi —
+     phải đồng bộ thủ công qua ref, không thì bấm loa không bao giờ có tiếng. */
+  useEffect(() => {
+    const v = vidRef.current;
+    if (v) v.muted = muted;
+  }, [muted, mode]);
+
   const togglePlay = () => {
     const v = vidRef.current;
     if (!v || failed) return;
     if (v.paused) {
+      // bấm phát là thao tác rõ ràng của người dùng → bật tiếng luôn
+      if (muted) onToggleMute();
+      v.muted = false;
       v.play()
         .then(() => setPlaying(true))
         .catch(() => undefined);
@@ -163,15 +173,25 @@ function KaraVideo({
           <VideoOff size={13} /> Video không phát được
         </div>
       )}
-      {/* sound toggle */}
+      {/* âm thanh: gợi ý "bật tiếng" + nút loa to rõ */}
+      {src && !failed && muted && active && (
+        <button
+          type="button"
+          onClick={onToggleMute}
+          className="absolute right-[68px] top-4 z-10 flex h-10 items-center gap-2 rounded-full border border-white/12 bg-black/45 px-3.5 text-[11px] font-medium text-white/85 backdrop-blur transition-colors hover:bg-black/70"
+        >
+          <VolumeX size={14} /> Bật tiếng
+        </button>
+      )}
       {src && !failed && (
         <button
           type="button"
           onClick={onToggleMute}
           aria-label={muted ? 'Bật tiếng' : 'Tắt tiếng'}
-          className="absolute left-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-black/45 text-white/85 backdrop-blur transition-colors hover:bg-black/70"
+          title={muted ? 'Bật tiếng' : 'Tắt tiếng'}
+          className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-black/45 text-white/85 backdrop-blur transition-colors hover:bg-black/70"
         >
-          {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+          {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
         </button>
       )}
     </>
@@ -555,6 +575,12 @@ function MusicFeed() {
     flash('Đã xóa khỏi danh sách');
   };
 
+  const toggleMute = () => {
+    const next = !muted;
+    setMuted(next);
+    flash(next ? 'Đã tắt tiếng' : 'Đã bật tiếng');
+  };
+
   return (
     <>
       {/* đầu trang */}
@@ -567,8 +593,9 @@ function MusicFeed() {
             Nhạc karaoke ngẫu nhiên
           </h1>
           <p className="mt-2 max-w-[54ch] text-[13.5px] leading-relaxed text-[var(--terminal-muted)]">
-            Lướt dọc như TikTok — cuộn hoặc dùng phím ↑ ↓ để đổi bài. Bấm biểu tượng để
-            sao chép tên bài, bấm ❤ để lưu bài hát yêu thích.
+            Lướt dọc như TikTok — cuộn hoặc dùng phím ↑ ↓ để đổi bài. Bấm nút phát hoặc
+            biểu tượng loa để nghe tiếng, bấm biểu tượng để sao chép tên bài, bấm ❤ để lưu
+            bài hát yêu thích.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -635,7 +662,7 @@ function MusicFeed() {
                 total={items.length}
                 active={i === idx}
                 muted={muted}
-                onToggleMute={() => setMuted((m) => !m)}
+                onToggleMute={toggleMute}
                 fav={favIds.has(k.kid)}
                 onToggleFav={() => toggleFav(k)}
                 copied={copiedKid === k.kid || (copiedKid === '__slide__' && i === idx)}
