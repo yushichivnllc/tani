@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { House, Search, Images, Heart } from 'lucide-react';
+import { House, Search, Images, Music, Heart } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useAppContext } from '@/lib/store';
 
@@ -17,6 +17,7 @@ export const BottomNav = () => {
     { icon: House, path: '/', id: 'home', label: 'Trang chủ' },
     { icon: Search, path: '/search', id: 'search', label: 'Tìm kiếm' },
     { icon: Images, path: '/images', id: 'images', label: 'Ảnh' },
+    { icon: Music, path: '/music', id: 'music', label: 'Nhạc' },
     { icon: Heart, path: '/favorites', id: 'favorites', label: 'Yêu thích' },
   ];
 
