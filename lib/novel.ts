@@ -4,11 +4,17 @@
 
 export const NA_ORIGIN = 'https://novelarchive.st';
 
-const PROXY_WRAPS: Array<(url: string) => string> = [
-  (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
-  (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
-  (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
-  (u) => `https://api.cors.lol/?url=${encodeURIComponent(u)}`,
+const PROXY_ROUTES: Array<{ label: string; wrap: (url: string) => string }> = [
+  { label: 'allorigins', wrap: (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}` },
+  {
+    label: 'allorigins-json',
+    wrap: (u) => `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`,
+  },
+  { label: 'codetabs', wrap: (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}` },
+  { label: 'corsproxy', wrap: (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}` },
+  { label: 'corsfix', wrap: (u) => `https://proxy.corsfix.com/?${u}` },
+  { label: 'workers', wrap: (u) => `https://test.cors.workers.dev/?${u}` },
+  { label: 'cors.lol', wrap: (u) => `https://api.cors.lol/?url=${encodeURIComponent(u)}` },
 ];
 
 /** Keep browse/search results SFW — filter these tags out of every listing. */
@@ -16,31 +22,105 @@ const NSFW_EXCLUDE = 'Smut,Adult,Erotica';
 
 export class NovelError extends Error {}
 
-async function naFetch(path: string): Promise<unknown> {
-  const target = path.startsWith('http') ? path : `${NA_ORIGIN}${path}`;
-  const attempts = [target, ...PROXY_WRAPS.map((w) => w(target))];
-  let lastError = '';
+interface Attempt {
+  label: string;
+  url: string;
+  unwrap?: (data: unknown) => unknown;
+}
 
-  for (const attempt of attempts) {
-    try {
-      const res = await fetch(attempt, {
-        signal: AbortSignal.timeout(15000),
-        headers: { Accept: 'application/json' },
-      });
-      if (!res.ok) {
-        lastError = `HTTP ${res.status}`;
-        continue;
-      }
-      const data = await res.json();
-      if (data && typeof data === 'object' && ('novel' in data || 'novels' in data)) {
-        return data;
-      }
-      lastError = 'Phản hồi không hợp lệ';
-    } catch (e) {
-      lastError = e instanceof Error ? e.message : 'network error';
-    }
+function buildAttempts(target: string): Attempt[] {
+  return [
+    // same-origin server proxy (luôn hoạt động trên production)
+    { label: 'server', url: `/api/novel?u=${encodeURIComponent(target)}` },
+    // trực tiếp từ trình duyệt (nếu API cho phép CORS)
+    { label: 'direct', url: target },
+    // các CORS proxy công cộng — allorigins-json bọc JSON trong trường contents
+    ...PROXY_ROUTES.map((p) => ({
+      label: p.label,
+      url: p.wrap(target),
+      unwrap:
+        p.label === 'allorigins-json'
+          ? (data: unknown) =>
+              JSON.parse(String((data as { contents?: string } | null)?.contents ?? ''))
+          : undefined,
+    })),
+  ];
+}
+
+async function tryAttempt(a: Attempt): Promise<unknown> {
+  const res = await fetch(a.url, {
+    signal: AbortSignal.timeout(10000),
+    headers: { Accept: 'application/json, text/plain, */*' },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  let data: unknown;
+  try {
+    data = await res.json();
+  } catch {
+    throw new Error('không phải JSON');
   }
-  throw new NovelError(`Không tải được dữ liệu từ novelarchive.st (${lastError})`);
+  if (a.unwrap) data = a.unwrap(data);
+  if (data && typeof data === 'object' && ('novel' in data || 'novels' in data)) return data;
+  throw new Error('phản hồi không hợp lệ');
+}
+
+/**
+ * Tải JSON từ API novelarchive.st: mở nhiều kênh song song theo đợt
+ * (server → direct + allorigins, rồi các proxy còn lại), kênh nào trả dữ liệu
+ * hợp lệ trước thì dùng. Lỗi gom lại của từng kênh để hiển thị cho người dùng.
+ */
+function naFetch(path: string): Promise<unknown> {
+  const target = path.startsWith('http') ? path : `${NA_ORIGIN}${path}`;
+  const attempts = buildAttempts(target);
+  const waves = [[0, 1, 2], [3, 4, 5, 6], [7, 8, 9]];
+
+  return new Promise((resolve, reject) => {
+    const errors: string[] = [];
+    let done = false;
+    let pending = 0;
+    let wavesLaunched = 0;
+
+    const finish = (fn: () => void) => {
+      if (!done) {
+        done = true;
+        fn();
+      }
+    };
+
+    const runOne = (a: Attempt | undefined) => {
+      if (!a) return;
+      pending += 1;
+      tryAttempt(a)
+        .then((d) => finish(() => resolve(d)))
+        .catch((e) => {
+          errors.push(`${a.label}: ${e instanceof Error ? e.message : 'lỗi lạ'}`);
+          pending -= 1;
+          if (pending === 0 && wavesLaunched === waves.length) {
+            finish(() =>
+              reject(
+                new NovelError(`Không tải được dữ liệu từ novelarchive.st (${errors.join('; ')})`),
+              ),
+            );
+          }
+        });
+    };
+
+    waves.forEach((idxs, wi) => {
+      setTimeout(
+        () => {
+          if (done) return;
+          wavesLaunched += 1;
+          idxs.forEach((i) => runOne(attempts[i]));
+          if (pending === 0 && wavesLaunched === waves.length) {
+            finish(() =>
+              reject(new NovelError('Không tải được dữ liệu từ novelarchive.st (không có kênh nào)')),
+            );
+          }
+        },
+        wi === 0 ? 0 : wi === 1 ? 2500 : 6000,
+      );
+    });
+  });
 }
 
 // ---------------------------------------------------------------------------
