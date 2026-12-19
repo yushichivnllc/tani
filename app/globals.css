@@ -335,6 +335,7 @@ body {
 .tile-pink    { background: var(--terminal-panel); color: var(--terminal-ink); }
 .tile-yellow  { background: var(--terminal-green); color: #111211; box-shadow: 0 12px 26px rgba(160, 200, 30, 0.4); }
 .tile-navy    { background: var(--terminal-dark); color: #ffffff; }
+.tile-green   { background: var(--terminal-panel); color: var(--terminal-ink); }
 
 /* ============ THẺ PHIM ============ */
 
