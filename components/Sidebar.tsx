@@ -24,14 +24,15 @@ export const Sidebar = () => {
   const pathname = usePathname();
 
   return (
-    <aside className="fixed top-0 left-0 w-[104px] h-screen flex flex-col py-7 z-50 items-center max-lg:-translate-x-full transition-transform duration-300">
+    <aside className="fixed top-0 left-0 w-[104px] h-screen flex flex-col py-5 z-50 items-center max-lg:-translate-x-full transition-transform duration-300">
       {/* logo */}
-      <Link href="/" className="w-12 h-12 rounded-[16px] bg-[#171716] text-white flex items-center justify-center font-black text-xl shadow-[0_12px_28px_rgba(0,0,0,0.25)] mb-7">
+      <Link href="/" className="w-12 h-12 rounded-[16px] bg-[#171716] text-white flex items-center justify-center font-black text-xl shadow-[0_12px_28px_rgba(0,0,0,0.25)] mb-5">
         t
       </Link>
 
+      <div className="flex-1 w-full overflow-y-auto flex flex-col items-center [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {/* điều hướng chính — tile gradient như app mobile */}
-      <nav className="flex flex-col gap-4 items-center">
+      <nav className="flex flex-col gap-3.5 items-center">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const base = item.href.split('#')[0] || '/';
@@ -47,10 +48,10 @@ export const Sidebar = () => {
         })}
       </nav>
 
-      <div className="w-10 h-px bg-[var(--terminal-border-strong)] my-6"></div>
+      <div className="w-10 h-px bg-[var(--terminal-border-strong)] my-4"></div>
 
       {/* bộ sưu tập cá nhân */}
-      <div className="flex flex-col gap-4 items-center">
+      <div className="flex flex-col gap-3.5 items-center">
         {PERSONAL_ITEMS.map((item) => {
           const Icon = item.icon;
           return (
@@ -62,6 +63,7 @@ export const Sidebar = () => {
             </button>
           );
         })}
+      </div>
       </div>
 
       {/* chân sidebar: theme + avatar */}

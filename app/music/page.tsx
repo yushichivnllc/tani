@@ -18,6 +18,14 @@ import {
   X,
 } from 'lucide-react';
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Sidebar } from '@/components/Sidebar';
+import { Header } from '@/components/Header';
+import { MobileNav } from '@/components/MobileNav';
+import { SidePanel } from '@/components/SidePanel';
+import { WatchPartyPanel } from '@/components/WatchPartyPanel';
+import { OnboardingModal } from '@/components/OnboardingModal';
+import { ScanModal } from '@/components/ScanModal';
+import { NotificationModal } from '@/components/NotificationModal';
 import {
   FavSong,
   Kara,
@@ -44,8 +52,11 @@ function PosterLayer({ src, alt }: { src: string; alt: string }) {
   const [mode, setMode] = useState<'cors' | 'plain' | 'dead'>('cors');
   if (mode === 'dead') {
     return (
-      <div className="absolute inset-0 bg-[radial-gradient(120%_100%_at_50%_0%,#1c1c19_0%,#0a0a09_100%)]">
-        <div className="absolute inset-0 opacity-25 [background-image:radial-gradient(circle_at_20%_20%,#c6f432_0,transparent_42%),radial-gradient(circle_at_82%_72%,#33332c_0,transparent_46%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(120%_110%_at_50%_0%,#232320_0%,#0c0c0b_72%)]">
+        <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_18%_18%,#c6f432_0,transparent_44%),radial-gradient(circle_at_84%_78%,#3a3a32_0,transparent_48%)]" />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <Music size={44} className="text-white/12" />
+        </div>
       </div>
     );
   }
@@ -91,7 +102,7 @@ function KaraVideo({
       v.pause();
       setPlaying(false);
     }
-  }, [active, failed]);
+  }, [active, failed, mode]);
 
   const togglePlay = () => {
     const v = vidRef.current;
@@ -158,7 +169,7 @@ function KaraVideo({
           type="button"
           onClick={onToggleMute}
           aria-label={muted ? 'Bật tiếng' : 'Tắt tiếng'}
-          className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-black/45 text-white/85 backdrop-blur transition-colors hover:bg-black/70"
+          className="absolute left-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-black/45 text-white/85 backdrop-blur transition-colors hover:bg-black/70"
         >
           {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
         </button>
@@ -213,39 +224,26 @@ function Slide({
 
   return (
     <div className="h-full w-full shrink-0 snap-start">
-      <div className="relative h-full w-full overflow-hidden rounded-t-[36px] bg-black">
-        <KaraVideo kara={kara} active={active} muted={muted} onToggleMute={onToggleMute} />
-
-        {/* gradients */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/72 via-black/22 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-black/85 via-black/38 to-transparent" />
-
-        {/* top-left identity */}
-        <div className="absolute left-5 top-5 z-10 flex items-center gap-2">
-          <span className="flex h-9 items-center gap-2 rounded-full border border-white/12 bg-black/45 px-3.5 text-[11px] font-semibold text-white/85 backdrop-blur">
-            <Music size={13} className="text-[#c6f432]" />
-            kara.moe
-          </span>
-          <span className="rounded-full border border-white/12 bg-black/45 px-3 py-2 text-[11px] text-white/60 backdrop-blur">
-            Bài {index + 1}/{total}
-          </span>
+      {/* thẻ bài hát: trên bo tròn, dưới vuông */}
+      <div className="flex h-full w-full flex-col overflow-hidden rounded-t-[36px] bg-black">
+        {/* vùng video */}
+        <div className="relative min-h-0 flex-1">
+          <KaraVideo kara={kara} active={active} muted={muted} onToggleMute={onToggleMute} />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/65 via-black/20 to-transparent" />
+          {/* top-left identity */}
+          <div className="absolute left-5 top-5 z-10 flex items-center gap-2">
+            <span className="flex h-9 items-center gap-2 rounded-full border border-white/12 bg-black/45 px-3.5 text-[11px] font-semibold text-white/85 backdrop-blur">
+              <Music size={13} className="text-[#c6f432]" />
+              kara.moe
+            </span>
+            <span className="rounded-full border border-white/12 bg-black/45 px-3 py-2 text-[11px] text-white/60 backdrop-blur">
+              Bài {index + 1}/{total}
+            </span>
+          </div>
         </div>
 
-        {/* right rail */}
-        <div className="absolute bottom-[150px] right-4 z-10 flex flex-col items-center gap-3">
-          <a
-            href={karaPage(kara)}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Mở trên kara.moe"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-black/45 text-white/85 backdrop-blur transition-colors hover:bg-black/70"
-          >
-            <ExternalLink size={17} />
-          </a>
-        </div>
-
-        {/* info bar — square bottom (rounded top + square bottom) */}
-        <div className="absolute inset-x-0 bottom-0 z-10 border-t border-white/10 bg-[rgba(8,8,8,0.72)] px-5 py-4 backdrop-blur-xl sm:px-6">
+        {/* thanh thông tin vuông dưới cùng */}
+        <div className="shrink-0 border-t border-white/10 bg-[#111211] px-5 py-4 sm:px-6">
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
               <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug tracking-[-0.01em] text-white">
@@ -274,11 +272,7 @@ function Slide({
                 title="Sao chép tên bài hát"
                 className="flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-white/8 text-white/85 transition-colors hover:bg-white/18"
               >
-                {copied ? (
-                  <Check size={17} className="text-[#c6f432]" />
-                ) : (
-                  <Copy size={17} />
-                )}
+                {copied ? <Check size={17} className="text-[#c6f432]" /> : <Copy size={17} />}
               </button>
               <button
                 type="button"
@@ -293,6 +287,16 @@ function Slide({
               >
                 <Heart size={18} fill={fav ? 'currentColor' : 'none'} />
               </button>
+              <a
+                href={karaPage(kara)}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Mở trên kara.moe"
+                title="Mở trên kara.moe"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-white/8 text-white/85 transition-colors hover:bg-white/18"
+              >
+                <ExternalLink size={17} />
+              </a>
             </div>
           </div>
 
@@ -486,20 +490,30 @@ function MusicFeed() {
     }
   }, [idx, items.length, loading, load]);
 
-  /* keyboard: ↑ ↓ navigate, ESC close */
+  /* keyboard: ↑ ↓ navigate, ESC close (skip when typing) */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (
+        el &&
+        (el.tagName === 'INPUT' ||
+          el.tagName === 'TEXTAREA' ||
+          el.tagName === 'SELECT' ||
+          el.isContentEditable)
+      ) {
+        return;
+      }
       if (e.key === 'Escape') {
         setShowFavs(false);
         return;
       }
-      const el = scrollerRef.current;
-      if (!el || items.length === 0) return;
+      const sc = scrollerRef.current;
+      if (!sc || items.length === 0) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
         const next = e.key === 'ArrowDown' ? idx + 1 : idx - 1;
         const clamped = Math.min(Math.max(next, 0), items.length - 1);
-        el.scrollTo({ top: clamped * el.clientHeight, behavior: 'smooth' });
+        sc.scrollTo({ top: clamped * sc.clientHeight, behavior: 'smooth' });
       }
     };
     window.addEventListener('keydown', onKey);
@@ -541,12 +555,10 @@ function MusicFeed() {
     flash('Đã xóa khỏi danh sách');
   };
 
-  const current = items[Math.min(idx, items.length - 1)];
-
   return (
     <>
-      {/* header */}
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+      {/* đầu trang */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c6f432]">
             Karaoke · Kara.moe
@@ -555,11 +567,11 @@ function MusicFeed() {
             Nhạc karaoke ngẫu nhiên
           </h1>
           <p className="mt-2 max-w-[54ch] text-[13.5px] leading-relaxed text-[var(--terminal-muted)]">
-            Lướt dọc như TikTok. Bấm biểu tượng để sao chép tên bài, bấm ❤ để lưu bài hát
-            yêu thích.
+            Lướt dọc như TikTok — cuộn hoặc dùng phím ↑ ↓ để đổi bài. Bấm biểu tượng để
+            sao chép tên bài, bấm ❤ để lưu bài hát yêu thích.
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={() => setShowFavs(true)}
@@ -583,8 +595,8 @@ function MusicFeed() {
         </div>
       </div>
 
-      {/* feed */}
-      <div className="relative h-[calc(100vh-240px)] min-h-[520px] overflow-hidden rounded-[28px] border border-black/25 bg-[#0b0b0b] shadow-[0_28px_80px_rgba(10,10,9,0.16)]">
+      {/* feed dọc */}
+      <div className="relative h-[min(72vh,780px)] min-h-[460px] overflow-hidden rounded-[28px] border border-black/25 bg-[#0b0b0b] shadow-[0_28px_80px_rgba(10,10,9,0.16)]">
         {error && items.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-4 px-8 text-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/10 bg-white/5">
@@ -638,13 +650,6 @@ function MusicFeed() {
           </div>
         )}
 
-        {/* scroll hint */}
-        {items.length > 1 && (
-          <div className="pointer-events-none absolute bottom-[128px] left-1/2 z-10 hidden -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-3.5 py-1.5 text-[10.5px] text-white/55 backdrop-blur sm:flex">
-            Lướt lên xuống hoặc dùng phím ↑ ↓ để đổi bài
-          </div>
-        )}
-
         {/* toast */}
         {toast && (
           <div className="absolute left-1/2 top-5 z-20 -translate-x-1/2 animate-in fade-in zoom-in duration-200">
@@ -655,7 +660,7 @@ function MusicFeed() {
         )}
       </div>
 
-      {/* saved songs */}
+      {/* danh sách đã lưu */}
       {showFavs && (
         <FavPanel
           favs={favs}
@@ -665,32 +670,38 @@ function MusicFeed() {
           onCopy={(t) => copyTitle(t)}
         />
       )}
-
-      {/* current song quick link (sr-friendly) */}
-      {current && (
-        <p className="mt-4 text-center text-[12px] text-[var(--terminal-muted)]">
-          Đang xem: <span className="font-semibold text-white">{karaTitle(current)}</span> —
-          nghe thêm tại{' '}
-          <a
-            href={karaPage(current)}
-            target="_blank"
-            rel="noreferrer"
-            className="underline decoration-[#c6f432] underline-offset-2 hover:text-white"
-          >
-            kara.moe
-          </a>
-        </p>
-      )}
     </>
   );
 }
+
+/* ------------------------------------------------------------------ */
+
+const MusicShell = () => {
+  return (
+    <div className="min-h-screen w-full flex opacity-100 transition-opacity duration-500 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] font-sans">
+      <Sidebar />
+      <main className="ml-[100px] max-lg:ml-0 flex-1 flex flex-col min-h-screen relative w-[calc(100%-100px)] max-lg:w-full max-lg:pb-[90px]">
+        <Header />
+        <div className="pt-[100px] px-10 pb-[60px] max-w-[1600px] mx-auto flex flex-col gap-8 w-full max-md:pt-[86px] max-md:px-4 max-md:pb-[80px] max-md:gap-6">
+          <MusicFeed />
+        </div>
+      </main>
+      <MobileNav />
+      <SidePanel />
+      <WatchPartyPanel />
+      <OnboardingModal />
+      <ScanModal />
+      <NotificationModal />
+    </div>
+  );
+};
 
 export default function MusicPage() {
   return (
     <Suspense
       fallback={<div className="min-h-screen w-full bg-[var(--terminal-bg)]"></div>}
     >
-      <MusicFeed />
+      <MusicShell />
     </Suspense>
   );
 }
