@@ -8,9 +8,10 @@ import { ArrowLeft, ExternalLink, Globe, Pause, Play, Volume2, VolumeX, Clapperb
  * AMV Feed — feed video anime edit kiểu TikTok lấy từ loopvember.vision
  * (AMV Loop Challenge #loopvember26 / #amvvision, xem https://loopvember.vision/#explore).
  *
- * Mỗi thẻ: bìa + video thử theo chuỗi URL ứng viên (mp4/webm/mov... cạnh file bìa).
- * Nếu web nguồn không cho phát trực tiếp → hiện bìa + link, hoặc bật "Chế độ nhúng"
- * để xem chính trang loopvember.vision ngay trong app.
+ * Mỗi thẻ: bìa + video clip gốc của loopvember (pattern /media/{tk|ig}/{id}.mp4, .avc.mp4, .hevc.mp4
+ * — mirrorFor() trong app.js của web nguồn). Nếu nguồn chặn/phát không nổi (timeout ~2.6s hoặc lỗi)
+ * → tự chuyển sang player nhúng chính chủ TikTok/Instagram (luôn phát được trong app).
+ * "Chế độ nhúng" trên phải = xem chính trang loopvember.vision trong app.
  */
 
 type LoopEntry = {
@@ -124,15 +125,15 @@ const LOOP_ENTRIES: LoopEntry[] = [
   },
 ];
 
-/** Ứng viên video: file media cạnh file bìa (mp4/webm/mov/m4v, có thể kèm ?p=) */
-function videoCandidates(cover: string): string[] {
-  const base = cover.replace(/\.(jpe?g|png|webp|avif)(\?.*)?$/i, '');
-  return [`${base}.mp4`, `${base}.webm`, `${base}.mp4?p=2`, `${base}.webm?p=2`, `${base}.mov`, `${base}.m4v`];
-}
-
 function entryId(cover: string): string {
   const m = /\/media\/(?:tk|ig)\/([A-Za-z0-9._-]+?)\.(?:jpe?g|png|webp|avif)/i.exec(cover);
   return m ? m[1] : '';
+}
+
+/** Ứng viên clip gốc — đúng pattern mirrorFor() của web nguồn: {base}.mp4 / .avc.mp4 / .hevc.mp4 */
+function videoCandidates(cover: string): string[] {
+  const base = cover.replace(/\.(jpe?g|png|webp|avif)(\?.*)?$/i, '');
+  return [`${base}.mp4`, `${base}.avc.mp4`, `${base}.hevc.mp4`];
 }
 
 function postUrl(e: LoopEntry): string {
@@ -143,6 +144,15 @@ function postUrl(e: LoopEntry): string {
     : `https://www.instagram.com/p/${id}/`;
 }
 
+/** Player nhúng chính chủ — được phép nhúng từ mọi trang, luôn phát được */
+function embedUrl(e: LoopEntry): string {
+  const id = entryId(e.cover);
+  if (!id) return '';
+  return e.platform === 'TikTok'
+    ? `https://www.tiktok.com/embed/v2/${id}`
+    : `https://www.instagram.com/p/${id}/embed/`;
+}
+
 const circleBtnCls =
   'flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-black/55 text-white/90 backdrop-blur-md transition hover:scale-105 hover:text-[var(--terminal-accent)]';
 
@@ -151,30 +161,42 @@ function Slide({
   index,
   active,
   muted,
-  onVideoFail,
 }: {
   entry: LoopEntry;
   index: number;
   active: boolean;
   muted: boolean;
-  onVideoFail: (index: number) => void;
 }) {
   const candidates = videoCandidates(entry.cover);
   const [srcIdx, setSrcIdx] = useState(0);
-  const [videoDead, setVideoDead] = useState(false);
+  const [stage, setStage] = useState<'video' | 'embed' | 'dead'>('video');
   const [playing, setPlaying] = useState(true);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const readyRef = useRef(false);
+
+  const goFallback = () => setStage(embedUrl(entry) ? 'embed' : 'dead');
+
+  // clip gốc phải tải metadata trong ~2.6s kể từ khi thẻ active, nếu không → nhúng
+  useEffect(() => {
+    if (stage !== 'video' || !active) return;
+    readyRef.current = false;
+    const t = window.setTimeout(() => {
+      if (!readyRef.current) goFallback();
+    }, 2600);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, stage, srcIdx]);
 
   useEffect(() => {
     const v = videoRef.current;
-    if (!v) return;
+    if (!v || stage !== 'video') return;
     if (active && playing) {
       const p = v.play();
       if (p && p.catch) p.catch(() => undefined);
     } else {
       v.pause();
     }
-  }, [active, playing, srcIdx]);
+  }, [active, playing, srcIdx, stage]);
 
   const togglePlay = () => setPlaying((p) => !p);
 
@@ -194,7 +216,48 @@ function Slide({
 
       {/* media chính */}
       <div className="relative z-10 flex h-full w-full items-center justify-center px-4 pt-24 pb-40">
-        {videoDead ? (
+        {stage === 'video' ? (
+          <video
+            key={srcIdx}
+            ref={videoRef}
+            src={candidates[srcIdx]}
+            poster={entry.cover}
+            className="max-h-full w-auto max-w-full cursor-pointer rounded-[18px] object-contain shadow-[0_30px_90px_rgba(0,0,0,0.55)]"
+            loop
+            muted={muted}
+            playsInline
+            autoPlay={active && playing}
+            preload={active ? 'auto' : 'none'}
+            onClick={togglePlay}
+            onLoadedMetadata={() => {
+              readyRef.current = true;
+            }}
+            onError={() => {
+              const next = srcIdx + 1;
+              if (next >= candidates.length) goFallback();
+              else setSrcIdx(next);
+            }}
+          />
+        ) : stage === 'embed' ? (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-3">
+            <iframe
+              src={embedUrl(entry)}
+              title={`AMV ${entry.author} · ${entry.platform}`}
+              className="h-[70dvh] w-[min(430px,92vw)] rounded-[18px] border-0 bg-black shadow-[0_30px_90px_rgba(0,0,0,0.55)]"
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowFullScreen
+              referrerPolicy="no-referrer"
+            />
+            <a
+              href={postUrl(entry)}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-black/55 px-4 py-2 text-[11px] font-bold text-white/85 backdrop-blur-md transition hover:text-[var(--terminal-accent)]"
+            >
+              <ExternalLink size={12} /> Không xem được? Mở bài gốc trên {entry.platform}
+            </a>
+          </div>
+        ) : (
           <div className="relative flex max-h-full flex-col items-center gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -208,7 +271,7 @@ function Slide({
             />
             <div className="max-w-[420px] rounded-[18px] border border-white/10 bg-black/70 px-5 py-4 text-center backdrop-blur-md">
               <p className="text-[12.5px] font-bold text-white/85">
-                Web nguồn không cho phát trực tiếp video này trong app.
+                Không phát được video này trong app — mở bài gốc để xem nhé.
               </p>
               <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
                 <a
@@ -230,33 +293,10 @@ function Slide({
               </div>
             </div>
           </div>
-        ) : (
-          <video
-            key={srcIdx}
-            ref={videoRef}
-            src={candidates[srcIdx]}
-            poster={entry.cover}
-            className="max-h-full w-auto max-w-full cursor-pointer rounded-[18px] object-contain shadow-[0_30px_90px_rgba(0,0,0,0.55)]"
-            loop
-            muted={muted}
-            playsInline
-            autoPlay={active && playing}
-            preload={active ? 'auto' : 'none'}
-            onClick={togglePlay}
-            onError={() => {
-              const next = srcIdx + 1;
-              if (next >= candidates.length) {
-                setVideoDead(true);
-                onVideoFail(index);
-              } else {
-                setSrcIdx(next);
-              }
-            }}
-          />
         )}
 
-        {/* nút play/pause */}
-        {!videoDead && (
+        {/* nút play/pause — chỉ ở clip gốc */}
+        {stage === 'video' && (
           <button
             type="button"
             aria-label={playing ? 'Tạm dừng' : 'Phát'}
@@ -277,6 +317,7 @@ function Slide({
         </div>
         <div className="mt-0.5 text-[11px] font-bold text-white/70 drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
           {entry.platform} · {entry.date}
+          {stage === 'embed' && <span className="ml-2 rounded-full bg-white/15 px-2 py-0.5 text-[10px]">đang phát bản nhúng</span>}
         </div>
         <p className="mt-1.5 line-clamp-2 max-w-[520px] text-[12px] font-semibold leading-relaxed text-white/85 drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
           {entry.caption}
@@ -314,7 +355,6 @@ function LoopFeed() {
   const [muted, setMuted] = useState(true);
   const [embed, setEmbed] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
-  const [anyFailed, setAnyFailed] = useState(false);
   const trackRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -382,24 +422,6 @@ function LoopFeed() {
         </div>
       </div>
 
-      {/* gợi ý khi video không phát được */}
-      {anyFailed && !embed && (
-        <div className="pointer-events-none absolute inset-x-0 top-[76px] z-30 flex justify-center px-5">
-          <div className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-full border border-white/10 bg-black/70 px-4 py-2 text-[11px] font-bold text-white/80 backdrop-blur-md">
-            <Film size={13} className="text-[var(--terminal-accent)]" />
-            Một số video không phát trực tiếp được — thử
-            <button
-              type="button"
-              onClick={() => setEmbed(true)}
-              className="rounded-full bg-[var(--terminal-accent)] px-3 py-1 text-[11px] font-extrabold text-[#111211] hover:brightness-110 transition"
-            >
-              Chế độ nhúng
-            </button>
-            hoặc mở bài trên web nguồn.
-          </div>
-        </div>
-      )}
-
       {embed ? (
         <div className="flex h-full w-full flex-col">
           <div className="h-[72px] shrink-0" />
@@ -422,14 +444,7 @@ function LoopFeed() {
           style={{ scrollbarWidth: 'none' }}
         >
           {LOOP_ENTRIES.map((e, i) => (
-            <Slide
-              key={`${e.author}-${i}`}
-              entry={e}
-              index={i}
-              active={i === activeIdx}
-              muted={muted}
-              onVideoFail={() => setAnyFailed(true)}
-            />
+            <Slide key={`${e.author}-${i}`} entry={e} index={i} active={i === activeIdx} muted={muted} />
           ))}
           <section className="flex h-[100dvh] w-full shrink-0 snap-start snap-always flex-col items-center justify-center gap-4 px-6 text-center">
             <Clapperboard size={34} className="text-[var(--terminal-accent)]" />

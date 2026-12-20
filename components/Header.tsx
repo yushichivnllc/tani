@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Search, Database, Bell, ArrowRight, Moon, Sun, Sparkles } from 'lucide-react';
+import { Search, Database, Settings, ArrowRight, Moon, Sun, Sparkles } from 'lucide-react';
 import { getApiItems, isApiSuccess, searchMovies, normalizeMovies, onImgError } from '@/lib/api';
 import { useAppContext } from '@/lib/store';
+import { SettingsPanel } from '@/components/SettingsPanel';
 
 export const Header = () => {
   const router = useRouter();
@@ -17,7 +18,8 @@ export const Header = () => {
   const [isSearching, setIsSearching] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
-  const { theme, toggleTheme, setCurrentMovieSlug, setIsScanModalOpen, setIsNotificationModalOpen, recentSearches, addRecentSearch, clearRecentSearches } = useAppContext();
+  const { theme, toggleTheme, setCurrentMovieSlug, setIsScanModalOpen, recentSearches, addRecentSearch, clearRecentSearches } = useAppContext();
+  const [showSettings, setShowSettings] = useState(false);
 
   useEffect(() => {
     setSearchQuery(queryParam);
@@ -108,7 +110,7 @@ export const Header = () => {
 
         {/* Logo vui + chip "Mới" */}
         <div className="flex items-center gap-2.5 cursor-pointer group shrink-0" onClick={() => router.push('/')}>
-          <div className="w-10 h-10 rounded-[14px] bg-[#c6f432] text-[#111211] flex items-center justify-center font-black text-xl shadow-[0_8px_18px_rgba(0,0,0,0.14)] group-hover:-translate-y-0.5 transition-transform">t</div>
+          <div className="w-10 h-10 rounded-[14px] bg-[var(--terminal-accent)] text-[#111211] flex items-center justify-center font-black text-xl shadow-[0_8px_18px_rgba(0,0,0,0.14)] group-hover:-translate-y-0.5 transition-transform">t</div>
           <div className="flex flex-col leading-none max-md:hidden">
             <span className="font-mono font-extrabold text-[1.15rem] text-[var(--terminal-ink)]">T-ANIME</span>
             <span className="flex items-center gap-1 mt-0.5">
@@ -121,7 +123,7 @@ export const Header = () => {
         {/* Search — pill trắng */}
         <div className="flex-1 min-w-0 flex justify-center" ref={searchRef}>
           <div className="relative w-full max-w-[520px]">
-            <div className="flex items-center gap-2 bg-[var(--terminal-panel)] border border-[var(--terminal-border)] rounded-full pl-4 pr-1.5 py-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.12)] transition-all focus-within:shadow-[0_14px_36px_rgba(198,244,50,0.22)]">
+            <div className="flex items-center gap-2 bg-[var(--terminal-panel)] border border-[var(--terminal-border)] rounded-full pl-4 pr-1.5 py-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.12)] transition-all focus-within:shadow-[0_14px_36px_rgba(var(--terminal-accent-rgb),0.22)]">
 
               <Search size={17} className="text-[var(--terminal-ink-faint)] shrink-0 max-md:w-4 max-md:h-4" />
               <input 
@@ -209,12 +211,12 @@ export const Header = () => {
           <button className="w-10 h-10 max-md:w-9 max-md:h-9 rounded-full bg-[var(--terminal-panel)] border border-[var(--terminal-border)] shadow-[0_8px_22px_rgba(0,0,0,0.12)] text-[var(--terminal-ink-muted)] flex items-center justify-center transition-all hover:-translate-y-0.5 hover:text-[var(--terminal-ink)]" onClick={() => setIsScanModalOpen(true)} title="Công Cụ Quét Dữ Liệu">
             <Database size={17} />
           </button>
-          <button className="w-10 h-10 max-md:w-9 max-md:h-9 rounded-full bg-[var(--terminal-panel)] border border-[var(--terminal-border)] shadow-[0_8px_22px_rgba(0,0,0,0.12)] text-[var(--terminal-ink-muted)] flex items-center justify-center transition-all relative hover:-translate-y-0.5 hover:text-[var(--terminal-ink)]" onClick={() => setIsNotificationModalOpen(true)}>
-            <Bell size={17} />
-            <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-[#ff4d4f] rounded-full border-2 border-[var(--terminal-panel)]"></span>
+          <button className="w-10 h-10 max-md:w-9 max-md:h-9 rounded-full bg-[var(--terminal-panel)] border border-[var(--terminal-border)] shadow-[0_8px_22px_rgba(0,0,0,0.12)] text-[var(--terminal-ink-muted)] flex items-center justify-center transition-all hover:-translate-y-0.5 hover:text-[var(--terminal-ink)]" onClick={() => setShowSettings(true)} title="Cài đặt" aria-label="Cài đặt">
+            <Settings size={17} />
           </button>
         </div>
       </div>
+      <SettingsPanel open={showSettings} onClose={() => setShowSettings(false)} />
     </header>
   );
 };
