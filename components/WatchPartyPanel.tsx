@@ -59,7 +59,7 @@ export const WatchPartyPanel = () => {
   const closePanel = () => setIsWatchPartyOpen(false);
 
   const baseBtn =
-    'px-6 py-3.5 rounded-[14px] border font-black font-mono  transition-all flex items-center justify-center gap-2 shadow-[0_4px_16px_rgba(0,0,0,0.10)] hover:-translate-y-0.5 hover:shadow-[0_0_24px_rgba(198,244,50,0.12)]';
+    'px-6 py-3.5 rounded-[14px] border font-black font-mono  transition-all flex items-center justify-center gap-2 shadow-[0_4px_16px_rgba(0,0,0,0.10)] hover:-translate-y-0.5 hover:shadow-[0_0_24px_rgba(var(--terminal-accent-rgb),0.12)]';
 
   return (
     <>
@@ -96,13 +96,13 @@ export const WatchPartyPanel = () => {
             <div className="mt-8 flex gap-3 relative z-10">
               <button
                 onClick={copyInviteLink}
-                className={`${baseBtn} ${isCopied ? 'bg-[var(--terminal-green)] text-[#111211]' : 'bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] border-[var(--terminal-border-strong)] hover:bg-[var(--terminal-green)] hover:text-[#111211]'}`}
+                className={`${baseBtn} ${isCopied ? 'bg-[var(--terminal-green)] text-[var(--terminal-accent-contrast)]' : 'bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] border-[var(--terminal-border-strong)] hover:bg-[var(--terminal-green)] hover:text-[var(--terminal-accent-contrast)]'}`}
               >
                 {isCopied ? <><Check size={18} /> ĐÃ LẤY ID KÌA!</> : <><Copy size={18} /> COPY ID CỦA RẠP</>}
               </button>
               <button
                 onClick={leaveRoom}
-                className="w-[50px] shrink-0 border border-[var(--terminal-border-strong)] rounded-[14px] bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] hover:bg-[var(--terminal-green)] hover:text-[#111211] transition-all flex items-center justify-center shadow-[0_4px_16px_rgba(0,0,0,0.10)]"
+                className="w-[50px] shrink-0 border border-[var(--terminal-border-strong)] rounded-[14px] bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] hover:bg-[var(--terminal-green)] hover:text-[var(--terminal-accent-contrast)] transition-all flex items-center justify-center shadow-[0_4px_16px_rgba(0,0,0,0.10)]"
               >
                 <LogOut size={20} />
               </button>
@@ -135,7 +135,7 @@ export const WatchPartyPanel = () => {
 
                 <button
                   onClick={handleCreateRoom}
-                  className={`${baseBtn} w-full bg-[var(--terminal-green)] text-[#111211] hover:bg-[var(--terminal-cyan)] hover:text-[var(--terminal-ink)]`}
+                  className={`${baseBtn} w-full bg-[var(--terminal-green)] text-[var(--terminal-accent-contrast)] hover:bg-[var(--terminal-cyan)] hover:text-[var(--terminal-ink)]`}
                 >
                   <span className="relative z-10 flex items-center justify-center gap-2"><Sparkles size={18} /> TẠO RẠP CỦA RIÊNG MÌNH</span>
                 </button>
@@ -157,7 +157,7 @@ export const WatchPartyPanel = () => {
                   <button
                     type="submit"
                     disabled={!joinId.trim()}
-                    className="absolute right-2 top-2 bottom-2 px-5 bg-[var(--terminal-green)] text-[#111211] rounded-[12px] font-extrabold text-[0.9rem] transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="absolute right-2 top-2 bottom-2 px-5 bg-[var(--terminal-green)] text-[var(--terminal-accent-contrast)] rounded-[12px] font-extrabold text-[0.9rem] transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     VÀO NGAY
                   </button>
@@ -185,7 +185,7 @@ export const WatchPartyPanel = () => {
                         <span className="text-[0.7rem] font-bold font-mono text-[var(--terminal-muted)]">[{msg.time}]</span>
                       </div>
                       <div
-                        className={`px-4 py-3 text-[0.95rem] font-bold font-mono leading-[1.5] relative break-words border shadow-[0_0_12px_rgba(0,0,0,0.08)] rounded-[18px] transition-colors ${isSelf ? 'bg-[var(--terminal-green)] text-[#111211] border-[var(--terminal-green)]' : 'bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] border-[var(--terminal-border)]'}`}
+                        className={`px-4 py-3 text-[0.95rem] font-bold font-mono leading-[1.5] relative break-words border shadow-[0_0_12px_rgba(0,0,0,0.08)] rounded-[18px] transition-colors ${isSelf ? 'bg-[var(--terminal-green)] text-[var(--terminal-accent-contrast)] border-[var(--terminal-green)]' : 'bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] border-[var(--terminal-border)]'}`}
                       >
                         {msg.text}
                       </div>
@@ -198,10 +198,10 @@ export const WatchPartyPanel = () => {
 
             <div className="p-4 pb-6 md:p-6 md:pb-8 bg-[var(--terminal-bg-2)]/30 border-t border-[var(--terminal-border)] relative z-20">
               <form
-                className="flex items-center gap-2 bg-[var(--terminal-bg-2)]/50 rounded-[18px] p-2 border border-[var(--terminal-border)] focus-within:border-[var(--terminal-green)] focus-within:shadow-[0_0_24px_rgba(198,244,50,0.12)] transition-all"
+                className="flex items-center gap-2 bg-[var(--terminal-bg-2)]/50 rounded-[18px] p-2 border border-[var(--terminal-border)] focus-within:border-[var(--terminal-green)] focus-within:shadow-[0_0_24px_rgba(var(--terminal-accent-rgb),0.12)] transition-all"
                 onSubmit={handleSendMessage}
               >
-                <button type="button" className="w-10 h-10 flex items-center justify-center text-[var(--terminal-green)] border border-[var(--terminal-border)] hover:bg-[var(--terminal-green)] hover:text-[#111211] transition-all rounded-[14px] shrink-0">
+                <button type="button" className="w-10 h-10 flex items-center justify-center text-[var(--terminal-green)] border border-[var(--terminal-border)] hover:bg-[var(--terminal-green)] hover:text-[var(--terminal-accent-contrast)] transition-all rounded-[14px] shrink-0">
                   <Heart size={20} className="fill-current" />
                 </button>
                 <input
@@ -213,7 +213,7 @@ export const WatchPartyPanel = () => {
                 />
                 <button
                   type="submit"
-                  className={`w-10 h-10 flex items-center justify-center rounded-[14px] border transition-all shrink-0 ${inputValue.trim() ? 'bg-[var(--terminal-green)] text-[#111211] border-[var(--terminal-green)] shadow-[0_0_16px_rgba(198,244,50,0.18)] hover:scale-105' : 'bg-[var(--terminal-bg-2)] border-[var(--terminal-border)] text-[var(--terminal-muted)]/30'}`}
+                  className={`w-10 h-10 flex items-center justify-center rounded-[14px] border transition-all shrink-0 ${inputValue.trim() ? 'bg-[var(--terminal-green)] text-[var(--terminal-accent-contrast)] border-[var(--terminal-green)] shadow-[0_0_16px_rgba(var(--terminal-accent-rgb),0.18)] hover:scale-105' : 'bg-[var(--terminal-bg-2)] border-[var(--terminal-border)] text-[var(--terminal-muted)]/30'}`}
                 >
                   <Send size={18} className={inputValue.trim() ? "translate-x-[1px] -translate-y-[1px]" : ""} />
                 </button>

@@ -13,6 +13,9 @@ interface AppContextType {
   setUserProfile: (profile: UserProfile) => void;
   preferences: string[];
   setPreferences: (prefs: string[]) => void;
+  accent: string;
+  setAccent: (hex: string) => void;
+  usageSeconds: number;
   favorites: Movie[];
   toggleFavorite: (movie: Movie) => void;
   history: Movie[];
@@ -184,7 +187,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('tanime_theme') as 'dark' | 'light' || 'light';
+    const savedTheme = localStorage.getItem('tanime_theme') === 'dark' ? 'dark' : 'light';
     setTheme(savedTheme);
     // Light là mặc định (không cần attr), chỉ gắn attr khi ở chế độ đêm
     if (savedTheme === 'dark') {
@@ -221,7 +224,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const toggleTheme = () => {
     const newTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(newTheme);
-    localStorage.setItem('tanime_theme', newTheme);
+    try { localStorage.setItem('tanime_theme', newTheme); } catch { /* Giao diện vẫn đổi nếu lưu trữ bị chặn. */ }
     if (newTheme === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark');
     } else {
@@ -335,6 +338,57 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     localStorage.removeItem('tanime_recent_searches');
   }, []);
 
+  const [accent, setAccentState] = useState<string>(() => {
+    if (typeof window === 'undefined') return '#c6f432';
+    return localStorage.getItem('tanime_accent') || '#c6f432';
+  });
+
+  const setAccent = useCallback((hex: string) => {
+    setAccentState(hex);
+    try {
+      localStorage.setItem('tanime_accent', hex);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--terminal-accent', accent);
+    const m = /^#?([0-9a-f]{6})$/i.exec(accent);
+    if (m) {
+      const r = parseInt(m[1].slice(0, 2), 16);
+      const g = parseInt(m[1].slice(2, 4), 16);
+      const b = parseInt(m[1].slice(4, 6), 16);
+      root.style.setProperty('--terminal-accent-rgb', `${r}, ${g}, ${b}`);
+      const linear = [r, g, b].map(v => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+      const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+      root.style.setProperty('--terminal-accent-contrast', luminance > 0.179 ? '#111211' : '#ffffff');
+    }
+  }, [accent]);
+
+  const [usageSeconds, setUsageSeconds] = useState<number>(() => {
+    if (typeof window === 'undefined') return 0;
+    return Math.max(0, Math.floor(Number(localStorage.getItem('tanime_usage_seconds')) || 0));
+  });
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        setUsageSeconds((s) => {
+          const n = s + 5;
+          try {
+            localStorage.setItem('tanime_usage_seconds', String(n));
+          } catch {
+            /* ignore */
+          }
+          return n;
+        });
+      }
+    }, 5000);
+    return () => window.clearInterval(id);
+  }, []);
+
   return (
     <AppContext.Provider value={{
       theme, toggleTheme, userProfile, setUserProfile, preferences, setPreferences,
@@ -344,6 +398,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       isScanModalOpen, setIsScanModalOpen, isNotificationModalOpen, setIsNotificationModalOpen,
       notificationSettings, setNotificationSettings, currentMovieSlug, setCurrentMovieSlug,
       recentSearches, addRecentSearch, clearRecentSearches,
+      accent, setAccent, usageSeconds,
       isWatchPartyOpen, setIsWatchPartyOpen,
       peerId, roomId, isHost, peers, messages, initHost, joinRoom, leaveRoom, sendP2PMessage, setVideoSyncCallback,
       unreadCount, setUnreadCount

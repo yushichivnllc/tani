@@ -514,3 +514,40 @@ export async function translateChapter(
   }
   return body;
 }
+
+/* ===== Book favorites (localStorage) ===== */
+export type BookFav = { id: string; title: string; author: string; cover?: string; addedAt: number };
+const BOOK_FAV_KEY = 'tanime_novel_favs';
+
+export function loadBookFavs(): BookFav[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(BOOK_FAV_KEY) || '[]');
+    if (!Array.isArray(raw)) return [];
+    return raw.filter((x): x is BookFav => !!x && typeof x.id === 'string' && typeof x.title === 'string');
+  } catch {
+    return [];
+  }
+}
+
+export function saveBookFavs(favs: BookFav[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(BOOK_FAV_KEY, JSON.stringify(favs));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function toggleBookFav(book: { id: string; title: string; author?: string; cover?: string }): boolean {
+  const list = loadBookFavs();
+  const i = list.findIndex((f) => f.id === book.id);
+  if (i >= 0) {
+    list.splice(i, 1);
+    saveBookFavs(list);
+    return false;
+  }
+  list.unshift({ id: book.id, title: book.title, author: book.author || '', cover: book.cover, addedAt: Date.now() });
+  saveBookFavs(list);
+  return true;
+}

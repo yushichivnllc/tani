@@ -21,14 +21,18 @@
   --terminal-muted: #8a8a84;
   /* icon mờ trên nền tối (thanh player) — luôn sáng */
   --terminal-ink-soft: #d6d6cf;
+  --terminal-overlay-strong: rgba(0, 0, 0, 0.78);
 
-  /* điểm nhấn — lime */
-  --terminal-green: #c6f432;
-  --terminal-green-hover: #b3e029;
-  --terminal-green-soft: #e3fa9c;
-  --terminal-green-tint: #f0f7d8;
+  /* điểm nhấn — lime (đổi qua --terminal-accent) */
+  --terminal-accent: #c6f432;
+  --terminal-accent-rgb: 198, 244, 50;
+  --terminal-accent-contrast: #111211;
+  --terminal-green: var(--terminal-accent);
+  --terminal-green-hover: color-mix(in srgb, var(--terminal-accent), black 10%);
+  --terminal-green-soft: color-mix(in srgb, var(--terminal-accent), white 60%);
+  --terminal-green-tint: color-mix(in srgb, var(--terminal-accent), white 90%);
 
-  --terminal-cyan: #a8d32e;
+  --terminal-cyan: var(--terminal-accent);
   --terminal-pink: #f2728f;
   --terminal-purple: #9b8cf5;
   --terminal-yellow: #ffd84d;
@@ -53,13 +57,13 @@
   --terminal-shadow-lg: 0 22px 56px rgba(0, 0, 0, 0.14);
 
   --terminal-radial:
-    radial-gradient(circle at 88% -8%, rgba(198, 244, 50, 0.16), transparent 42%),
+    radial-gradient(circle at 88% -8%, rgba(var(--terminal-accent-rgb), 0.16), transparent 42%),
     radial-gradient(circle at 2% 8%, rgba(0, 0, 0, 0.03), transparent 36%),
     linear-gradient(180deg, #f4f4f1 0%, #f0f0ec 55%, #f2f2ef 100%);
 
   /* nhạc */
   --music-primary: #171716;
-  --music-accent: #c6f432;
+  --music-accent: var(--terminal-accent);
   --music-bg: #f2f2ef;
   --music-surface: #ffffff;
   --music-text: #111211;
@@ -67,18 +71,19 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --terminal-bg: #0d0d0c;
   --terminal-bg-2: #141413;
   --terminal-ink: #f2f2ef;
   --terminal-ink-muted: #94948c;
   --terminal-ink-faint: #5c5c56;
 
-  --terminal-green: #c6f432;
-  --terminal-green-hover: #d4f96b;
-  --terminal-green-soft: #3a4416;
-  --terminal-green-tint: rgba(198, 244, 50, 0.12);
+  --terminal-green: var(--terminal-accent);
+  --terminal-green-hover: color-mix(in srgb, var(--terminal-accent), white 16%);
+  --terminal-green-soft: color-mix(in srgb, var(--terminal-accent), #141413 80%);
+  --terminal-green-tint: rgba(var(--terminal-accent-rgb), 0.12);
 
-  --terminal-cyan: #c6f432;
+  --terminal-cyan: var(--terminal-accent);
   --terminal-pink: #f2728f;
   --terminal-purple: #a99bf7;
   --terminal-yellow: #ffd84d;
@@ -97,18 +102,19 @@
   --terminal-shadow-lg: 0 22px 56px rgba(0, 0, 0, 0.6);
 
   --terminal-radial:
-    radial-gradient(circle at 88% -8%, rgba(198, 244, 50, 0.08), transparent 42%),
+    radial-gradient(circle at 88% -8%, rgba(var(--terminal-accent-rgb), 0.08), transparent 42%),
     linear-gradient(180deg, #0d0d0c 0%, #141413 60%, #0d0d0c 100%);
 
   --music-bg: #0d0d0c;
   --music-surface: #191918;
   --music-text: #f2f2ef;
   --music-text-secondary: #94948c;
-  --music-primary: #c6f432;
-  --music-accent: #c6f432;
+  --music-primary: var(--terminal-accent);
+  --music-accent: var(--terminal-accent);
 }
 
 html {
+  color-scheme: light;
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
 }
@@ -128,7 +134,7 @@ body {
 }
 
 ::selection {
-  background: rgba(198, 244, 50, 0.45);
+  background: rgba(var(--terminal-accent-rgb), 0.45);
 }
 
 ::-webkit-scrollbar {
@@ -164,17 +170,17 @@ body {
 /* Nút pill LIME chữ đen + vòng tròn đen chứa icon (CTA "Book a ride") */
 .pixel-button {
   background: var(--terminal-green);
-  color: #111211;
+  color: var(--terminal-accent-contrast);
   border-radius: 999px;
   font-family: var(--terminal-font-sans);
   font-weight: 700;
-  box-shadow: 0 12px 28px rgba(160, 200, 30, 0.35);
+  box-shadow: 0 12px 28px rgba(var(--terminal-accent-rgb), 0.35);
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s, filter 0.2s;
 }
 .pixel-button:hover {
   transform: translateY(-2px);
   filter: brightness(1.03);
-  box-shadow: 0 18px 38px rgba(160, 200, 30, 0.45);
+  box-shadow: 0 18px 38px rgba(var(--terminal-accent-rgb), 0.45);
 }
 .pixel-button:active {
   transform: translateY(0);
@@ -328,12 +334,12 @@ body {
   box-shadow: 0 14px 28px rgba(0, 0, 0, 0.12);
 }
 /* variant lime = active */
-.tile-blue    { background: var(--terminal-green); color: #111211; box-shadow: 0 12px 26px rgba(160, 200, 30, 0.4); }
+.tile-blue    { background: var(--terminal-green); color: var(--terminal-accent-contrast); box-shadow: 0 12px 26px rgba(var(--terminal-accent-rgb), 0.4); }
 .tile-purple  { background: var(--terminal-panel); color: var(--terminal-ink); }
 .tile-teal    { background: var(--terminal-panel); color: var(--terminal-ink); }
 .tile-orange  { background: var(--terminal-panel); color: var(--terminal-ink); }
 .tile-pink    { background: var(--terminal-panel); color: var(--terminal-ink); }
-.tile-yellow  { background: var(--terminal-green); color: #111211; box-shadow: 0 12px 26px rgba(160, 200, 30, 0.4); }
+.tile-yellow  { background: var(--terminal-green); color: var(--terminal-accent-contrast); box-shadow: 0 12px 26px rgba(var(--terminal-accent-rgb), 0.4); }
 .tile-navy    { background: var(--terminal-dark); color: #ffffff; }
 .tile-green   { background: var(--terminal-panel); color: var(--terminal-ink); }
 
@@ -356,7 +362,7 @@ body {
 /* ============ HIỆU ỨNG ============ */
 
 .focus-terminal:focus-visible {
-  outline: 3px solid rgba(198, 244, 50, 0.8);
+  outline: 3px solid rgba(var(--terminal-accent-rgb), 0.8);
   outline-offset: 3px;
 }
 
@@ -399,8 +405,8 @@ body {
 }
 
 @keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(198, 244, 50, 0.5); }
-  50% { box-shadow: 0 0 22px 6px rgba(198, 244, 50, 0.25); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(var(--terminal-accent-rgb), 0.5); }
+  50% { box-shadow: 0 0 22px 6px rgba(var(--terminal-accent-rgb), 0.25); }
 }
 .glow-pulse {
   animation: glow-pulse 2.6s ease-in-out infinite;
@@ -437,8 +443,8 @@ body {
 }
 
 @keyframes m3-ripple {
-  0% { box-shadow: 0 0 0 0 rgba(198, 244, 50, 0.5); }
-  100% { box-shadow: 0 0 0 18px rgba(198, 244, 50, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(var(--terminal-accent-rgb), 0.5); }
+  100% { box-shadow: 0 0 0 18px rgba(var(--terminal-accent-rgb), 0); }
 }
 .m3-ripple {
   animation: m3-ripple 0.6s ease-out;

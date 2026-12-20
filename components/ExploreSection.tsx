@@ -37,7 +37,7 @@ export const MovieCard = ({ item, onClick }: { item: any, onClick: () => void })
         {/* 1 chip duy nhất: điểm đánh giá */}
         {rating ? (
           <span className="absolute top-3 right-3 z-[15] flex items-center gap-1 bg-[#171716] text-white text-[0.72rem] font-bold px-2.5 py-1 rounded-full shadow-[0_8px_20px_rgba(0,0,0,0.3)]">
-            <Star size={10} className="fill-[#c6f432] text-[#c6f432]" /> {Number(rating).toFixed(1)}
+            <Star size={10} className="fill-[var(--terminal-accent)] text-[var(--terminal-accent)]" /> {Number(rating).toFixed(1)}
           </span>
         ) : null}
 
@@ -178,7 +178,7 @@ export const ExploreSection = () => {
       {/* đầu mục thoáng */}
       <div className="flex items-end justify-between mb-4 px-1">
         <div>
-          <h2 className="pixel-title text-[1.75rem] md:text-[2.25rem] leading-none flex items-center gap-3"><span className="w-3 h-3 rounded-[5px] bg-[#c6f432] shadow-[0_0_14px_rgba(198,244,50,0.7)] inline-block"></span>Khám phá thể loại</h2>
+          <h2 className="pixel-title text-[1.75rem] md:text-[2.25rem] leading-none flex items-center gap-3"><span className="w-3 h-3 rounded-[5px] bg-[var(--terminal-accent)] shadow-[0_0_14px_rgba(var(--terminal-accent-rgb),0.7)] inline-block"></span>Khám phá thể loại</h2>
           <p className="text-[0.92rem] text-[var(--terminal-ink-muted)] font-semibold mt-1.5">Chọn thể loại bạn thích và cuộn để xem thêm</p>
         </div>
         <button className="pixel-badge pixel-badge-dark text-[0.8rem] cursor-pointer shrink-0 ml-4">
@@ -197,7 +197,7 @@ export const ExploreSection = () => {
             <span className={`text-[0.95rem] whitespace-nowrap transition-colors ${currentTabSlug === g.slug ? 'text-[var(--terminal-ink)] font-extrabold' : 'text-[var(--terminal-ink-muted)] font-bold group-hover/tab:text-[var(--terminal-ink)]'}`}>
               {g.name}
             </span>
-            <span className={`w-1.5 h-1.5 rounded-full transition-all ${currentTabSlug === g.slug ? 'bg-[#c6f432]' : 'bg-transparent'}`}></span>
+            <span className={`w-1.5 h-1.5 rounded-full transition-all ${currentTabSlug === g.slug ? 'bg-[var(--terminal-accent)]' : 'bg-transparent'}`}></span>
           </button>
         ))}
       </div>

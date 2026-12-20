@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Search, Database, Bell, ArrowRight, Moon, Sun, Sparkles } from 'lucide-react';
+import { Search, ArrowRight, Sparkles } from 'lucide-react';
 import { getApiItems, isApiSuccess, searchMovies, normalizeMovies, onImgError } from '@/lib/api';
 import { useAppContext } from '@/lib/store';
+import { AvatarMenu } from '@/components/AvatarMenu';
 
 export const Header = () => {
   const router = useRouter();
@@ -17,7 +18,7 @@ export const Header = () => {
   const [isSearching, setIsSearching] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
-  const { theme, toggleTheme, setCurrentMovieSlug, setIsScanModalOpen, setIsNotificationModalOpen, recentSearches, addRecentSearch, clearRecentSearches } = useAppContext();
+  const { setCurrentMovieSlug, recentSearches, addRecentSearch, clearRecentSearches } = useAppContext();
 
   useEffect(() => {
     setSearchQuery(queryParam);
@@ -101,33 +102,21 @@ export const Header = () => {
   };
 
   return (
-    <header className={`fixed top-0 right-0 w-[calc(100%-104px)] max-lg:w-full h-[86px] max-md:h-[76px] flex items-center px-5 lg:px-8 max-md:px-4 z-[500] transition-all duration-300 ${isScrolled ? 'bg-[var(--terminal-bg)]/85 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.10)]' : 'bg-transparent'}`}>
+    <header className={`fixed top-0 right-0 w-[calc(100%-104px)] max-lg:w-full h-[76px] max-md:h-[66px] flex items-center px-5 lg:px-8 max-md:px-4 z-[500] transition-all duration-300 ${isScrolled ? 'bg-[var(--terminal-bg)]/85 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.10)]' : 'bg-transparent'}`}>
 
       {/* Thanh header bo tròn — nền xanh lá nhạt như app */}
-      <div className="flex items-center gap-3 w-full bg-[var(--terminal-panel)]/75 border border-[var(--terminal-border)] rounded-full pl-3 pr-2 py-2 shadow-[0_12px_32px_rgba(0,0,0,0.12)]">
-
-        {/* Logo vui + chip "Mới" */}
-        <div className="flex items-center gap-2.5 cursor-pointer group shrink-0" onClick={() => router.push('/')}>
-          <div className="w-10 h-10 rounded-[14px] bg-[#c6f432] text-[#111211] flex items-center justify-center font-black text-xl shadow-[0_8px_18px_rgba(0,0,0,0.14)] group-hover:-translate-y-0.5 transition-transform">t</div>
-          <div className="flex flex-col leading-none max-md:hidden">
-            <span className="font-mono font-extrabold text-[1.15rem] text-[var(--terminal-ink)]">T-ANIME</span>
-            <span className="flex items-center gap-1 mt-0.5">
-              <span className="text-[0.62rem] font-semibold text-[var(--terminal-ink)] border border-[var(--terminal-border-strong)] px-2 py-0.5 rounded-full">Miễn phí</span>
-              <span className="text-[0.62rem] font-bold text-[var(--terminal-ink-muted)]">phim hay mỗi ngày</span>
-            </span>
-          </div>
-        </div>
+      <div className="flex items-center gap-2 w-full bg-[var(--terminal-panel)]/85 backdrop-blur-xl border border-[var(--terminal-border)] rounded-full pl-2 pr-1.5 py-1 shadow-[0_12px_32px_rgba(0,0,0,0.12)]">
 
         {/* Search — pill trắng */}
         <div className="flex-1 min-w-0 flex justify-center" ref={searchRef}>
           <div className="relative w-full max-w-[520px]">
-            <div className="flex items-center gap-2 bg-[var(--terminal-panel)] border border-[var(--terminal-border)] rounded-full pl-4 pr-1.5 py-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.12)] transition-all focus-within:shadow-[0_14px_36px_rgba(198,244,50,0.22)]">
+            <div className="flex items-center gap-2 bg-[var(--terminal-panel)] border border-[var(--terminal-border)] rounded-full pl-3 pr-1 py-1 shadow-[0_10px_28px_rgba(0,0,0,0.12)] transition-all focus-within:shadow-[0_14px_36px_rgba(var(--terminal-accent-rgb),0.22)]">
 
               <Search size={17} className="text-[var(--terminal-ink-faint)] shrink-0 max-md:w-4 max-md:h-4" />
               <input 
                 type="text" 
                 placeholder="Tìm phim, anime, chiếu rạp..." 
-                className="flex-1 min-w-0 bg-transparent px-2 py-2 text-[var(--terminal-ink)] w-full outline-none text-[14.5px] font-semibold placeholder:text-[var(--terminal-ink-faint)]"
+                className="flex-1 min-w-0 bg-transparent px-2 py-1.5 text-[var(--terminal-ink)] w-full outline-none text-[14.5px] font-semibold placeholder:text-[var(--terminal-ink-faint)]"
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -138,7 +127,7 @@ export const Header = () => {
               />
               <button
                 onClick={handleSeeAllResults}
-                className="w-10 h-10 shrink-0 rounded-full bg-[#111211] text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-transform shadow-[0_8px_18px_rgba(0,0,0,0.25)]"
+                className="w-9 h-9 shrink-0 rounded-full bg-[#111211] text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-transform shadow-[0_8px_18px_rgba(0,0,0,0.25)]"
                 title="Tìm kiếm"
               >
                 <Search size={17} />
@@ -203,16 +192,7 @@ export const Header = () => {
 
         {/* Actions — nút tròn trắng */}
         <div className="flex items-center gap-2 shrink-0">
-          <button className="w-10 h-10 max-md:w-9 max-md:h-9 rounded-full bg-[var(--terminal-panel)] border border-[var(--terminal-border)] shadow-[0_8px_22px_rgba(0,0,0,0.12)] text-[var(--terminal-ink-muted)] flex items-center justify-center transition-all hover:-translate-y-0.5 hover:text-[var(--terminal-ink)]" onClick={toggleTheme} title={theme === 'dark' ? 'Chế độ sáng' : 'Chế độ đêm'}>
-            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
-          </button>
-          <button className="w-10 h-10 max-md:w-9 max-md:h-9 rounded-full bg-[var(--terminal-panel)] border border-[var(--terminal-border)] shadow-[0_8px_22px_rgba(0,0,0,0.12)] text-[var(--terminal-ink-muted)] flex items-center justify-center transition-all hover:-translate-y-0.5 hover:text-[var(--terminal-ink)]" onClick={() => setIsScanModalOpen(true)} title="Công Cụ Quét Dữ Liệu">
-            <Database size={17} />
-          </button>
-          <button className="w-10 h-10 max-md:w-9 max-md:h-9 rounded-full bg-[var(--terminal-panel)] border border-[var(--terminal-border)] shadow-[0_8px_22px_rgba(0,0,0,0.12)] text-[var(--terminal-ink-muted)] flex items-center justify-center transition-all relative hover:-translate-y-0.5 hover:text-[var(--terminal-ink)]" onClick={() => setIsNotificationModalOpen(true)}>
-            <Bell size={17} />
-            <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-[#ff4d4f] rounded-full border-2 border-[var(--terminal-panel)]"></span>
-          </button>
+          <AvatarMenu />
         </div>
       </div>
     </header>

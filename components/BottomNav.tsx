@@ -2,13 +2,20 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { House, BookOpen, Images, Music, Heart } from 'lucide-react';
+import { House, BookOpen, Images, Music } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useAppContext } from '@/lib/store';
 
+/** Glyph TikTok (lucide không có icon thương hiệu) */
+const TikTokIcon = ({ size = 22, className = '' }: { size?: number; strokeWidth?: number; className?: string }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+    <path d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" />
+  </svg>
+);
+
 export const BottomNav = () => {
   const pathname = usePathname();
-  const { isWatchPartyOpen, openSidePanel } = useAppContext();
+  const { isWatchPartyOpen } = useAppContext();
 
   // Ẩn Bottom Nav khi mở Trạm Điểm Gian tránh vướng phím
   if (isWatchPartyOpen) return null;
@@ -18,44 +25,33 @@ export const BottomNav = () => {
     { icon: BookOpen, path: '/novel', id: 'novel', label: 'Tiểu thuyết' },
     { icon: Images, path: '/images', id: 'images', label: 'Ảnh' },
     { icon: Music, path: '/music', id: 'music', label: 'Nhạc' },
-    // "Yêu thích" mở bảng kho phim (như Sidebar) thay vì trang riêng
-    { icon: Heart, path: null, id: 'favorites', label: 'Yêu thích' },
+    // "Yêu thích" đổi thành feed AMV kiểu TikTok (amv.to)
+    { icon: TikTokIcon, path: '/loop', id: 'loop', label: 'AMV Feed' },
   ] as const;
 
   return (
-    <div className="hidden max-lg:flex fixed bottom-5 left-1/2 -translate-x-1/2 w-[92%] max-w-[440px] h-[76px] bg-[var(--terminal-panel)] border border-[var(--terminal-border)] shadow-[0_18px_44px_rgba(0,0,0,0.14)] z-[900] items-center justify-between px-4 rounded-full">
+    <div className="hidden max-lg:flex fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[90%] max-w-[350px] h-[58px] bg-[var(--terminal-panel)] border border-[var(--terminal-border)] shadow-[0_18px_44px_rgba(0,0,0,0.14)] z-[900] items-center justify-between px-3 rounded-full backdrop-blur-xl">
       {navItems.map((item) => {
         const Icon = item.icon;
         const isActive = item.path !== null && (pathname === item.path || (item.path !== '/' && pathname.startsWith(item.path)));
 
         const inner = (
           <>
-            {/* nút tròn kiểu pilo */}
+            {/* nút tròn kiểu pilo — chỉ icon */}
             <span
-              className={`w-[46px] h-[46px] rounded-full flex items-center justify-center transition-all duration-300 ${
+              className={`w-[42px] h-[42px] rounded-full flex items-center justify-center transition-all duration-300 ${
                 isActive
-                  ? 'bg-[#c6f432] shadow-[0_10px_22px_rgba(198,244,50,0.5)] scale-105'
+                  ? 'bg-[var(--terminal-accent)] shadow-[0_10px_22px_rgba(var(--terminal-accent-rgb),0.5)] scale-105'
                   : 'bg-[var(--terminal-bg-2)] group-hover:bg-[var(--terminal-panel-2)] group-hover:scale-105'
               }`}
             >
-              <Icon size={20} strokeWidth={isActive ? 2.6 : 2.1} className={isActive ? 'text-[#111211]' : 'text-[var(--terminal-ink-muted)] group-hover:text-[var(--terminal-ink)]'} />
-            </span>
-            <span className={`text-[9px] font-semibold tracking-wide ${isActive ? 'text-[var(--terminal-ink)]' : 'text-[var(--terminal-ink-muted)]'}`}>
-              {item.label}
+              <Icon size={20} strokeWidth={isActive ? 2.6 : 2.1} className={isActive ? 'text-[var(--terminal-accent-contrast)]' : 'text-[var(--terminal-ink-muted)] group-hover:text-[var(--terminal-ink)]'} />
             </span>
           </>
         );
 
-        if (item.path === null) {
-          return (
-            <button key={item.id} type="button" onClick={() => openSidePanel('fav')} className="flex flex-col items-center justify-center gap-1 group">
-              {inner}
-            </button>
-          );
-        }
-
         return (
-          <Link key={item.id} href={item.path} className="flex flex-col items-center justify-center gap-1 group">
+          <Link key={item.id} href={item.path} aria-label={item.label} title={item.label} className="flex items-center justify-center group">
             {inner}
           </Link>
         );

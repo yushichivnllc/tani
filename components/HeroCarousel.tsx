@@ -73,7 +73,7 @@ export const HeroCarousel = () => {
       {/* Đầu mục + nút trượt */}
       <div className="flex items-end justify-between mt-2 mb-4 px-1">
         <div>
-          <h2 className="pixel-title text-[1.55rem] md:text-[1.95rem] leading-none flex items-center gap-2.5"><span className="w-2.5 h-2.5 rounded-[4px] bg-[#c6f432] shadow-[0_0_12px_rgba(198,244,50,0.7)] inline-block"></span>Danh sách đề cử</h2>
+          <h2 className="pixel-title text-[1.55rem] md:text-[1.95rem] leading-none flex items-center gap-2.5"><span className="w-2.5 h-2.5 rounded-[4px] bg-[var(--terminal-accent)] shadow-[0_0_12px_rgba(var(--terminal-accent-rgb),0.7)] inline-block"></span>Danh sách đề cử</h2>
           <p className="text-[0.9rem] text-[var(--terminal-ink-muted)] font-semibold mt-1.5">Kéo ngang để xem thêm nhiều phim hay</p>
         </div>
         <div className="flex items-center gap-2.5">
@@ -125,13 +125,13 @@ export const HeroCarousel = () => {
 
               <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
                 <div className="w-13 h-13 md:w-14 md:h-14 bg-white rounded-full shadow-[0_14px_32px_rgba(0,0,0,0.35)] flex items-center justify-center scale-75 group-hover:scale-100 transition-transform duration-300">
-                  <Play className="text-[#c6f432] ml-0.5 w-5 h-5 md:w-6 md:h-6" fill="currentColor" />
+                  <Play className="text-[var(--terminal-accent)] ml-0.5 w-5 h-5 md:w-6 md:h-6" fill="currentColor" />
                 </div>
               </div>
 
               {movie.tmdb?.vote_average ? (
                 <span className="absolute top-2.5 right-2.5 flex items-center gap-1 bg-[#171716] text-white text-[0.72rem] font-bold px-2.5 py-1 rounded-full shadow-[0_8px_20px_rgba(0,0,0,0.3)]">
-                  <Star size={10} className="fill-[#c6f432] text-[#c6f432]" /> {Number(movie.tmdb.vote_average).toFixed(1)}
+                  <Star size={10} className="fill-[var(--terminal-accent)] text-[var(--terminal-accent)]" /> {Number(movie.tmdb.vote_average).toFixed(1)}
                 </span>
               ) : null}
 

@@ -58,7 +58,7 @@ export const ScanModal = () => {
   return (
     <div className="fixed inset-0 bg-[var(--terminal-bg-2)]/80 z-[3000] backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[var(--terminal-radius)] p-10 max-w-[500px] w-[90%] shadow-[0_18px_60px_rgba(0,0,0,0.15)] relative overflow-hidden">
-        <h3 className="text-[1.8rem] font-extrabold mb-6 text-[var(--terminal-ink)] flex items-center gap-3"><span className="w-3 h-3 rounded-[5px] bg-[#c6f432] shadow-[0_0_14px_rgba(198,244,50,0.7)] inline-block"></span>
+        <h3 className="text-[1.8rem] font-extrabold mb-6 text-[var(--terminal-ink)] flex items-center gap-3"><span className="w-3 h-3 rounded-[5px] bg-[var(--terminal-accent)] shadow-[0_0_14px_rgba(var(--terminal-accent-rgb),0.7)] inline-block"></span>
           <Database size={28} className="fill-current" /> Quét dữ liệu
         </h3>
 
@@ -67,7 +67,7 @@ export const ScanModal = () => {
             <p className="text-[var(--terminal-muted)] font-mono font-bold mb-8 text-[0.95rem] leading-relaxed">Hệ thống sẽ quét toàn bộ danh sách phim từ trang 1 đến trang cuối để lấy thông tin. Vui lòng chọn định dạng lưu:</p>
             <div className="flex flex-col gap-4">
               <button
-                className="w-full py-3.5 px-6 rounded-[14px] border border-[var(--terminal-border-strong)] bg-[var(--terminal-green)] text-[#111211] font-black font-mono  cursor-pointer transition-all flex items-center justify-center gap-2 hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgba(198,244,50,0.18)]"
+                className="w-full py-3.5 px-6 rounded-[14px] border border-[var(--terminal-border-strong)] bg-[var(--terminal-green)] text-[var(--terminal-accent-contrast)] font-black font-mono  cursor-pointer transition-all flex items-center justify-center gap-2 hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgba(var(--terminal-accent-rgb),0.18)]"
                 onClick={() => startScan('json')}
               >
                 <FileCode size={20} className="font-bold" /> Tải JSON
@@ -98,7 +98,7 @@ export const ScanModal = () => {
             <div className="text-[var(--terminal-muted)] font-mono font-bold text-[0.8rem] mb-8">[ ĐÃ QUÉT: {scannedCount} PHIM ]</div>
 
             <button
-              className="w-full py-3.5 px-6 rounded-[14px] border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-muted)] font-black font-mono  cursor-pointer transition-all flex items-center justify-center gap-2 hover:text-[var(--terminal-ink)] hover:bg-[var(--terminal-bg-2)] hover:shadow-[0_0_28px_rgba(198,244,50,0.12)]"
+              className="w-full py-3.5 px-6 rounded-[14px] border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-muted)] font-black font-mono  cursor-pointer transition-all flex items-center justify-center gap-2 hover:text-[var(--terminal-ink)] hover:bg-[var(--terminal-bg-2)] hover:shadow-[0_0_28px_rgba(var(--terminal-accent-rgb),0.12)]"
               onClick={stopScan}
             >
               <StopCircle size={20} className="font-bold" /> [ DỪNG & LƯU TẠM ]

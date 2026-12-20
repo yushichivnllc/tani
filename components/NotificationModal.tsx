@@ -45,7 +45,7 @@ export const NotificationModal = () => {
               <Bell size={24} />
             </div>
             <div>
-              <h2 className="pixel-title text-[1.55rem] flex items-center gap-2.5"><span className="w-2.5 h-2.5 rounded-[4px] bg-[#c6f432] shadow-[0_0_12px_rgba(198,244,50,0.7)] inline-block"></span>Cài đặt thông báo</h2>
+              <h2 className="pixel-title text-[1.55rem] flex items-center gap-2.5"><span className="w-2.5 h-2.5 rounded-[4px] bg-[var(--terminal-accent)] shadow-[0_0_12px_rgba(var(--terminal-accent-rgb),0.7)] inline-block"></span>Cài đặt thông báo</h2>
               <p className="text-[0.85rem] text-[var(--terminal-muted)] font-mono font-bold mt-1">[ Tùy chỉnh thông báo bạn muốn nhận ]</p>
             </div>
           </div>
@@ -65,7 +65,7 @@ export const NotificationModal = () => {
 
         <div className="p-6 border-t border-[var(--terminal-border)] flex justify-end">
           <button
-            className="px-8 py-3.5 rounded-[14px] border border-[var(--terminal-border-strong)] bg-[var(--terminal-green)] text-[#111211] shadow-[0_0_24px_rgba(198,244,50,0.12)] hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgba(198,244,50,0.18)] transition-all font-extrabold flex items-center gap-2"
+            className="px-8 py-3.5 rounded-[14px] border border-[var(--terminal-border-strong)] bg-[var(--terminal-green)] text-[var(--terminal-accent-contrast)] shadow-[0_0_24px_rgba(var(--terminal-accent-rgb),0.12)] hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgba(var(--terminal-accent-rgb),0.18)] transition-all font-extrabold flex items-center gap-2"
             onClick={() => setIsNotificationModalOpen(false)}
           >
             <X size={20} className="font-bold" /> [ ĐÓNG ]

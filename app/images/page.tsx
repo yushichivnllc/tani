@@ -134,8 +134,8 @@ const ImagesContent = () => {
       {/* Hero tối — đầu mục trang */}
       <div className="relative overflow-hidden rounded-[28px] bg-[#171716] border border-white/10 px-7 py-8 md:px-10 md:py-10 shadow-[0_24px_60px_rgba(0,0,0,0.22)]">
         {/* trang trí lime tối giản */}
-        <div className="absolute right-[-50px] top-[-50px] w-[230px] h-[230px] rounded-full border-[3px] border-[#c6f432]/25"></div>
-        <div className="absolute right-[58px] top-[50px] w-2.5 h-2.5 rounded-full bg-[#c6f432] shadow-[0_0_18px_rgba(198,244,50,0.8)]"></div>
+        <div className="absolute right-[-50px] top-[-50px] w-[230px] h-[230px] rounded-full border-[3px] border-[var(--terminal-accent)]/25"></div>
+        <div className="absolute right-[58px] top-[50px] w-2.5 h-2.5 rounded-full bg-[var(--terminal-accent)] shadow-[0_0_18px_rgba(var(--terminal-accent-rgb),0.8)]"></div>
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-7">
           <div className="max-w-[580px]">
@@ -153,7 +153,7 @@ const ImagesContent = () => {
           <button
             onClick={() => load(true)}
             disabled={loadingMore}
-            className="inline-flex items-center gap-3 bg-[#c6f432] text-[#111211] font-bold text-[1.02rem] pl-7 pr-2 py-2 rounded-full shadow-[0_16px_36px_rgba(198,244,50,0.35)] hover:-translate-y-0.5 hover:brightness-105 transition-all cursor-pointer disabled:opacity-60 shrink-0"
+            className="inline-flex items-center gap-3 bg-[var(--terminal-accent)] text-[var(--terminal-accent-contrast)] font-bold text-[1.02rem] pl-7 pr-2 py-2 rounded-full shadow-[0_16px_36px_rgba(var(--terminal-accent-rgb),0.35)] hover:-translate-y-0.5 hover:brightness-105 transition-all cursor-pointer disabled:opacity-60 shrink-0"
           >
             {loadingMore ? 'Đang tải...' : 'Tải thêm ảnh'}
             <span className="w-11 h-11 rounded-full bg-[#111211] text-white flex items-center justify-center">
@@ -164,7 +164,7 @@ const ImagesContent = () => {
 
         {/* dải thống kê */}
         <div className="relative z-10 flex items-center gap-2.5 flex-wrap mt-7">
-          <span className="bg-[#c6f432] text-[#111211] text-[0.72rem] font-bold px-3.5 py-1.5 rounded-full">
+          <span className="bg-[var(--terminal-accent)] text-[var(--terminal-accent-contrast)] text-[0.72rem] font-bold px-3.5 py-1.5 rounded-full">
             {loading ? '...' : `${visible.length} ảnh`}
           </span>
           {SOURCES.map(s => (
@@ -181,7 +181,7 @@ const ImagesContent = () => {
           onClick={() => setSourceFilter('all')}
           className={`px-5 py-2.5 rounded-full text-[0.82rem] font-bold transition-all cursor-pointer ${
             sourceFilter === 'all'
-              ? 'bg-[#c6f432] text-[#111211] shadow-[0_10px_24px_rgba(198,244,50,0.35)]'
+              ? 'bg-[var(--terminal-accent)] text-[var(--terminal-accent-contrast)] shadow-[0_10px_24px_rgba(var(--terminal-accent-rgb),0.35)]'
               : 'bg-[var(--terminal-panel)] border border-[var(--terminal-border)] text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)] hover:-translate-y-0.5'
           }`}
         >
@@ -193,7 +193,7 @@ const ImagesContent = () => {
             onClick={() => setSourceFilter(s)}
             className={`px-5 py-2.5 rounded-full text-[0.82rem] font-bold transition-all cursor-pointer ${
               sourceFilter === s
-                ? 'bg-[#c6f432] text-[#111211] shadow-[0_10px_24px_rgba(198,244,50,0.35)]'
+                ? 'bg-[var(--terminal-accent)] text-[var(--terminal-accent-contrast)] shadow-[0_10px_24px_rgba(var(--terminal-accent-rgb),0.35)]'
                 : 'bg-[var(--terminal-panel)] border border-[var(--terminal-border)] text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)] hover:-translate-y-0.5'
             }`}
           >
@@ -217,7 +217,7 @@ const ImagesContent = () => {
           <p className="text-[var(--terminal-ink-muted)] font-semibold">Không tải được ảnh — kiểm tra kết nối mạng rồi thử lại.</p>
           <button
             onClick={() => load(false)}
-            className="inline-flex items-center gap-2 bg-[#c6f432] text-[#111211] font-bold px-7 py-3 rounded-full hover:-translate-y-0.5 transition-all shadow-[0_14px_32px_rgba(198,244,50,0.3)]"
+            className="inline-flex items-center gap-2 bg-[var(--terminal-accent)] text-[var(--terminal-accent-contrast)] font-bold px-7 py-3 rounded-full hover:-translate-y-0.5 transition-all shadow-[0_14px_32px_rgba(var(--terminal-accent-rgb),0.3)]"
           >
             <RefreshCw size={17} /> Thử lại
           </button>
@@ -252,7 +252,7 @@ const ImagesContent = () => {
                 />
                 <div className="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-black/80 via-black/25 to-transparent flex items-end justify-between gap-2">
                   <span className="text-[0.75rem] font-bold text-white/95 truncate">{img.artist || 'Không rõ tác giả'}</span>
-                  <span className="text-[0.66rem] font-bold text-[#111211] bg-[#c6f432] px-2.5 py-1 rounded-full whitespace-nowrap shadow-[0_6px_16px_rgba(0,0,0,0.25)]">{img.source}</span>
+                  <span className="text-[0.66rem] font-bold text-[var(--terminal-accent-contrast)] bg-[var(--terminal-accent)] px-2.5 py-1 rounded-full whitespace-nowrap shadow-[0_6px_16px_rgba(0,0,0,0.25)]">{img.source}</span>
                 </div>
               </div>
             </button>
@@ -266,7 +266,7 @@ const ImagesContent = () => {
           <button
             onClick={() => load(true)}
             disabled={loadingMore}
-            className="inline-flex items-center gap-2.5 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] font-bold px-8 py-4 rounded-full shadow-[0_12px_32px_rgba(0,0,0,0.10)] hover:-translate-y-0.5 hover:bg-[#c6f432] hover:text-[#111211] hover:border-[#c6f432] transition-all cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center gap-2.5 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] font-bold px-8 py-4 rounded-full shadow-[0_12px_32px_rgba(0,0,0,0.10)] hover:-translate-y-0.5 hover:bg-[var(--terminal-accent)] hover:text-[var(--terminal-accent-contrast)] hover:border-[var(--terminal-accent)] transition-all cursor-pointer disabled:opacity-60"
           >
             <Images size={18} /> {loadingMore ? 'Đang tải...' : 'Xem thêm ảnh'}
           </button>
@@ -325,7 +325,7 @@ const ImagesContent = () => {
                   {/* Phần dưới vuông — thông tin + nút tải */}
                   <div className="shrink-0 border-t border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] px-6 md:px-8 py-5">
                     <div className="flex items-center gap-3 flex-wrap">
-                      <span className="text-[0.72rem] font-bold text-[#111211] bg-[#c6f432] px-3.5 py-1.5 rounded-full shadow-[0_8px_20px_rgba(198,244,50,0.28)]">{img.source}</span>
+                      <span className="text-[0.72rem] font-bold text-[var(--terminal-accent-contrast)] bg-[var(--terminal-accent)] px-3.5 py-1.5 rounded-full shadow-[0_8px_20px_rgba(var(--terminal-accent-rgb),0.28)]">{img.source}</span>
                       <span className="text-[1.02rem] font-extrabold text-[var(--terminal-ink)] truncate">{img.artist || 'Không rõ tác giả'}</span>
                       {img.color && (
                         <span className="inline-flex items-center gap-1.5 text-[0.72rem] font-semibold text-[var(--terminal-ink-muted)] border border-[var(--terminal-border)] px-3 py-1.5 rounded-full">
@@ -347,7 +347,7 @@ const ImagesContent = () => {
                         download
                         target="_blank"
                         rel="noreferrer"
-                        className="flex-1 inline-flex items-center justify-center gap-2 bg-[#c6f432] text-[#111211] font-bold text-[0.95rem] py-3.5 rounded-full hover:-translate-y-0.5 transition-all shadow-[0_14px_32px_rgba(198,244,50,0.3)]"
+                        className="flex-1 inline-flex items-center justify-center gap-2 bg-[var(--terminal-accent)] text-[var(--terminal-accent-contrast)] font-bold text-[0.95rem] py-3.5 rounded-full hover:-translate-y-0.5 transition-all shadow-[0_14px_32px_rgba(var(--terminal-accent-rgb),0.3)]"
                       >
                         <Download size={18} /> Tải ảnh
                       </a>
