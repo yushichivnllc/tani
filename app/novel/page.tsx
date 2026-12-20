@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Sidebar } from "@/components/Sidebar";
 import { SidePanel } from "@/components/SidePanel";
+import { AvatarMenu } from "@/components/AvatarMenu";
 import {
   fetchNovelList,
   fetchNovelDetail,
@@ -13,6 +14,8 @@ import {
   type NovelListItem,
   type NovelDetail,
   type NovelChapter,
+  toggleBookFav,
+  loadBookFavs,
 } from "@/lib/novel";
 import {
   AlignLeft,
@@ -56,7 +59,7 @@ function SectionTitle({ children, sub }: { children: React.ReactNode; sub?: stri
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
         <h2 className="pixel-title text-[1.55rem] leading-none flex items-center gap-3">
-          <span className="w-2.5 h-2.5 rounded-[5px] bg-[#c6f432] shadow-[0_0_14px_rgba(198,244,50,0.7)] inline-block" />
+          <span className="w-2.5 h-2.5 rounded-[5px] bg-[var(--terminal-accent)] shadow-[0_0_14px_rgba(var(--terminal-accent-rgb),0.7)] inline-block" />
           {children}
         </h2>
         {sub ? <p className="text-[0.9rem] text-[var(--terminal-ink-muted)] font-semibold mt-2">{sub}</p> : null}
@@ -92,7 +95,7 @@ function ErrorPanel({ message, onRetry, hintUrl }: { message: string; onRetry: (
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <button
           onClick={onRetry}
-          className="inline-flex items-center gap-2 rounded-full bg-[#c6f432] text-[#111211] px-6 py-3 text-[13px] font-extrabold hover:brightness-110 hover:shadow-[0_10px_28px_rgba(198,244,50,0.45)] transition"
+          className="inline-flex items-center gap-2 rounded-full bg-[var(--terminal-accent)] text-[#111211] px-6 py-3 text-[13px] font-extrabold hover:brightness-110 hover:shadow-[0_10px_28px_rgba(var(--terminal-accent-rgb),0.45)] transition"
         >
           <RotateCw size={15} /> Thử lại
         </button>
@@ -316,7 +319,7 @@ function Paragraph({ text, idx, active }: { text: string; idx: number; active?: 
       {active ? (
         <>
           {withItalics(text.slice(0, active.start), "b")}
-          <span className="rounded-[8px] bg-[#c6f432]/35 px-1.5 font-bold shadow-[0_2px_16px_rgba(198,244,50,0.25)]">
+          <span className="rounded-[8px] bg-[var(--terminal-accent)]/35 px-1.5 font-bold shadow-[0_2px_16px_rgba(var(--terminal-accent-rgb),0.25)]">
             {withItalics(text.slice(active.start, active.end), "m")}
           </span>
           {withItalics(text.slice(active.end), "a")}
@@ -390,10 +393,10 @@ function BrowseView({
     <section className="space-y-8">
       {/* Hero */}
       <header className="relative overflow-hidden rounded-[28px] border border-[var(--terminal-border)] bg-[var(--terminal-panel)] shadow-[0_18px_44px_rgba(0,0,0,0.09)]">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_88%_-10%,rgba(198,244,50,0.22),transparent_46%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_88%_-10%,rgba(var(--terminal-accent-rgb),0.22),transparent_46%)]" />
         <div className="relative px-8 py-9 max-lg:px-6 max-lg:py-7 flex items-center justify-between gap-6 max-lg:flex-col max-lg:items-start">
           <div className="space-y-3">
-            <p className="inline-flex items-center gap-2 rounded-full bg-[#c6f432]/15 border border-[#c6f432]/40 px-3.5 py-1.5 text-[11px] font-extrabold text-[var(--terminal-ink)]">
+            <p className="inline-flex items-center gap-2 rounded-full bg-[var(--terminal-accent)]/15 border border-[var(--terminal-accent)]/40 px-3.5 py-1.5 text-[11px] font-extrabold text-[var(--terminal-ink)]">
               <Sparkles size={12} className="text-[#7d9414]" /> Standard Ebooks · Biên tập phi lợi nhuận
             </p>
             <h1 className="pixel-title text-[2.35rem] leading-[1.05] max-lg:text-[1.85rem]">
@@ -420,7 +423,7 @@ function BrowseView({
             </div>
           </div>
           <div className="shrink-0 max-lg:hidden">
-            <div className="w-[132px] h-[132px] rounded-[36px] bg-[#c6f432] grid place-items-center shadow-[0_18px_50px_rgba(198,244,50,0.5)] floaty">
+            <div className="w-[132px] h-[132px] rounded-[36px] bg-[var(--terminal-accent)] grid place-items-center shadow-[0_18px_50px_rgba(var(--terminal-accent-rgb),0.5)] floaty">
               <BookOpen size={52} className="text-[#111211]" />
             </div>
           </div>
@@ -434,7 +437,7 @@ function BrowseView({
           const el = (e.currentTarget.elements.namedItem("q") as HTMLInputElement | null)?.value ?? "";
           onQueryChange(el.trim());
         }}
-        className="flex items-center gap-2 rounded-full bg-[var(--terminal-panel)] border border-[var(--terminal-border)] shadow-[0_10px_28px_rgba(0,0,0,0.09)] pl-6 pr-2 py-2 max-w-[680px] transition focus-within:border-[#c6f432] focus-within:shadow-[0_12px_32px_rgba(198,244,50,0.28)]"
+        className="flex items-center gap-2 rounded-full bg-[var(--terminal-panel)] border border-[var(--terminal-border)] shadow-[0_10px_28px_rgba(0,0,0,0.09)] pl-6 pr-2 py-2 max-w-[680px] transition focus-within:border-[var(--terminal-accent)] focus-within:shadow-[0_12px_32px_rgba(var(--terminal-accent-rgb),0.28)]"
       >
         <Search size={18} className="text-[#7d9414] shrink-0" />
         <input
@@ -445,11 +448,11 @@ function BrowseView({
         />
         <button
           type="submit"
-          className="inline-flex items-center gap-2 rounded-full bg-[#c6f432] text-[#111211] px-6 h-11 text-[13px] font-extrabold hover:brightness-110 hover:shadow-[0_10px_28px_rgba(198,244,50,0.45)] transition"
+          className="inline-flex items-center gap-2 rounded-full bg-[var(--terminal-accent)] text-[#111211] px-6 h-11 text-[13px] font-extrabold hover:brightness-110 hover:shadow-[0_10px_28px_rgba(var(--terminal-accent-rgb),0.45)] transition"
         >
           Tìm
           <span className="w-5 h-5 rounded-full bg-[#111211] grid place-items-center">
-            <Search size={11} className="text-[#c6f432]" />
+            <Search size={11} className="text-[var(--terminal-accent)]" />
           </span>
         </button>
       </form>
@@ -462,7 +465,7 @@ function BrowseView({
             onClick={() => setSortKey(key)}
             className={`inline-flex items-center gap-2 shrink-0 rounded-full px-4.5 py-2.5 text-[12px] font-extrabold transition ${
               sortKey === key
-                ? "bg-[#c6f432] text-[#111211] shadow-[0_8px_22px_rgba(198,244,50,0.4)]"
+                ? "bg-[var(--terminal-accent)] text-[#111211] shadow-[0_8px_22px_rgba(var(--terminal-accent-rgb),0.4)]"
                 : "bg-[var(--terminal-panel)] border border-[var(--terminal-border)] text-[var(--terminal-ink-muted)] hover:-translate-y-0.5 hover:text-[var(--terminal-ink)]"
             }`}
           >
@@ -501,7 +504,7 @@ function BrowseView({
                   className="group text-left space-y-3 novel-enter"
                   style={{ animationDelay: `${Math.min(i, 11) * 45}ms` }}
                 >
-                  <div className="relative aspect-[3/4] rounded-[18px] overflow-hidden bg-[var(--terminal-panel-2)] ring-1 ring-[var(--terminal-border)] shadow-[0_10px_26px_rgba(0,0,0,0.12)] transition duration-300 group-hover:-translate-y-1.5 group-hover:shadow-[0_22px_46px_rgba(0,0,0,0.2)] group-hover:ring-2 group-hover:ring-[#c6f432]">
+                  <div className="relative aspect-[3/4] rounded-[18px] overflow-hidden bg-[var(--terminal-panel-2)] ring-1 ring-[var(--terminal-border)] shadow-[0_10px_26px_rgba(0,0,0,0.12)] transition duration-300 group-hover:-translate-y-1.5 group-hover:shadow-[0_22px_46px_rgba(0,0,0,0.2)] group-hover:ring-2 group-hover:ring-[var(--terminal-accent)]">
                     {item.cover ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -520,7 +523,7 @@ function BrowseView({
                     )}
                     {item.stars > 0 && (
                       <div className="absolute top-2.5 right-2.5 rounded-full bg-[#111211]/70 backdrop-blur px-2.5 py-1 flex items-center gap-1">
-                        <Star size={9} className="text-[#c6f432]" fill="currentColor" />
+                        <Star size={9} className="text-[var(--terminal-accent)]" fill="currentColor" />
                         <span className="text-[10px] text-white font-extrabold">{fmtNum(item.stars)}</span>
                       </div>
                     )}
@@ -544,11 +547,11 @@ function BrowseView({
               <button
                 onClick={() => void load(state.key, state.data!.page + 1, true)}
                 disabled={loadingMore}
-                className="inline-flex items-center gap-2.5 rounded-full border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] px-9 py-3.5 text-[13px] font-extrabold text-[var(--terminal-ink)] hover:border-[#c6f432] hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(198,244,50,0.3)] transition disabled:opacity-50"
+                className="inline-flex items-center gap-2.5 rounded-full border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] px-9 py-3.5 text-[13px] font-extrabold text-[var(--terminal-ink)] hover:border-[var(--terminal-accent)] hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(var(--terminal-accent-rgb),0.3)] transition disabled:opacity-50"
               >
                 {loadingMore ? (
                   <>
-                    <span className="w-4 h-4 border-2 border-[var(--terminal-border)] border-t-[#c6f432] rounded-full animate-spin" /> Đang tải...
+                    <span className="w-4 h-4 border-2 border-[var(--terminal-border)] border-t-[var(--terminal-accent)] rounded-full animate-spin" /> Đang tải...
                   </>
                 ) : (
                   <>
@@ -580,6 +583,10 @@ function DetailView({
   setDetailCache: (fn: (c: Record<string, NovelDetail>) => Record<string, NovelDetail>) => void;
 }) {
   const [state, setState] = useState<{ status: "loading" | "ok" | "error"; data?: NovelDetail; error?: string }>({ status: "loading" });
+  const [favOn, setFavOn] = useState(false);
+  useEffect(() => {
+    void Promise.resolve().then(() => setFavOn(loadBookFavs().some((f) => f.id === id)));
+  }, [id]);
   const cacheRef = useRef(detailCache);
   useEffect(() => {
     cacheRef.current = detailCache;
@@ -612,7 +619,7 @@ function DetailView({
     <section className="space-y-8">
       <button
         onClick={onBack}
-        className="inline-flex items-center gap-2 rounded-full border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] px-5 py-2.5 text-[12px] font-extrabold text-[var(--terminal-ink)] hover:-translate-y-0.5 hover:border-[#c6f432] transition"
+        className="inline-flex items-center gap-2 rounded-full border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] px-5 py-2.5 text-[12px] font-extrabold text-[var(--terminal-ink)] hover:-translate-y-0.5 hover:border-[var(--terminal-accent)] transition"
       >
         <ArrowLeft size={14} /> Quay lại thư viện
       </button>
@@ -643,7 +650,7 @@ function DetailView({
         <>
           {/* Hero */}
           <div className="relative overflow-hidden rounded-[24px] border border-[var(--terminal-border)] bg-[var(--terminal-panel)] shadow-[0_18px_44px_rgba(0,0,0,0.09)]">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_92%_-14%,rgba(198,244,50,0.18),transparent_44%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_92%_-14%,rgba(var(--terminal-accent-rgb),0.18),transparent_44%)]" />
             <div className="relative p-8 max-lg:p-6 flex gap-8 max-lg:flex-col">
               <div className="w-[220px] max-lg:w-[180px] shrink-0">
                 {state.data.cover ? (
@@ -665,18 +672,18 @@ function DetailView({
               </div>
               <div className="flex-1 space-y-4 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#c6f432] text-[#111211] px-3.5 py-1.5 text-[10.5px] font-extrabold">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--terminal-accent)] text-[#111211] px-3.5 py-1.5 text-[10.5px] font-extrabold">
                     <Globe size={11} /> Phạm vi công cộng
                   </span>
                   {state.data.wordCount > 0 && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#c6f432]/15 border border-[#c6f432]/40 px-3.5 py-1.5 text-[10.5px] font-extrabold text-[var(--terminal-ink)]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--terminal-accent)]/15 border border-[var(--terminal-accent)]/40 px-3.5 py-1.5 text-[10.5px] font-extrabold text-[var(--terminal-ink)]">
                       <BookOpen size={11} className="text-[#7d9414]" /> {fmtNum(state.data.wordCount)} từ
                     </span>
                   )}
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#c6f432]/15 border border-[#c6f432]/40 px-3.5 py-1.5 text-[10.5px] font-extrabold text-[var(--terminal-ink)]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--terminal-accent)]/15 border border-[var(--terminal-accent)]/40 px-3.5 py-1.5 text-[10.5px] font-extrabold text-[var(--terminal-ink)]">
                     <Languages size={11} className="text-[#7d9414]" /> Tiếng Anh
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#c6f432]/15 border border-[#c6f432]/40 px-3.5 py-1.5 text-[10.5px] font-extrabold text-[var(--terminal-ink)]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--terminal-accent)]/15 border border-[var(--terminal-accent)]/40 px-3.5 py-1.5 text-[10.5px] font-extrabold text-[var(--terminal-ink)]">
                     <Star size={11} className="text-[#7d9414]" fill="currentColor" /> Standard Ebooks
                   </span>
                 </div>
@@ -691,7 +698,7 @@ function DetailView({
                     {state.data.subjects.slice(0, 8).map((g) => (
                       <span
                         key={g}
-                        className="rounded-full bg-[#c6f432]/12 border border-[#c6f432]/35 px-3.5 py-1.5 text-[11px] font-bold text-[var(--terminal-ink)]"
+                        className="rounded-full bg-[var(--terminal-accent)]/12 border border-[var(--terminal-accent)]/35 px-3.5 py-1.5 text-[11px] font-bold text-[var(--terminal-ink)]"
                       >
                         {g}
                       </span>
@@ -709,9 +716,9 @@ function DetailView({
                 <div className="flex flex-wrap gap-3 pt-1">
                   <button
                     onClick={() => onRead(1)}
-                    className="group inline-flex items-center gap-2.5 rounded-full bg-[#c6f432] text-[#111211] px-7 py-3.5 text-[13px] font-extrabold hover:brightness-110 hover:shadow-[0_12px_32px_rgba(198,244,50,0.5)] transition"
+                    className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--terminal-accent)] text-[#111211] px-7 py-3.5 text-[13px] font-extrabold hover:brightness-110 hover:shadow-[0_12px_32px_rgba(var(--terminal-accent-rgb),0.5)] transition"
                   >
-                    <span className="w-7 h-7 rounded-full bg-[#111211] grid place-items-center text-[#c6f432] transition group-hover:scale-110">
+                    <span className="w-7 h-7 rounded-full bg-[#111211] grid place-items-center text-[var(--terminal-accent)] transition group-hover:scale-110">
                       <Play size={12} fill="currentColor" />
                     </span>
                     Đọc từ đầu
@@ -720,10 +727,37 @@ function DetailView({
                     href={state.data.webUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] px-6 py-3.5 text-[13px] font-bold text-[var(--terminal-ink)] hover:-translate-y-0.5 hover:border-[#c6f432] transition"
+                    className="inline-flex items-center gap-2 rounded-full border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] px-6 py-3.5 text-[13px] font-bold text-[var(--terminal-ink)] hover:-translate-y-0.5 hover:border-[var(--terminal-accent)] transition"
                   >
                     <ExternalLink size={14} /> Trang nguồn
                   </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!state.data) return;
+                      setFavOn(
+                        toggleBookFav({
+                          id,
+                          title: state.data.title,
+                          author: state.data.authors.join(', '),
+                          cover: state.data.cover,
+                        }),
+                      );
+                    }}
+                    className={`inline-flex items-center gap-2 rounded-full border px-6 py-3.5 text-[13px] font-bold transition hover:-translate-y-0.5 ${
+                      favOn
+                        ? "border-[var(--terminal-accent)] bg-[rgba(var(--terminal-accent-rgb),0.16)] text-[var(--terminal-ink)]"
+                        : "border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] text-[var(--terminal-ink)] hover:border-[var(--terminal-accent)]"
+                    }`}
+                  >
+                    <Star
+                      size={14}
+                      className={
+                        favOn ? "fill-[var(--terminal-accent)] text-[var(--terminal-accent)]" : ""
+                      }
+                    />
+                    {favOn ? "Đã yêu thích" : "Yêu thích"}
+                  </button>
                 </div>
               </div>
             </div>
@@ -735,7 +769,7 @@ function DetailView({
             {state.data.chapters.length === 0 ? (
               <button
                 onClick={() => onRead(1)}
-                className="w-full rounded-[18px] border border-[var(--terminal-border)] bg-[var(--terminal-panel)] px-6 py-5 text-left hover:border-[#c6f432] hover:-translate-y-0.5 transition shadow-[0_10px_26px_rgba(0,0,0,0.07)]"
+                className="w-full rounded-[18px] border border-[var(--terminal-border)] bg-[var(--terminal-panel)] px-6 py-5 text-left hover:border-[var(--terminal-accent)] hover:-translate-y-0.5 transition shadow-[0_10px_26px_rgba(0,0,0,0.07)]"
               >
                 <p className="text-[13px] font-extrabold text-[var(--terminal-ink)]">Đọc toàn bộ sách →</p>
                 <p className="text-[11px] text-[var(--terminal-ink-muted)] font-semibold mt-1">Không tìm thấy mục lục — mở đọc liên tục.</p>
@@ -746,10 +780,10 @@ function DetailView({
                   <button
                     key={c.number}
                     onClick={() => onRead(c.number)}
-                    className="rounded-[14px] border border-[var(--terminal-border)] bg-[var(--terminal-panel)] px-4 py-3.5 text-left hover:border-[#c6f432] hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(198,244,50,0.22)] transition"
+                    className="rounded-[14px] border border-[var(--terminal-border)] bg-[var(--terminal-panel)] px-4 py-3.5 text-left hover:border-[var(--terminal-accent)] hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(var(--terminal-accent-rgb),0.22)] transition"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="shrink-0 grid place-items-center min-w-[26px] h-[26px] rounded-full bg-[#c6f432]/18 border border-[#c6f432]/40 text-[10px] font-extrabold text-[var(--terminal-ink)]">
+                      <span className="shrink-0 grid place-items-center min-w-[26px] h-[26px] rounded-full bg-[var(--terminal-accent)]/18 border border-[var(--terminal-accent)]/40 text-[10px] font-extrabold text-[var(--terminal-ink)]">
                         {c.number}
                       </span>
                       <p className="text-[12px] font-extrabold text-[var(--terminal-ink)] line-clamp-1">{c.title}</p>
@@ -1065,7 +1099,7 @@ function ReaderView({
         {onClose ? (
           <button
             onClick={onClose}
-            className="inline-flex items-center gap-2 rounded-full border border-[var(--terminal-border-strong)] px-4.5 py-2.5 text-[12px] font-extrabold text-[var(--terminal-ink)] hover:border-[#c6f432] hover:-translate-y-0.5 transition"
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--terminal-border-strong)] px-4.5 py-2.5 text-[12px] font-extrabold text-[var(--terminal-ink)] hover:border-[var(--terminal-accent)] hover:-translate-y-0.5 transition"
           >
             <ArrowLeft size={14} /> Chi tiết
           </button>
@@ -1082,7 +1116,7 @@ function ReaderView({
                 setVi(false);
               }}
               className={`px-4 py-2 rounded-full text-[11.5px] font-extrabold transition ${
-                !vi ? "bg-[#c6f432] text-[#111211] shadow-[0_6px_18px_rgba(198,244,50,0.4)]" : "text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)]"
+                !vi ? "bg-[var(--terminal-accent)] text-[#111211] shadow-[0_6px_18px_rgba(var(--terminal-accent-rgb),0.4)]" : "text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)]"
               }`}
             >
               Nguyên bản
@@ -1094,7 +1128,7 @@ function ReaderView({
                 if (parasReady) void ensureTranslation(parasReady);
               }}
               className={`px-4 py-2 rounded-full text-[11.5px] font-extrabold transition ${
-                vi ? "bg-[#c6f432] text-[#111211] shadow-[0_6px_18px_rgba(198,244,50,0.4)]" : "text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)]"
+                vi ? "bg-[var(--terminal-accent)] text-[#111211] shadow-[0_6px_18px_rgba(var(--terminal-accent-rgb),0.4)]" : "text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)]"
               }`}
             >
               Tiếng Việt
@@ -1106,7 +1140,7 @@ function ReaderView({
               target="_blank"
               rel="noreferrer"
               title="Mở trên standardebooks.org"
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--terminal-border-strong)] px-4 py-2.5 text-[12px] font-bold text-[var(--terminal-ink)] hover:border-[#c6f432] hover:-translate-y-0.5 transition"
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--terminal-border-strong)] px-4 py-2.5 text-[12px] font-bold text-[var(--terminal-ink)] hover:border-[var(--terminal-accent)] hover:-translate-y-0.5 transition"
             >
               <ExternalLink size={13} /> <span className="max-lg:hidden">Mở tab mới</span>
             </a>
@@ -1120,7 +1154,7 @@ function ReaderView({
           <Languages size={13} className="text-[#7d9414] shrink-0" />
           <div className="h-1.5 flex-1 max-w-[280px] rounded-full bg-[var(--terminal-panel-2)] overflow-hidden">
             <div
-              className="h-full rounded-full bg-[#c6f432] shadow-[0_0_10px_rgba(198,244,50,0.8)] transition-all"
+              className="h-full rounded-full bg-[var(--terminal-accent)] shadow-[0_0_10px_rgba(var(--terminal-accent-rgb),0.8)] transition-all"
               style={{ width: `${Math.round(transHere.progress * 100)}%` }}
             />
           </div>
@@ -1155,7 +1189,7 @@ function ReaderView({
           <div className="h-4 w-5/6 rounded-full shimmer" />
           <div className="h-4 w-2/3 rounded-full shimmer" />
           <div className="flex items-center justify-center gap-3 pt-3">
-            <div className="w-4 h-4 border-2 border-[var(--terminal-border)] border-t-[#c6f432] rounded-full animate-spin" />
+            <div className="w-4 h-4 border-2 border-[var(--terminal-border)] border-t-[var(--terminal-accent)] rounded-full animate-spin" />
             <p className="text-[11.5px] text-[var(--terminal-ink-muted)] font-extrabold">
               {detail ? "Đang tải chương…" : "Đang tải thông tin sách…"}
             </p>
@@ -1173,7 +1207,7 @@ function ReaderView({
             <h1 className="pixel-title text-[1.75rem] leading-tight mt-3">{current?.title ?? `Chương ${chapter}`}</h1>
             <div className="flex items-center justify-center gap-2.5 mt-5">
               <span className="h-[2px] w-10 rounded-full bg-[var(--terminal-border-strong)]" />
-              <span className="w-1.5 h-1.5 rounded-[3px] bg-[#c6f432] shadow-[0_0_10px_rgba(198,244,50,0.8)]" />
+              <span className="w-1.5 h-1.5 rounded-[3px] bg-[var(--terminal-accent)] shadow-[0_0_10px_rgba(var(--terminal-accent-rgb),0.8)]" />
               <span className="h-[2px] w-10 rounded-full bg-[var(--terminal-border-strong)]" />
             </div>
           </header>
@@ -1182,7 +1216,7 @@ function ReaderView({
           ))}
           {vi && transHere?.status === "running" && showBody.length === 0 && (
             <div className="flex items-center justify-center gap-3 py-6">
-              <div className="w-4 h-4 border-2 border-[var(--terminal-border)] border-t-[#c6f432] rounded-full animate-spin" />
+              <div className="w-4 h-4 border-2 border-[var(--terminal-border)] border-t-[var(--terminal-accent)] rounded-full animate-spin" />
               <p className="text-[12px] text-[var(--terminal-ink-muted)] font-bold">Đang dịch chương…</p>
             </div>
           )}
@@ -1197,7 +1231,7 @@ function ReaderView({
           <div className="absolute bottom-full right-1 mb-3 w-[330px] max-w-[calc(100vw-24px)] rounded-[18px] border border-white/10 bg-[#111211] shadow-[0_24px_60px_rgba(0,0,0,0.55)] overflow-hidden">
             <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
               <p className="text-[10.5px] font-extrabold text-white/55 uppercase tracking-[0.14em]">Danh sách chương</p>
-              <p className="text-[11px] font-extrabold text-[#c6f432]">
+              <p className="text-[11px] font-extrabold text-[var(--terminal-accent)]">
                 {chapter} / {Math.max(1, chapters.length)}
               </p>
             </div>
@@ -1211,7 +1245,7 @@ function ReaderView({
                   }}
                   className={`w-full text-left px-4 py-2.5 text-[12px] font-semibold transition flex items-center gap-2.5 ${
                     c.number === chapter
-                      ? "text-[#c6f432] bg-white/10"
+                      ? "text-[var(--terminal-accent)] bg-white/10"
                       : "text-white/85 hover:bg-white/8 hover:text-white"
                   }`}
                 >
@@ -1221,12 +1255,39 @@ function ReaderView({
               ))}
             </div>
             {detail && (
+              <button
+                type="button"
+                onClick={() => {
+                  toggleBookFav({
+                    id: novelId,
+                    title: detail.title,
+                    author: detail.authors.join(', '),
+                    cover: detail.cover,
+                  });
+                  setMenuOpen(false);
+                }}
+                className="flex w-full items-center gap-2.5 px-4 py-3 text-[12px] font-bold text-white/85 hover:text-[var(--terminal-accent)] transition"
+              >
+                <Star
+                  size={13}
+                  className={
+                    loadBookFavs().some((f) => f.id === novelId)
+                      ? "fill-[var(--terminal-accent)] text-[var(--terminal-accent)]"
+                      : ""
+                  }
+                />
+                {loadBookFavs().some((f) => f.id === novelId)
+                  ? "Đã có trong yêu thích — nhấn để bỏ"
+                  : "Thêm vào yêu thích"}
+              </button>
+            )}
+            {detail && (
               <a
                 href={detail.webUrl}
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-2.5 border-t border-white/10 px-4 py-3 text-[12px] font-bold text-white/85 hover:text-[#c6f432] transition"
+                className="flex items-center gap-2.5 border-t border-white/10 px-4 py-3 text-[12px] font-bold text-white/85 hover:text-[var(--terminal-accent)] transition"
               >
                 <ExternalLink size={13} /> Mở trên standardebooks.org
               </a>
@@ -1237,14 +1298,14 @@ function ReaderView({
         <div className="relative flex items-center gap-1.5 rounded-[22px] border border-white/10 bg-[#111211]/95 px-3 py-2.5 shadow-[0_20px_60px_rgba(0,0,0,0.55)] backdrop-blur-md">
           {/* reading progress within the current chapter */}
           <div className="absolute top-0 left-0 right-0 h-[3px] overflow-hidden rounded-t-[22px]">
-            <div ref={barRef} className="h-full w-0 rounded-r-full bg-[#c6f432] shadow-[0_0_10px_rgba(198,244,50,0.85)]" />
+            <div ref={barRef} className="h-full w-0 rounded-r-full bg-[var(--terminal-accent)] shadow-[0_0_10px_rgba(var(--terminal-accent-rgb),0.85)]" />
           </div>
 
           <button
             onClick={() => go(chapter - 1)}
             disabled={!current || current.number <= 1}
             aria-label="Chương trước"
-            className="shrink-0 w-10 h-10 grid place-items-center rounded-full text-white/90 hover:text-[#c6f432] hover:bg-white/10 transition disabled:opacity-30 disabled:cursor-not-allowed"
+            className="shrink-0 w-10 h-10 grid place-items-center rounded-full text-white/90 hover:text-[var(--terminal-accent)] hover:bg-white/10 transition disabled:opacity-30 disabled:cursor-not-allowed"
           >
             <SkipBack size={19} fill="currentColor" />
           </button>
@@ -1280,7 +1341,7 @@ function ReaderView({
               }}
             >
               <div
-                className="absolute inset-y-0 left-0 rounded-full bg-[#c6f432]"
+                className="absolute inset-y-0 left-0 rounded-full bg-[var(--terminal-accent)]"
                 style={{
                   width: `${pct * 100}%`,
                   backgroundImage: "radial-gradient(circle, rgba(17,18,17,0.42) 1.7px, transparent 2px)",
@@ -1299,7 +1360,7 @@ function ReaderView({
             onClick={() => go((current?.number ?? chapter) + 1)}
             disabled={!current || atLast}
             aria-label="Chương sau"
-            className="shrink-0 w-10 h-10 grid place-items-center rounded-full text-white/90 hover:text-[#c6f432] hover:bg-white/10 transition disabled:opacity-30 disabled:cursor-not-allowed"
+            className="shrink-0 w-10 h-10 grid place-items-center rounded-full text-white/90 hover:text-[var(--terminal-accent)] hover:bg-white/10 transition disabled:opacity-30 disabled:cursor-not-allowed"
           >
             <SkipForward size={19} fill="currentColor" />
           </button>
@@ -1310,10 +1371,10 @@ function ReaderView({
             aria-label={ttsState === "playing" ? "Tạm dừng đọc" : "Đọc to"}
             className={`shrink-0 w-10 h-10 grid place-items-center rounded-full transition ${
               ttsState === "playing"
-                ? "text-[#c6f432] bg-[#c6f432]/15 shadow-[0_0_18px_rgba(198,244,50,0.35)]"
+                ? "text-[var(--terminal-accent)] bg-[var(--terminal-accent)]/15 shadow-[0_0_18px_rgba(var(--terminal-accent-rgb),0.35)]"
                 : ttsState === "paused"
-                  ? "text-[#c6f432] bg-white/10"
-                  : "text-white/90 hover:text-[#c6f432] hover:bg-white/10"
+                  ? "text-[var(--terminal-accent)] bg-white/10"
+                  : "text-white/90 hover:text-[var(--terminal-accent)] hover:bg-white/10"
             }`}
           >
             {ttsState === "playing" ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
@@ -1332,7 +1393,7 @@ function ReaderView({
             onClick={() => setMenuOpen((o) => !o)}
             aria-label="Menu"
             className={`shrink-0 w-10 h-10 grid place-items-center rounded-full transition ${
-              menuOpen ? "text-[#c6f432] bg-white/10" : "text-white/90 hover:text-[#c6f432] hover:bg-white/10"
+              menuOpen ? "text-[var(--terminal-accent)] bg-white/10" : "text-white/90 hover:text-[var(--terminal-accent)] hover:bg-white/10"
             }`}
           >
             <MoreVertical size={19} />
@@ -1404,15 +1465,16 @@ export default function NovelPage() {
         <main className="ml-[100px] max-lg:ml-0 flex-1 flex flex-col min-h-screen relative w-[calc(100%-100px)] max-lg:w-full">
           {/* thanh trên tối giản của khu Novel — chỉ icon Home để về trang chủ */}
           <div className="sticky top-0 z-30 bg-[var(--terminal-bg-2)]/92 backdrop-blur-sm">
-            <div className="flex items-center px-10 max-lg:px-5 pt-4 pb-2 max-w-[1600px] mx-auto w-full">
+            <div className="flex items-center justify-between px-10 max-lg:px-5 pt-4 pb-2 max-w-[1600px] mx-auto w-full">
               <Link
                 href="/"
                 aria-label="Về trang chủ"
                 title="Về trang chủ"
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-[#111211] text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)] transition hover:-translate-y-0.5 hover:bg-[#c6f432] hover:text-[#111211]"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-[#111211] text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)] transition hover:-translate-y-0.5 hover:bg-[var(--terminal-accent)] hover:text-[#111211]"
               >
                 <House size={19} />
               </Link>
+              <AvatarMenu />
             </div>
           </div>
           <div className="pt-2 px-10 max-lg:px-5 pb-[60px] max-w-[1600px] mx-auto w-full">

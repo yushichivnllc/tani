@@ -60,7 +60,7 @@ function PosterLayer({
       <div className="absolute inset-0 bg-[#101010]" />
     ) : (
       <div className="absolute inset-0 bg-[radial-gradient(120%_110%_at_50%_0%,#232320_0%,#0c0c0b_72%)]">
-        <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_18%_18%,#c6f432_0,transparent_44%),radial-gradient(circle_at_84%_78%,#3a3a32_0,transparent_48%)]" />
+        <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_18%_18%,var(--terminal-accent)_0,transparent_44%),radial-gradient(circle_at_84%_78%,#3a3a32_0,transparent_48%)]" />
         <div className="absolute inset-0 flex items-center justify-center">
           <Music size={44} className="text-white/12" />
         </div>
@@ -189,7 +189,7 @@ function KaraVideo({
               type="button"
               onClick={togglePlay}
               aria-label={playing ? 'Tạm dừng' : 'Phát'}
-              className={`absolute left-1/2 top-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#c6f432]/40 bg-[#c6f432] text-[#111211] shadow-[0_18px_50px_rgba(198,244,50,0.22)] transition-all duration-200 hover:scale-105 ${
+              className={`absolute left-1/2 top-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--terminal-accent)]/40 bg-[var(--terminal-accent)] text-[#111211] shadow-[0_18px_50px_rgba(var(--terminal-accent-rgb),0.22)] transition-all duration-200 hover:scale-105 ${
                 playing ? 'opacity-0 hover:opacity-100' : 'opacity-100'
               }`}
             >
@@ -208,7 +208,7 @@ function KaraVideo({
               <button
                 type="button"
                 onClick={() => setAttempt(0)}
-                className="flex h-10 items-center gap-2 rounded-full bg-[#c6f432] px-4 text-[12px] font-semibold text-[#111211] transition-transform hover:scale-105"
+                className="flex h-10 items-center gap-2 rounded-full bg-[var(--terminal-accent)] px-4 text-[12px] font-semibold text-[#111211] transition-transform hover:scale-105"
               >
                 <RefreshCw size={14} /> Thử lại
               </button>
@@ -227,7 +227,7 @@ function Chip({ children, lime = false }: { children: React.ReactNode; lime?: bo
     <span
       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium ${
         lime
-          ? 'bg-[#c6f432] text-[#111211]'
+          ? 'bg-[var(--terminal-accent)] text-[#111211]'
           : 'border border-white/12 bg-black/35 text-white/80 backdrop-blur'
       }`}
     >
@@ -282,7 +282,7 @@ function Slide({
             title="Sao chép tên bài hát"
             className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/12 text-white/90 backdrop-blur transition-colors hover:bg-white/22"
           >
-            {copied ? <Check size={14} className="text-[#c6f432]" /> : <Copy size={14} />}
+            {copied ? <Check size={14} className="text-[var(--terminal-accent)]" /> : <Copy size={14} />}
           </button>
         </div>
         <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[12px] text-white/75 drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
@@ -335,7 +335,7 @@ function Slide({
           aria-label="Sao chép tên bài hát"
           className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/12 text-white backdrop-blur transition-colors hover:bg-white/22"
         >
-          {copied ? <Check size={19} className="text-[#c6f432]" /> : <Copy size={19} />}
+          {copied ? <Check size={19} className="text-[var(--terminal-accent)]" /> : <Copy size={19} />}
         </button>
         <div className="flex flex-col items-center gap-1">
           <button
@@ -344,7 +344,7 @@ function Slide({
             aria-label={fav ? 'Bỏ yêu thích' : 'Yêu thích và lưu bài này'}
             className={`flex h-14 w-14 items-center justify-center rounded-full transition-all duration-200 ${
               fav
-                ? 'scale-105 bg-[#c6f432] text-[#111211] shadow-[0_12px_34px_rgba(198,244,50,0.32)]'
+                ? 'scale-105 bg-[var(--terminal-accent)] text-[#111211] shadow-[0_12px_34px_rgba(var(--terminal-accent-rgb),0.32)]'
                 : 'border border-white/15 bg-white/12 text-white backdrop-blur hover:bg-white/22'
             }`}
           >
@@ -380,7 +380,7 @@ function FavPanel({
       <div className="absolute right-0 top-0 flex h-full w-full max-w-[440px] flex-col border-l border-white/10 bg-[#111211] animate-in slide-in-from-right duration-300">
         <div className="flex items-center justify-between border-b border-white/8 px-6 py-5">
           <div>
-            <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c6f432]">
+            <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--terminal-accent)]">
               <ListMusic size={13} /> Đã lưu
             </p>
             <h2 className="mt-1 text-[19px] font-semibold tracking-[-0.02em]">
@@ -442,7 +442,7 @@ function FavPanel({
                       className="flex h-9 items-center gap-1.5 rounded-full border border-white/12 bg-white/6 px-3.5 text-[11px] font-medium text-white/75 transition-colors hover:bg-white/14"
                     >
                       {copiedKid === f.kid ? (
-                        <Check size={13} className="text-[#c6f432]" />
+                        <Check size={13} className="text-[var(--terminal-accent)]" />
                       ) : (
                         <Copy size={13} />
                       )}
@@ -627,7 +627,7 @@ function MusicFeed() {
         >
           <ListMusic size={18} />
           {favs.length > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#c6f432] px-1 text-[10px] font-bold text-[#111211]">
+            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--terminal-accent)] px-1 text-[10px] font-bold text-[#111211]">
               {favs.length}
             </span>
           )}
@@ -637,7 +637,7 @@ function MusicFeed() {
           onClick={() => load(true)}
           aria-label="Bài mới ngẫu nhiên"
           title="Bài mới ngẫu nhiên"
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-[#c6f432] text-[#111211] shadow-[0_10px_28px_rgba(0,0,0,0.35)] transition-transform hover:scale-105"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--terminal-accent)] text-[#111211] shadow-[0_10px_28px_rgba(0,0,0,0.35)] transition-transform hover:scale-105"
         >
           <Shuffle size={18} />
         </button>
@@ -659,14 +659,14 @@ function MusicFeed() {
             <button
               type="button"
               onClick={() => load(true)}
-              className="flex h-11 items-center gap-2 rounded-full bg-[#c6f432] px-5 text-[13px] font-semibold text-[#111211]"
+              className="flex h-11 items-center gap-2 rounded-full bg-[var(--terminal-accent)] px-5 text-[13px] font-semibold text-[#111211]"
             >
               <RefreshCw size={15} /> Thử lại
             </button>
           </div>
         ) : items.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-3.5">
-            <Loader2 size={30} className="animate-spin text-[#c6f432]" />
+            <Loader2 size={30} className="animate-spin text-[var(--terminal-accent)]" />
             <p className="text-[13px] text-white/60">Đang chọn bài hát ngẫu nhiên…</p>
           </div>
         ) : (
@@ -691,7 +691,7 @@ function MusicFeed() {
             ))}
             {loading && (
               <div className="flex h-full w-full items-center justify-center">
-                <Loader2 size={26} className="animate-spin text-[#c6f432]" />
+                <Loader2 size={26} className="animate-spin text-[var(--terminal-accent)]" />
               </div>
             )}
           </div>
@@ -700,7 +700,7 @@ function MusicFeed() {
         {/* toast */}
         {toast && (
           <div className="absolute left-1/2 top-[80px] z-40 -translate-x-1/2 animate-in fade-in zoom-in duration-200">
-            <div className="flex items-center gap-2 rounded-full border border-[#c6f432]/35 bg-[#c6f432] px-4 py-2.5 text-[12px] font-semibold text-[#111211] shadow-[0_18px_50px_rgba(198,244,50,0.22)]">
+            <div className="flex items-center gap-2 rounded-full border border-[var(--terminal-accent)]/35 bg-[var(--terminal-accent)] px-4 py-2.5 text-[12px] font-semibold text-[#111211] shadow-[0_18px_50px_rgba(var(--terminal-accent-rgb),0.22)]">
               <Check size={14} /> {toast}
             </div>
           </div>
