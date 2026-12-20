@@ -1,10 +1,9 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Sidebar } from "@/components/Sidebar";
-import { Header } from "@/components/Header";
-import { BottomNav } from "@/components/BottomNav";
 import { SidePanel } from "@/components/SidePanel";
 import {
   fetchNovelList,
@@ -23,6 +22,7 @@ import {
   Clock,
   ExternalLink,
   Globe,
+  House,
   Languages,
   MoreVertical,
   Pause,
@@ -1191,7 +1191,7 @@ function ReaderView({
 
       {/* Mihon/Taikho-style reader bar — prev · seekbar · next · menu */}
       {menuOpen && <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} aria-hidden />}
-      <div className="fixed bottom-8 max-lg:bottom-[112px] left-1/2 -translate-x-1/2 z-50 w-[min(760px,calc(100vw-24px))]">
+      <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 w-[min(760px,calc(100vw-24px))]">
         {/* chapter menu */}
         {menuOpen && (
           <div className="absolute bottom-full right-1 mb-3 w-[330px] max-w-[calc(100vw-24px)] rounded-[18px] border border-white/10 bg-[#111211] shadow-[0_24px_60px_rgba(0,0,0,0.55)] overflow-hidden">
@@ -1401,12 +1401,23 @@ export default function NovelPage() {
     <Suspense fallback={null}>
       <div className="min-h-screen w-full flex bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] font-sans">
         <Sidebar />
-        <main className="ml-[100px] max-lg:ml-0 flex-1 flex flex-col min-h-screen relative w-[calc(100%-100px)] max-lg:w-full max-lg:pb-[90px]">
-          <Header />
-          <div className="pt-[100px] px-10 max-lg:px-5 pb-[60px] max-w-[1600px] mx-auto w-full">
+        <main className="ml-[100px] max-lg:ml-0 flex-1 flex flex-col min-h-screen relative w-[calc(100%-100px)] max-lg:w-full">
+          {/* thanh trên tối giản của khu Novel — chỉ icon Home để về trang chủ */}
+          <div className="sticky top-0 z-30 bg-[var(--terminal-bg-2)]/92 backdrop-blur-sm">
+            <div className="flex items-center px-10 max-lg:px-5 pt-4 pb-2 max-w-[1600px] mx-auto w-full">
+              <Link
+                href="/"
+                aria-label="Về trang chủ"
+                title="Về trang chủ"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-[#111211] text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)] transition hover:-translate-y-0.5 hover:bg-[#c6f432] hover:text-[#111211]"
+              >
+                <House size={19} />
+              </Link>
+            </div>
+          </div>
+          <div className="pt-2 px-10 max-lg:px-5 pb-[60px] max-w-[1600px] mx-auto w-full">
             <NovelContent />
           </div>
-          <BottomNav />
           <SidePanel />
         </main>
       </div>
