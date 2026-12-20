@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { House, Compass, Images, Music, BookOpen, Heart, History, Download, Moon, Sun, User } from 'lucide-react';
+import { House, Compass, Images, Music, BookOpen, Trophy, Heart, History, Download, Moon, Sun, User } from 'lucide-react';
 import { useAppContext } from '@/lib/store';
 
 const NAV_ITEMS = [
@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { id: 'explore',  icon: Compass,           href: '/#explore-section', label: 'Khám phá', tile: 'tile-teal'   },
   { id: 'images',   icon: Images,            href: '/images',    label: 'Thư viện ảnh', tile: 'tile-orange' },
   { id: 'music',    icon: Music,             href: '/music',     label: 'Nhạc karaoke', tile: 'tile-purple' },
+  { id: 'ranking',  icon: Trophy,            href: '/ranking',   label: 'Xếp hạng', tile: 'tile-teal' },
   { id: 'novel',    icon: BookOpen,          href: '/novel',     label: 'Tiểu thuyết', tile: 'tile-green'  },
 ];
 

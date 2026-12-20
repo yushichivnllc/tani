@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { PlayCircle, Heart, Download, Share2, Star, Clock, MonitorPlay, Cast, Play, Pause, Volume2, VolumeX, Maximize, Minimize, Settings, Subtitles, SkipBack, SkipForward, ListVideo, Users, RotateCcw, RotateCw, Check, AlertTriangle, RefreshCw, Calendar, Globe, Layers } from 'lucide-react';
+import { PlayCircle, Heart, Download, Share2, Star, Clock, MonitorPlay, Cast, Play, Pause, Volume2, VolumeX, Maximize, Minimize, Settings, Subtitles, SkipBack, SkipForward, ListVideo, Users, RotateCcw, RotateCw, Check, AlertTriangle, RefreshCw, Calendar, Globe, Layers, ArrowUpRight } from 'lucide-react';
 import { useAppContext } from '@/lib/store';
 import { fetchMovieDetails, resolveImage, FALLBACK_POSTER, type Server } from '@/lib/api';
  import { adGuardedHlsConfig, cleanPlaylist, isAdUrl } from '@/lib/hlsAdBlock';
@@ -24,9 +24,11 @@ export const HeroPlayer = () => {
  const [isAutoPlay, setIsAutoPlay] = useState(true);
  const [isShareCopied, setIsShareCopied] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
-  // 'false' = trình phát Tani (hls.js) · 'true' = trình phát nhúng KKPhim (dự phòng khi luồng HLS bị chặn)
-  const [useEmbed, setUseEmbed] = useState(false);
+  // Ưu tiên trình phát nhúng; chỉ dùng HLS nếu tập không có embed.
+  const [useEmbed, setUseEmbed] = useState(true);
+  const [embedAttempt, setEmbedAttempt] = useState(0);
   const [playerAttempt, setPlayerAttempt] = useState(0);
+  const [streamError, setStreamError] = useState(false);
 
 
  const handleShare = () => {
@@ -212,6 +214,8 @@ export const HeroPlayer = () => {
  }
  }
  
+ setUseEmbed(true);
+ setStreamError(false);
  setActiveServerIdx(targetServerIdx);
  const eps = serverList[targetServerIdx].server_data;
  setEpisodes(eps);
@@ -246,6 +250,8 @@ export const HeroPlayer = () => {
  const handleSelectServer = (idx: number) => {
  if (idx === activeServerIdx || !servers[idx]) return;
  const eps = servers[idx].server_data;
+ setUseEmbed(true);
+ setStreamError(false);
  setActiveServerIdx(idx);
  setEpisodes(eps);
  setActiveEpisode(eps[0] || null);
@@ -255,6 +261,9 @@ export const HeroPlayer = () => {
 
  const handleSelectEpisode = (idx: number) => {
  const ep = episodes[idx];
+ if (!ep) return;
+ setUseEmbed(true);
+ setStreamError(false);
  setActiveEpisode(ep);
  setCurrentEpChunk(Math.floor(idx / EP_CHUNK_SIZE));
  if (movieData) addToHistory(movieData, ep.name);
@@ -316,6 +325,11 @@ export const HeroPlayer = () => {
   let manifestOk = false;
   let fatalCount = 0;
   let watchdog: ReturnType<typeof setTimeout> | null = null;
+  const handleStreamFailure = () => {
+    setIsBuffering(false);
+    if (activeEpisode.link_embed) setUseEmbed(true);
+    else setStreamError(true);
+  };
  
  setIsPlaying(false);
  setProgress(0);
@@ -351,23 +365,23 @@ export const HeroPlayer = () => {
     if (err?.code === 410 || err?.adBlocked) return;
     if (data.fatal) {
       fatalCount++;
-      // Lặp lỗi nghiêm trọng (CORS/referrer CDN chặn...) → chuyển sang trình phát nhúng KKPhim
+      // Lặp lỗi nghiêm trọng (CORS/referrer CDN chặn...) → chuyển sang trình phát nhúng Nguồn C
       if (fatalCount >= 3) {
         if (watchdog) clearTimeout(watchdog);
-        setUseEmbed(true);
+        handleStreamFailure();
         hls?.destroy();
         return;
       }
       switch (data.type) {
         case Hls.ErrorTypes.NETWORK_ERROR: hls?.startLoad(); break;
         case Hls.ErrorTypes.MEDIA_ERROR: hls?.recoverMediaError(); break;
-        default: hls?.destroy(); setUseEmbed(true); break;
+        default: hls?.destroy(); handleStreamFailure(); break;
       }
     }
   });
 
   // Không tải được manifest trong 12s → chuyển trình phát nhúng (không để quay vĩnh viễn)
-  watchdog = setTimeout(() => { if (!manifestOk) setUseEmbed(true); }, 12000);
+  watchdog = setTimeout(() => { if (!manifestOk) handleStreamFailure(); }, 12000);
  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
  // Safari native HLS — làm sạch playlist trước khi phát (chặn QC trong m3u8)
  (async () => {
@@ -389,7 +403,7 @@ export const HeroPlayer = () => {
  revokedBlobUrl = blobUrl;
  video.src = blobUrl;
   } catch {
-    setUseEmbed(true);
+    handleStreamFailure();
   }
  })();
  video.addEventListener('loadedmetadata', () => {
@@ -404,6 +418,8 @@ export const HeroPlayer = () => {
  setCurrentSubtitleIdx(activeIndex);
  }
  });
+ } else {
+  handleStreamFailure();
  }
 
   return () => {
@@ -770,24 +786,25 @@ export const HeroPlayer = () => {
  <div className="w-12 h-12 border-4 border-[var(--terminal-border)] border-t-[var(--terminal-cyan)] rounded-[12px] animate-spin"></div>
  </div>
   ) : activeEpisode ? (
-    useEmbed ? (
+    (activeEpisode.link_embed && (useEmbed || !activeEpisode.link_m3u8)) ? (
     <>
-    {/* Trình phát nhúng KKPhim — dự phòng khi luồng HLS bị CDN chặn */}
+    {/* Trình phát nhúng do Nguồn C cung cấp */}
     <iframe
-      key={activeEpisode.link_embed || activeEpisode.link_m3u8}
+      key={`${activeEpisode.link_embed}-${embedAttempt}`}
       src={activeEpisode.link_embed}
       className="absolute inset-0 w-full h-full border-0 bg-black"
       allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+      title={`Phát ${movieData?.name || 'phim'} — ${activeEpisode.name}`}
       allowFullScreen
     />
-    <div className="absolute top-4 left-4 z-40 flex items-center gap-2 bg-[var(--terminal-panel)]/90 backdrop-blur-md border border-[var(--terminal-border-strong)] rounded-full pl-4 pr-1.5 py-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
-      <span className="text-[0.78rem] font-bold text-[var(--terminal-ink)] whitespace-nowrap max-md:hidden">Trình phát KKPhim</span>
-      <button
-        onClick={() => { setUseEmbed(false); setPlayerAttempt(p => p + 1); }}
-        className="text-[0.75rem] font-bold bg-[var(--terminal-green)] text-[var(--terminal-accent-contrast)] rounded-full px-3.5 py-1.5 hover:-translate-y-0.5 transition-all whitespace-nowrap"
-      >
-        Về trình phát Tani
-      </button>
+    <div className="absolute inset-x-2 top-2 z-40 flex items-center gap-1.5 rounded-full bg-black/80 p-1.5 text-white shadow-lg sm:inset-x-auto sm:left-3 sm:right-3">
+      <span className="hidden pl-2 text-xs font-bold sm:inline">Nguồn C</span>
+      <button type="button" onClick={playPrevEpisode} disabled={epIndex <= 0} aria-label="Tập trước" title="Tập trước" className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/15 disabled:opacity-30"><SkipBack size={18} /></button>
+      <label className="min-w-0 flex-1 sm:flex-none"><span className="sr-only">Chọn tập</span><select value={epIndex} onChange={event => handleSelectEpisode(Number(event.target.value))} className="h-9 w-full max-w-[200px] rounded-full bg-white/15 px-3 text-xs font-bold text-white outline-none"><option value={-1} disabled>Chọn tập</option>{episodes.map((ep, index) => <option className="bg-[#222] text-white" key={`${ep.slug}-${index}`} value={index}>{ep.name}</option>)}</select></label>
+      <button type="button" onClick={playNextEpisode} disabled={epIndex < 0 || epIndex >= episodes.length - 1} aria-label="Tập sau" title="Tập sau" className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/15 disabled:opacity-30"><SkipForward size={18} /></button>
+      <button type="button" onClick={toggleFullscreen} aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'} title="Toàn màn hình" className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/15">{isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}</button>
+      <a href={activeEpisode.link_embed} target="_blank" rel="noopener noreferrer" title="Mở trình phát trong thẻ mới" aria-label="Mở trình phát trong thẻ mới" className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/15"><ArrowUpRight size={17} /></a>
+      <button type="button" onClick={() => setEmbedAttempt(p => p + 1)} title="Tải lại trình phát" aria-label="Tải lại trình phát" className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/15"><RefreshCw size={17} /></button>
     </div>
     </>
   ) : (
@@ -809,6 +826,14 @@ export const HeroPlayer = () => {
  onTouchStart={handleVideoTouchStart}
  onDoubleClick={handleDoubleClick}
  />
+
+ {streamError && (
+  <div role="alert" className="absolute inset-0 z-[45] flex flex-col items-center justify-center gap-3 bg-black/90 px-5 text-center text-white">
+    <AlertTriangle size={28} />
+    <p className="text-sm font-semibold">Không phát được luồng M3U8. Vui lòng thử lại hoặc chọn máy chủ khác.</p>
+    <button type="button" onClick={() => { setStreamError(false); setPlayerAttempt(p => p + 1); }} className="rounded-full bg-[var(--terminal-accent)] px-4 py-2 text-sm font-bold text-[var(--terminal-accent-contrast)]">Thử lại</button>
+  </div>
+ )}
 
  {/* Double tap ripple effect */}
   {doubleTapSide && (
@@ -1011,14 +1036,14 @@ export const HeroPlayer = () => {
  )}
  </div>
 
- {/* Chuyển sang trình phát nhúng KKPhim */}
- <button
+ {/* Chuyển sang trình phát nhúng Nguồn C */}
+ {activeEpisode.link_embed && <button
   onClick={() => setUseEmbed(true)}
   className="text-[var(--terminal-ink-soft)] hover:text-[var(--terminal-green)] transition-colors hover:scale-110 active:scale-95"
-  title="Phát bằng trình phát KKPhim"
+  title="Phát bằng trình phát Nguồn C"
  >
   <MonitorPlay size={22} />
- </button>
+ </button>}
 
  {/* Fullscreen */}
  <button onClick={toggleFullscreen} className="text-[var(--terminal-ink-soft)] hover:text-[var(--terminal-green)] transition-colors hover:scale-110 active:scale-95">
@@ -1148,7 +1173,7 @@ export const HeroPlayer = () => {
  <span className="btn-orb"><PlayCircle size={19} /></span> Xem ngay
  </button>
  <div className="flex w-full gap-3">
- <button className="flex-[2] flex items-center justify-center gap-2 px-6 py-3.5 md:py-4 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] rounded-full font-bold border border-[var(--terminal-border-strong)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:shadow-[0_0_24px_rgba(var(--terminal-accent-rgb),0.12)] hover:bg-[var(--terminal-green)] hover:text-[var(--terminal-accent-contrast)] transition-all text-[0.9rem] md:text-[1rem] relative" onClick={() => setIsWatchPartyOpen(true)}>
+ <button className="flex-[2] flex items-center justify-center gap-2 px-6 py-3.5 md:py-4 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] rounded-full font-bold border border-[var(--terminal-border-strong)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:shadow-[0_0_24px_rgba(var(--terminal-accent-rgb),0.12)] hover:bg-[var(--terminal-green)] hover:text-[var(--terminal-accent-contrast)] transition-all text-[0.9rem] md:text-[1rem] relative" onClick={() => setIsWatchPartyOpen(true)} disabled={!activeEpisode?.link_m3u8 || (useEmbed && !!activeEpisode?.link_embed)} title={!activeEpisode?.link_m3u8 || (useEmbed && !!activeEpisode?.link_embed) ? "Xem chung chưa hỗ trợ trình phát nhúng" : "Xem chung"}>
  {unreadCount > 0 && (
  <span className="absolute -top-2 -right-2 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] text-[10px] font-black w-6 h-6 rounded-[10px] flex items-center justify-center shadow-[0_0_12px_rgba(var(--terminal-accent-rgb),0.18)] animate-bounce z-10">
  {unreadCount}
@@ -1156,7 +1181,7 @@ export const HeroPlayer = () => {
  )}
  <Users size={20} className="font-bold" /> Xem chung
  </button>
-<button className="flex-1 flex items-center justify-center px-6 py-3.5 md:py-4 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] rounded-full font-bold border border-[var(--terminal-border-strong)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:shadow-[0_0_24px_rgba(var(--terminal-accent-rgb),0.12)] hover:bg-[var(--terminal-green)] hover:text-[var(--terminal-accent-contrast)] transition-all relative overflow-hidden group" onClick={handleDownload} title="Tải Về" disabled={isDownloading}>
+<button className="flex-1 flex items-center justify-center px-6 py-3.5 md:py-4 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] rounded-full font-bold border border-[var(--terminal-border-strong)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:shadow-[0_0_24px_rgba(var(--terminal-accent-rgb),0.12)] hover:bg-[var(--terminal-green)] hover:text-[var(--terminal-accent-contrast)] transition-all relative overflow-hidden group" onClick={handleDownload} title={activeEpisode?.link_m3u8 ? "Tải Về" : "Nguồn này không cung cấp link tải trực tiếp"} disabled={isDownloading || !activeEpisode?.link_m3u8}>
 {isDownloading ? (
 <>
 <div className="absolute inset-0 bg-[rgba(var(--terminal-accent-rgb),0.15)] origin-left transition-transform duration-300" style={{ transform: `scaleX(${downloadProgress / 100})` }}></div>
