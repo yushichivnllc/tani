@@ -1,12 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const ALLOWED_HOSTS = [
-  "gutendex.com",
-  "www.gutendex.com",
-  "www.gutenberg.org",
-  "gutenberg.org",
-  "gutenberg.pglaf.org",
-  "aleph.gutenberg.org",
+  "api.github.com",
+  "raw.githubusercontent.com",
+  "github.com",
+  "standardebooks.org",
   "api.allorigins.win",
   "api.codetabs.com",
   "corsproxy.io",

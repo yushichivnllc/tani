@@ -8,8 +8,7 @@ import { MobileNav } from "@/components/MobileNav";
 import {
   fetchNovelList,
   fetchNovelDetail,
-  fetchBookText,
-  splitBookIntoChapters,
+  fetchChapterParagraphs,
   translateChapter,
   type NovelListItem,
   type NovelDetail,
@@ -21,7 +20,7 @@ import {
   BookOpen,
   ChevronLeft,
   ChevronRight,
-  Download,
+  Clock,
   ExternalLink,
   Globe,
   Languages,
@@ -30,51 +29,24 @@ import {
   RotateCw,
   Search,
   Sparkles,
-  TrendingUp,
+  Star,
   User,
 } from "lucide-react";
 
 const SORTS = [
-  { key: "popular", label: "Phổ biến", Icon: TrendingUp },
+  { key: "updated", label: "Mới cập nhật", Icon: Clock },
   { key: "title", label: "A–Z", Icon: AlignLeft },
   { key: "author", label: "Tác giả", Icon: User },
 ] as const;
 type SortKey = (typeof SORTS)[number]["key"];
 
-const LANG_LABELS: Record<string, string> = {
-  en: "Anh", fr: "Pháp", de: "Đức", es: "Tây Ban Nha", it: "Ý", nl: "Hà Lan",
-  pt: "Bồ Đào Nha", fi: "Phần Lan", ru: "Nga", la: "Latin", da: "Đan Mạch",
-  sv: "Thụy Điển", hu: "Hungary", el: "Hy Lạp", tl: "Tagalog", cs: "Séc", pl: "Ba Lan",
-};
-
-function langLabel(code: string): string {
-  return LANG_LABELS[code] ?? code.toUpperCase();
-}
-
 function fmtNum(n: number): string {
   return n.toLocaleString("vi-VN");
 }
 
-// ---------- shared book loading (text + chapter parsing, promise-cached) ----------
-
-const chaptersCache = new Map<string, Promise<NovelChapter[]>>();
-
-function loadChapters(id: string, hintUrl: string): Promise<NovelChapter[]> {
-  let p = chaptersCache.get(id);
-  if (!p) {
-    p = (async () => {
-      const text = await fetchBookText(id, hintUrl);
-      return splitBookIntoChapters(text);
-    })();
-    chaptersCache.set(id, p);
-    p.catch(() => chaptersCache.delete(id));
-  }
-  return p;
-}
-
 // ---------- small views ----------
 
-function SectionTitle({ children, sub, right }: { children: React.ReactNode; sub?: string; right?: React.ReactNode }) {
+function SectionTitle({ children, sub }: { children: React.ReactNode; sub?: string }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
@@ -84,7 +56,6 @@ function SectionTitle({ children, sub, right }: { children: React.ReactNode; sub
         </h2>
         {sub ? <p className="text-[0.9rem] text-[var(--terminal-ink-muted)] font-semibold mt-2">{sub}</p> : null}
       </div>
-      {right}
     </div>
   );
 }
@@ -111,7 +82,7 @@ function ErrorPanel({ message, onRetry, hintUrl }: { message: string; onRetry: (
       </div>
       <p className="text-[15px] font-bold text-[var(--terminal-ink)]">{message}</p>
       <p className="text-[12px] text-[var(--terminal-ink-muted)] mt-2 leading-relaxed font-semibold">
-        Kết nối tới Project Gutenberg gặp sự cố — thử lại hoặc đọc trực tiếp trên trang nguồn nhé.
+        Kết nối tới nguồn sách gặp sự cố — thử lại hoặc đọc trực tiếp trên trang nguồn nhé.
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <button
@@ -127,7 +98,7 @@ function ErrorPanel({ message, onRetry, hintUrl }: { message: string; onRetry: (
             rel="noreferrer"
             className="inline-flex items-center gap-2 rounded-full border border-[var(--terminal-border-strong)] px-6 py-3 text-[13px] font-bold text-[var(--terminal-ink)] hover:bg-[var(--terminal-panel-2)] transition"
           >
-            <ExternalLink size={14} /> Mở trên gutenberg.org
+            <ExternalLink size={14} /> Mở trang nguồn
           </a>
         ) : null}
       </div>
@@ -182,7 +153,7 @@ function BrowseView({
     data?: { items: NovelListItem[]; page: number; hasMore: boolean; total: number };
     error?: string;
   }>({ key: query, status: "loading" });
-  const [sortKey, setSortKey] = useState<SortKey>("popular");
+  const [sortKey, setSortKey] = useState<SortKey>("updated");
   const [loadingMore, setLoadingMore] = useState(false);
 
   const load = useCallback(async (q: string, page: number, append: boolean) => {
@@ -218,7 +189,7 @@ function BrowseView({
     items.sort((a, b) => {
       if (sortKey === "title") return a.title.localeCompare(b.title);
       if (sortKey === "author") return (a.authors[0] ?? "").localeCompare(b.authors[0] ?? "");
-      return b.downloads - a.downloads;
+      return (b.updatedAt ?? "").localeCompare(a.updatedAt ?? "");
     });
     return items;
   }, [state.data?.items, sortKey]);
@@ -231,19 +202,19 @@ function BrowseView({
         <div className="relative px-8 py-9 max-lg:px-6 max-lg:py-7 flex items-center justify-between gap-6 max-lg:flex-col max-lg:items-start">
           <div className="space-y-3">
             <p className="inline-flex items-center gap-2 rounded-full bg-[#c6f432]/15 border border-[#c6f432]/40 px-3.5 py-1.5 text-[11px] font-extrabold text-[var(--terminal-ink)]">
-              <Sparkles size={12} className="text-[#7d9414]" /> Project Gutenberg · Gutendex
+              <Sparkles size={12} className="text-[#7d9414]" /> Standard Ebooks · Biên tập phi lợi nhuận
             </p>
             <h1 className="pixel-title text-[2.35rem] leading-[1.05] max-lg:text-[1.85rem]">
               Thư viện sách
               <br />
               <span className="text-[var(--terminal-ink-muted)]">dịch tiếng Việt</span>
             </h1>
-            <p className="text-[0.95rem] text-[var(--terminal-ink-muted)] font-semibold max-w-[520px] leading-relaxed">
-              Hơn 78.000 tác phẩm văn học kinh điển thuộc phạm vi công cộng — đọc bản gốc hoặc bản dịch máy tiếng Việt ngay trên web.
+            <p className="text-[0.95rem] text-[var(--terminal-ink-muted)] font-semibold max-w-[540px] leading-relaxed">
+              Hơn 1.500 tác phẩm văn học kinh điển thuộc phạm vi công cộng, được Standard Ebooks biên tập và trình bày tuyệt đẹp — đọc bản gốc hoặc bản dịch máy tiếng Việt.
             </p>
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               {[
-                { Icon: BookOpen, t: "78.000+ tác phẩm" },
+                { Icon: BookOpen, t: "1.500+ tác phẩm" },
                 { Icon: Languages, t: "Nguyên bản · Tiếng Việt" },
                 { Icon: Globe, t: "Miễn phí, công cộng" },
               ].map(({ Icon, t }) => (
@@ -277,7 +248,7 @@ function BrowseView({
         <input
           name="q"
           defaultValue={query}
-          placeholder="Tìm theo tên sách, tác giả, chủ đề (Sherlock, Austen, Dracula...)"
+          placeholder="Tìm theo tên sách, tác giả (Austen, Dracula, Sherlock...)"
           className="flex-1 h-11 bg-transparent text-[13.5px] font-semibold text-[var(--terminal-ink)] outline-none placeholder:text-[var(--terminal-ink-faint)]"
         />
         <button
@@ -326,7 +297,7 @@ function BrowseView({
               </div>
               <p className="text-[16px] font-extrabold text-[var(--terminal-ink)]">Chưa tìm thấy sách phù hợp</p>
               <p className="text-[12.5px] text-[var(--terminal-ink-muted)] font-semibold mt-2">
-                Thử từ khóa khác bằng tiếng Anh nhé — kho sách chủ yếu là nguyên bản tiếng Anh.
+                Thử từ khóa khác bằng tiếng Anh nhé — kho sách Standard Ebooks là nguyên bản tiếng Anh.
               </p>
             </div>
           ) : (
@@ -355,10 +326,10 @@ function BrowseView({
                         <BookOpen size={28} />
                       </div>
                     )}
-                    {item.downloads > 0 && (
+                    {item.stars > 0 && (
                       <div className="absolute top-2.5 right-2.5 rounded-full bg-[#111211]/70 backdrop-blur px-2.5 py-1 flex items-center gap-1">
-                        <Download size={9} className="text-[#c6f432]" />
-                        <span className="text-[10px] text-white font-extrabold">{fmtNum(item.downloads)}</span>
+                        <Star size={9} className="text-[#c6f432]" fill="currentColor" />
+                        <span className="text-[10px] text-white font-extrabold">{fmtNum(item.stars)}</span>
                       </div>
                     )}
                     <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#111211]/92 via-[#111211]/30 to-transparent opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition duration-300">
@@ -370,11 +341,7 @@ function BrowseView({
                   <div className="space-y-1">
                     <p className="text-[13px] font-extrabold leading-snug line-clamp-2 text-[var(--terminal-ink)]">{item.title}</p>
                     <p className="text-[11px] text-[var(--terminal-ink-muted)] font-semibold line-clamp-1">{item.authors[0] ?? "Không rõ tác giả"}</p>
-                    {item.languages.length > 0 && (
-                      <p className="text-[10.5px] text-[var(--terminal-ink-faint)] font-semibold">
-                        {item.languages.map(langLabel).join(", ")}
-                      </p>
-                    )}
+                    <p className="text-[10.5px] text-[var(--terminal-ink-faint)] font-semibold">Standard Ebooks</p>
                   </div>
                 </button>
               ))}
@@ -449,26 +416,6 @@ function DetailView({
     void load(id);
   }, [id, load]);
 
-  // Chapter list needs the book text — load it after the metadata renders.
-  // Keyed state avoids synchronous setState inside the effect.
-  const detail = state.data;
-  const [chapState, setChapState] = useState<{ id: string; chapters: NovelChapter[] | null }>({ id: "", chapters: null });
-  useEffect(() => {
-    if (!detail) return;
-    let alive = true;
-    loadChapters(detail.id, detail.textUrl)
-      .then((chs) => {
-        if (alive) setChapState({ id: detail.id, chapters: chs });
-      })
-      .catch(() => {
-        if (alive) setChapState({ id: detail.id, chapters: [] });
-      });
-    return () => {
-      alive = false;
-    };
-  }, [detail]);
-  const chapters = detail && chapState.id === detail.id ? chapState.chapters : null;
-
   return (
     <section className="space-y-8">
       <button
@@ -496,7 +443,7 @@ function DetailView({
         <ErrorPanel
           message={state.error ?? "Không tải được chi tiết"}
           onRetry={() => void load(id)}
-          hintUrl={`https://www.gutenberg.org/ebooks/${id}`}
+          hintUrl={`https://standardebooks.org/ebooks/${id.replace("_", "/")}`}
         />
       )}
 
@@ -527,15 +474,18 @@ function DetailView({
               <div className="flex-1 space-y-4 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#c6f432] text-[#111211] px-3.5 py-1.5 text-[10.5px] font-extrabold">
-                    <Globe size={11} /> {state.data.isPublicDomain ? "Phạm vi công cộng" : "Bản quyền"}
+                    <Globe size={11} /> Phạm vi công cộng
                   </span>
-                  {state.data.downloads > 0 && (
+                  {state.data.wordCount > 0 && (
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#c6f432]/15 border border-[#c6f432]/40 px-3.5 py-1.5 text-[10.5px] font-extrabold text-[var(--terminal-ink)]">
-                      <Download size={11} className="text-[#7d9414]" /> {fmtNum(state.data.downloads)} lượt tải
+                      <BookOpen size={11} className="text-[#7d9414]" /> {fmtNum(state.data.wordCount)} từ
                     </span>
                   )}
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#c6f432]/15 border border-[#c6f432]/40 px-3.5 py-1.5 text-[10.5px] font-extrabold text-[var(--terminal-ink)]">
-                    <Languages size={11} className="text-[#7d9414]" /> {state.data.languages.map(langLabel).join(", ")}
+                    <Languages size={11} className="text-[#7d9414]" /> Tiếng Anh
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#c6f432]/15 border border-[#c6f432]/40 px-3.5 py-1.5 text-[10.5px] font-extrabold text-[var(--terminal-ink)]">
+                    <Star size={11} className="text-[#7d9414]" fill="currentColor" /> Standard Ebooks
                   </span>
                 </div>
                 <h1 className="pixel-title text-[2rem] leading-[1.12] max-lg:text-[1.55rem]">{state.data.title}</h1>
@@ -544,9 +494,9 @@ function DetailView({
                     <User size={14} className="text-[#7d9414]" /> {state.data.authors.join(", ")}
                   </p>
                 )}
-                {(state.data.subjects.length > 0 || state.data.bookshelves.length > 0) && (
+                {state.data.subjects.length > 0 && (
                   <div className="flex flex-wrap gap-2">
-                    {[...state.data.subjects.slice(0, 6), ...state.data.bookshelves.slice(0, 3)].map((g) => (
+                    {state.data.subjects.slice(0, 8).map((g) => (
                       <span
                         key={g}
                         className="rounded-full bg-[#c6f432]/12 border border-[#c6f432]/35 px-3.5 py-1.5 text-[11px] font-bold text-[var(--terminal-ink)]"
@@ -587,34 +537,20 @@ function DetailView({
             </div>
           </div>
 
-          {/* Chapters */}
+          {/* Chapters — instant from the book's table of contents */}
           <div className="space-y-5">
-            <SectionTitle
-              sub={
-                chapters === null
-                  ? "Đang tải nội dung để tách chương…"
-                  : `${chapters.length} chương · nội dung nguyên bản tiếng Anh`
-              }
-            >
-              Danh sách chương
-            </SectionTitle>
-            {chapters === null ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                {Array.from({ length: 8 }).map((_, i) => (
-                  <div key={i} className="h-[68px] rounded-[14px] shimmer" />
-                ))}
-              </div>
-            ) : chapters.length === 0 ? (
+            <SectionTitle sub={`${state.data.chapters.length} chương · nội dung nguyên bản tiếng Anh`}>Danh sách chương</SectionTitle>
+            {state.data.chapters.length === 0 ? (
               <button
                 onClick={() => onRead(1)}
                 className="w-full rounded-[18px] border border-[var(--terminal-border)] bg-[var(--terminal-panel)] px-6 py-5 text-left hover:border-[#c6f432] hover:-translate-y-0.5 transition shadow-[0_10px_26px_rgba(0,0,0,0.07)]"
               >
                 <p className="text-[13px] font-extrabold text-[var(--terminal-ink)]">Đọc toàn bộ sách →</p>
-                <p className="text-[11px] text-[var(--terminal-ink-muted)] font-semibold mt-1">Không tách được chương — hiển thị theo phần đọc liên tục.</p>
+                <p className="text-[11px] text-[var(--terminal-ink-muted)] font-semibold mt-1">Không tìm thấy mục lục — mở đọc liên tục.</p>
               </button>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                {chapters.map((c) => (
+                {state.data.chapters.map((c) => (
                   <button
                     key={c.number}
                     onClick={() => onRead(c.number)}
@@ -624,9 +560,8 @@ function DetailView({
                       <span className="shrink-0 grid place-items-center min-w-[26px] h-[26px] rounded-full bg-[#c6f432]/18 border border-[#c6f432]/40 text-[10px] font-extrabold text-[var(--terminal-ink)]">
                         {c.number}
                       </span>
-                      <p className="text-[12px] font-extrabold text-[var(--terminal-ink)] line-clamp-1">{c.title || `Chương ${c.number}`}</p>
+                      <p className="text-[12px] font-extrabold text-[var(--terminal-ink)] line-clamp-1">{c.title}</p>
                     </div>
-                    <p className="text-[10.5px] text-[var(--terminal-ink-faint)] font-semibold mt-1.5">{c.paragraphs.length} đoạn</p>
                   </button>
                 ))}
               </div>
@@ -660,8 +595,13 @@ function ReaderView({
   onState?: (v: { chapter: number }) => void;
 }) {
   const [detail, setDetail] = useState<NovelDetail | null>(null);
-  const [chapters, setChapters] = useState<NovelChapter[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [chapState, setChapState] = useState<{ key: string; status: "loading" | "ok" | "error"; paragraphs: string[] }>({
+    key: "",
+    status: "loading",
+    paragraphs: [],
+  });
+  const [reloadToken, setReloadToken] = useState(0);
   const [vi, setVi] = useState(true);
   const [trans, setTrans] = useState<TransState>({ key: "", status: "idle", progress: 0 });
   const translatingRef = useRef(false);
@@ -669,10 +609,14 @@ function ReaderView({
   const articleRef = useRef<HTMLElement>(null);
 
   const chapter = Math.max(1, initialChapter);
-  const current = chapters?.find((c) => c.number === chapter) ?? (chapters && chapters.length > 0 ? chapters[0] : undefined);
+  const chapters = useMemo(() => detail?.chapters ?? [], [detail]);
+  const current = chapters.find((c) => c.number === chapter) ?? chapters[0];
   const transKey = `${novelId}:${current ? current.number : chapter}`;
   const transHere = trans.key === transKey ? trans : null;
+  const chapHere = chapState.key === transKey ? chapState : null;
+  const parasReady = chapHere?.status === "ok" ? chapHere.paragraphs : null;
 
+  // book metadata + TOC
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -681,11 +625,7 @@ function ReaderView({
       setLoadError(null);
       try {
         const d = await fetchNovelDetail(novelId);
-        if (!alive) return;
-        setDetail(d);
-        const chs = await loadChapters(novelId, d.textUrl);
-        if (!alive) return;
-        setChapters(chs);
+        if (alive) setDetail(d);
       } catch (e) {
         if (alive) setLoadError(e instanceof Error ? e.message : "Không tải được sách");
       }
@@ -695,36 +635,60 @@ function ReaderView({
     };
   }, [novelId]);
 
-  const ensureTranslation = useCallback(async () => {
-    if (!current || translatingRef.current) return;
-    if (trans.key === transKey && (trans.status === "done" || trans.status === "running")) return;
-    translatingRef.current = true;
-    setTrans({ key: transKey, status: "running", progress: 0 });
-    try {
-      const body = await translateChapter(novelId, `ch${current.number}`, current.paragraphs.join("\n"), (p) => {
-        setTrans((prev) => (prev.key === transKey ? { ...prev, progress: p } : prev));
-      });
-      setTrans((prev) => (prev.key === transKey ? { key: transKey, status: "done", progress: 1, body } : prev));
-    } catch (e) {
-      setTrans((prev) =>
-        prev.key === transKey
-          ? { key: transKey, status: "error", progress: 0, error: e instanceof Error ? e.message : "Dịch thất bại" }
-          : prev,
-      );
-    } finally {
-      translatingRef.current = false;
-    }
-  }, [current, trans.key, trans.status, transKey, novelId]);
-
-  // auto-translate when reading in Vietnamese and the chapter changes
+  // lazy-load the current chapter's paragraphs
   useEffect(() => {
-    if (vi && current) {
+    if (!current) return;
+    const key = `${novelId}:${current.number}`;
+    let alive = true;
+    (async () => {
+      await Promise.resolve();
+      if (!alive) return;
+      setChapState({ key, status: "loading", paragraphs: [] });
+      try {
+        const paras = await fetchChapterParagraphs(novelId, current);
+        if (alive) setChapState({ key, status: "ok", paragraphs: paras });
+      } catch {
+        if (alive) setChapState({ key, status: "error", paragraphs: [] });
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [novelId, current, reloadToken]);
+
+  const ensureTranslation = useCallback(
+    async (paras: string[]) => {
+      if (!current || paras.length === 0 || translatingRef.current) return;
+      if (trans.key === transKey && (trans.status === "done" || trans.status === "running")) return;
+      translatingRef.current = true;
+      setTrans({ key: transKey, status: "running", progress: 0 });
+      try {
+        const body = await translateChapter(novelId, `ch${current.number}`, paras.join("\n"), (p) => {
+          setTrans((prev) => (prev.key === transKey ? { ...prev, progress: p } : prev));
+        });
+        setTrans((prev) => (prev.key === transKey ? { key: transKey, status: "done", progress: 1, body } : prev));
+      } catch (e) {
+        setTrans((prev) =>
+          prev.key === transKey
+            ? { key: transKey, status: "error", progress: 0, error: e instanceof Error ? e.message : "Dịch thất bại" }
+            : prev,
+        );
+      } finally {
+        translatingRef.current = false;
+      }
+    },
+    [current, trans.key, trans.status, transKey, novelId],
+  );
+
+  // auto-translate when reading in Vietnamese and the chapter text is ready
+  useEffect(() => {
+    if (vi && parasReady) {
       queueMicrotask(() => {
-        void ensureTranslation();
+        void ensureTranslation(parasReady);
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vi, transKey]);
+  }, [vi, transKey, parasReady]);
 
   // reading progress bar (ref-only updates, no re-render)
   useEffect(() => {
@@ -748,7 +712,8 @@ function ReaderView({
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const showBody = vi && transHere?.status === "done" && transHere.body != null ? transHere.body.split(/\n+/) : (current?.paragraphs ?? []);
+  const showBody = vi && transHere?.status === "done" && transHere.body != null ? transHere.body.split(/\n+/) : (parasReady ?? []);
+  const atLast = current ? chapters.length > 0 && current.number >= chapters[chapters.length - 1].number : true;
 
   return (
     <section className="space-y-5">
@@ -779,7 +744,7 @@ function ReaderView({
             <button
               onClick={() => {
                 setVi(true);
-                void ensureTranslation();
+                if (parasReady) void ensureTranslation(parasReady);
               }}
               className={`px-4 py-2 rounded-full text-[11.5px] font-extrabold transition ${
                 vi ? "bg-[#c6f432] text-[#111211] shadow-[0_6px_18px_rgba(198,244,50,0.4)]" : "text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)]"
@@ -793,7 +758,7 @@ function ReaderView({
               href={detail.webUrl}
               target="_blank"
               rel="noreferrer"
-              title="Mở trên gutenberg.org"
+              title="Mở trên standardebooks.org"
               className="inline-flex items-center gap-2 rounded-full border border-[var(--terminal-border-strong)] px-4 py-2.5 text-[12px] font-bold text-[var(--terminal-ink)] hover:border-[#c6f432] hover:-translate-y-0.5 transition"
             >
               <ExternalLink size={13} /> <span className="max-lg:hidden">Mở tab mới</span>
@@ -820,7 +785,7 @@ function ReaderView({
           <RotateCw size={12} className="text-[#ff4d4f]" />
           <p className="text-[11px] text-[#ff4d4f] font-bold">
             {transHere.error ?? "Dịch thất bại"} —{" "}
-            <button onClick={() => void ensureTranslation()} className="underline font-extrabold">
+            <button onClick={() => parasReady && void ensureTranslation(parasReady)} className="underline font-extrabold">
               thử lại
             </button>
           </p>
@@ -837,7 +802,7 @@ function ReaderView({
           <ChevronLeft size={14} /> <span className="max-sm:hidden">Chương trước</span>
         </button>
         <div className="flex items-center gap-2 min-w-0">
-          {chapters && chapters.length > 1 ? (
+          {chapters.length > 1 ? (
             <select
               value={current?.number ?? chapter}
               onChange={(e) => go(Number(e.target.value))}
@@ -855,7 +820,7 @@ function ReaderView({
         </div>
         <button
           onClick={() => go((current?.number ?? chapter) + 1)}
-          disabled={!current || (chapters ? current.number >= chapters[chapters.length - 1].number : false)}
+          disabled={!current || atLast}
           className="group inline-flex items-center gap-2 rounded-full bg-[#c6f432] text-[#111211] pl-5 pr-2 py-2 text-[12px] font-extrabold hover:brightness-110 hover:shadow-[0_10px_26px_rgba(198,244,50,0.45)] transition disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <span className="max-sm:hidden">Chương sau</span>
@@ -875,39 +840,32 @@ function ReaderView({
           message={loadError}
           onRetry={() => {
             setLoadError(null);
-            setChapters(null);
-            void (async () => {
-              try {
-                const d = await fetchNovelDetail(novelId);
-                setDetail(d);
-                setChapters(await loadChapters(novelId, d.textUrl));
-              } catch (e) {
-                setLoadError(e instanceof Error ? e.message : "Không tải được sách");
-              }
-            })();
+            setDetail(null);
           }}
           hintUrl={detail?.webUrl}
         />
-      ) : chapters === null ? (
-        <div className="rounded-[24px] border border-[var(--terminal-border)] bg-[var(--terminal-panel)] p-10 max-w-[760px] mx-auto space-y-4">
+      ) : !detail || (chapHere && chapHere.status === "loading") ? (
+        <div className="rounded-[24px] border border-[var(--terminal-border)] bg-[var(--terminal-panel)] p-10 max-w-[780px] mx-auto space-y-4">
           <div className="h-5 w-1/3 rounded-full shimmer mx-auto" />
           <div className="h-4 w-full rounded-full shimmer" />
           <div className="h-4 w-5/6 rounded-full shimmer" />
           <div className="h-4 w-2/3 rounded-full shimmer" />
           <div className="flex items-center justify-center gap-3 pt-3">
             <div className="w-4 h-4 border-2 border-[var(--terminal-border)] border-t-[#c6f432] rounded-full animate-spin" />
-            <p className="text-[11.5px] text-[var(--terminal-ink-muted)] font-extrabold">Đang tải nội dung sách…</p>
+            <p className="text-[11.5px] text-[var(--terminal-ink-muted)] font-extrabold">
+              {detail ? "Đang tải chương…" : "Đang tải thông tin sách…"}
+            </p>
           </div>
         </div>
+      ) : chapHere && chapHere.status === "error" ? (
+        <ErrorPanel message="Không tải được nội dung chương" onRetry={() => setReloadToken((t) => t + 1)} hintUrl={detail.webUrl} />
       ) : (
         <article
           ref={articleRef}
           className="rounded-[24px] border border-[var(--terminal-border)] bg-[var(--terminal-panel)] shadow-[0_18px_44px_rgba(0,0,0,0.08)] px-12 py-12 max-w-[780px] mx-auto max-lg:px-6 max-lg:py-8"
         >
           <header className="text-center mb-10">
-            <p className="text-[10.5px] font-extrabold tracking-[0.18em] uppercase text-[var(--terminal-ink-faint)]">
-              {detail?.title ?? ""}
-            </p>
+            <p className="text-[10.5px] font-extrabold tracking-[0.18em] uppercase text-[var(--terminal-ink-faint)]">{detail.title}</p>
             <h1 className="pixel-title text-[1.75rem] leading-tight mt-3">{current?.title ?? `Chương ${chapter}`}</h1>
             <div className="flex items-center justify-center gap-2.5 mt-5">
               <span className="h-[2px] w-10 rounded-full bg-[var(--terminal-border-strong)]" />
@@ -934,7 +892,7 @@ function ReaderView({
             </button>
             <button
               onClick={() => go((current?.number ?? chapter) + 1)}
-              disabled={!current || (chapters ? current.number >= chapters[chapters.length - 1].number : false)}
+              disabled={!current || atLast}
               className="group inline-flex items-center gap-2 rounded-full bg-[#c6f432] text-[#111211] pl-5 pr-2 py-3 text-[12px] font-extrabold hover:brightness-110 transition disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Chương sau
