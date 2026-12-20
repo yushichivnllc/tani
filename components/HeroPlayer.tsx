@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { PlayCircle, Heart, Download, Share2, Star, Clock, MonitorPlay, Cast, Play, Pause, Volume2, VolumeX, Maximize, Minimize, Settings, Subtitles, SkipForward, Users, RotateCcw, RotateCw, Check, AlertTriangle, RefreshCw, Calendar, Globe, Layers } from 'lucide-react';
+import { PlayCircle, Heart, Download, Share2, Star, Clock, MonitorPlay, Cast, Play, Pause, Volume2, VolumeX, Maximize, Minimize, Settings, Subtitles, SkipBack, SkipForward, ListVideo, Users, RotateCcw, RotateCw, Check, AlertTriangle, RefreshCw, Calendar, Globe, Layers } from 'lucide-react';
 import { useAppContext } from '@/lib/store';
 import { fetchMovieDetails, resolveImage, FALLBACK_POSTER, type Server } from '@/lib/api';
  import { adGuardedHlsConfig, cleanPlaylist, isAdUrl } from '@/lib/hlsAdBlock';
@@ -50,7 +50,8 @@ export const HeroPlayer = () => {
  const [playbackRate, setPlaybackRate] = useState(1);
  const [isFullscreen, setIsFullscreen] = useState(false);
  const [showControls, setShowControls] = useState(true);
- const [showSpeedMenu, setShowSpeedMenu] = useState(false);
+  const [showSpeedMenu, setShowSpeedMenu] = useState(false);
+  const [showEpMenu, setShowEpMenu] = useState(false);
  const [isBuffering, setIsBuffering] = useState(false);
  const lastSnapshotTimeRef = useRef(0);
  const movieSlugRef = useRef<string | null>(null);
@@ -258,6 +259,7 @@ export const HeroPlayer = () => {
  setCurrentEpChunk(Math.floor(idx / EP_CHUNK_SIZE));
  if (movieData) addToHistory(movieData, ep.name);
  
+ if (document.fullscreenElement) return;
  const offset = window.innerWidth <= 1024 ? 80 : 0;
  const mainCol = document.querySelector('.main-column');
  if (mainCol) {
@@ -272,6 +274,36 @@ export const HeroPlayer = () => {
  const currentIndex = episodes.indexOf(activeEpisode);
  if (currentIndex !== -1 && currentIndex < episodes.length - 1) {
  handleSelectEpisode(currentIndex + 1);
+ }
+ };
+
+ const playPrevEpisode = () => {
+ if (!activeEpisode || episodes.length === 0) return;
+
+ const currentIndex = episodes.indexOf(activeEpisode);
+ if (currentIndex > 0) {
+ handleSelectEpisode(currentIndex - 1);
+ }
+ };
+
+ // Tự xoay ngang khi vào toàn màn hình trên mobile (screen.orientation.lock);
+ // iOS không hỗ trợ lock → dùng toàn màn hình gốc của <video> (tự xoay theo máy)
+ const lockLandscape = () => {
+ try {
+ const o = screen.orientation as (ScreenOrientation & { lock?: (orientation: string) => Promise<void> }) | undefined;
+ if (o && typeof o.lock === 'function') {
+ o.lock('landscape').catch(() => undefined);
+ }
+ } catch {
+ /* ignore */
+ }
+ };
+
+ const unlockOrientation = () => {
+ try {
+ if (screen.orientation && typeof screen.orientation.unlock === 'function') screen.orientation.unlock();
+ } catch {
+ /* ignore */
  }
  };
 
@@ -475,9 +507,20 @@ export const HeroPlayer = () => {
  };
 
  const toggleFullscreen = () => {
- if (!playerContainerRef.current) return;
+ const container = playerContainerRef.current;
+ const video = videoRef.current;
+ if (!container) return;
  if (!document.fullscreenElement) {
- playerContainerRef.current.requestFullscreen().catch((err) => console.log(err));
+ if (typeof container.requestFullscreen === 'function') {
+ const p = container.requestFullscreen();
+ if (p && typeof p.then === 'function') {
+ p.catch((err) => console.log(err));
+ } else {
+ lockLandscape();
+ }
+ } else if (video && typeof (video as HTMLVideoElement & { webkitEnterFullscreen?: () => void }).webkitEnterFullscreen === 'function') {
+ (video as HTMLVideoElement & { webkitEnterFullscreen: () => void }).webkitEnterFullscreen();
+ }
  } else {
  document.exitFullscreen().catch(err => console.log(err));
  }
@@ -485,9 +528,19 @@ export const HeroPlayer = () => {
 
  // Sync Fullscreen State with ESC key
  useEffect(() => {
- const handleFsChange = () => setIsFullscreen(!!document.fullscreenElement);
+ let playerWasFullscreen = false;
+ const handleFsChange = () => {
+ const on = document.fullscreenElement === playerContainerRef.current;
+ setIsFullscreen(on);
+ if (on) lockLandscape();
+ else if (playerWasFullscreen) unlockOrientation();
+ playerWasFullscreen = on;
+ };
  document.addEventListener('fullscreenchange', handleFsChange);
- return () => document.removeEventListener('fullscreenchange', handleFsChange);
+ return () => {
+ document.removeEventListener('fullscreenchange', handleFsChange);
+ if (playerWasFullscreen) unlockOrientation();
+ };
  }, []);
 
  // Keyboard Navigation
@@ -695,6 +748,8 @@ export const HeroPlayer = () => {
 
  const isLiked = movieData ? favorites.some(f => f.slug === movieData.slug) : false;
 
+ const epIndex = activeEpisode ? episodes.indexOf(activeEpisode) : -1;
+
  const totalChunks = Math.ceil(episodes.length / EP_CHUNK_SIZE);
  const startIdx = currentEpChunk * EP_CHUNK_SIZE;
  const endIdx = startIdx + EP_CHUNK_SIZE;
@@ -729,7 +784,7 @@ export const HeroPlayer = () => {
       <span className="text-[0.78rem] font-bold text-[var(--terminal-ink)] whitespace-nowrap max-md:hidden">Trình phát KKPhim</span>
       <button
         onClick={() => { setUseEmbed(false); setPlayerAttempt(p => p + 1); }}
-        className="text-[0.75rem] font-bold bg-[var(--terminal-green)] text-[#111211] rounded-full px-3.5 py-1.5 hover:-translate-y-0.5 transition-all whitespace-nowrap"
+        className="text-[0.75rem] font-bold bg-[var(--terminal-green)] text-[var(--terminal-accent-contrast)] rounded-full px-3.5 py-1.5 hover:-translate-y-0.5 transition-all whitespace-nowrap"
       >
         Về trình phát Tani
       </button>
@@ -761,14 +816,14 @@ export const HeroPlayer = () => {
   <div className="bg-[var(--terminal-panel)]/80 backdrop-blur-md rounded-full p-4 mb-2 animate-bounce border border-[var(--terminal-border)]">
   {doubleTapSide === 'left' ? <RotateCcw size={40} className="text-[var(--terminal-green)]" /> : <RotateCw size={40} className="text-[var(--terminal-green)]" />}
   </div>
-  <span className="text-[var(--terminal-green)] font-black text-xl drop-shadow-[0_0_12px_rgba(198,244,50,0.3)]">{doubleTapSide === 'left' ? '-10 giây' : '+10 giây'}</span>
+  <span className="text-[var(--terminal-green)] font-black text-xl drop-shadow-[0_0_12px_rgba(var(--terminal-accent-rgb),0.3)]">{doubleTapSide === 'left' ? '-10 giây' : '+10 giây'}</span>
   </div>
   )}
 
  {/* Buffering Indicator */}
   {isBuffering && (
   <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
-  <div className="w-16 h-16 border-4 border-[var(--terminal-border)] border-t-[var(--terminal-cyan)] rounded-[12px] animate-spin shadow-[0_0_30px_rgba(198,244,50,0.3)]"></div>
+  <div className="w-16 h-16 border-4 border-[var(--terminal-border)] border-t-[var(--terminal-cyan)] rounded-[12px] animate-spin shadow-[0_0_30px_rgba(var(--terminal-accent-rgb),0.3)]"></div>
   </div>
   )}
 
@@ -776,7 +831,7 @@ export const HeroPlayer = () => {
   {showSkipIntro && (
   <button 
   onClick={handleSkipIntro}
-  className="absolute bottom-24 right-5 z-40 bg-[var(--terminal-green)] text-[#111211] border border-[var(--terminal-border-strong)] px-5 py-2.5 rounded-full font-bold transition-all shadow-[0_0_24px_rgba(198,244,50,0.18)] flex items-center gap-2 hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgba(198,244,50,0.22)] animate-in slide-in-from-right-8 fade-in "
+  className="absolute bottom-24 right-5 z-40 bg-[var(--terminal-green)] text-[var(--terminal-accent-contrast)] border border-[var(--terminal-border-strong)] px-5 py-2.5 rounded-full font-bold transition-all shadow-[0_0_24px_rgba(var(--terminal-accent-rgb),0.18)] flex items-center gap-2 hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgba(var(--terminal-accent-rgb),0.22)] animate-in slide-in-from-right-8 fade-in "
   >
   <SkipForward size={18} className="fill-white" /> Bỏ qua mở đầu
   </button>
@@ -785,7 +840,7 @@ export const HeroPlayer = () => {
  {/* Custom Controls Overlay */}
   <div 
   className={`absolute bottom-0 left-0 w-full px-5 pb-5 pt-12 bg-gradient-to-t from-[var(--terminal-overlay-strong)] via-[var(--terminal-overlay-strong)] to-transparent transition-opacity duration-300 z-30 flex flex-col gap-3
-  ${showControls || !isPlaying ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+  ${showControls || !isPlaying || showEpMenu || showSpeedMenu || showSubMenu ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
   >
  {/* Seek Bar */}
  <div className="w-full flex items-center gap-3">
@@ -813,17 +868,35 @@ export const HeroPlayer = () => {
 
  {/* Bottom Controls */}
  <div className="flex items-center justify-between w-full">
- <div className="flex items-center gap-4">
+ <div className="flex items-center gap-4 max-md:gap-1">
   {/* Play/Pause Area */}
   <div className="flex items-center gap-2 md:gap-4">
   <button onClick={() => skipTime(-10)} className="text-[var(--terminal-ink-soft)] hover:text-[var(--terminal-green)] transition-colors focus:outline-none max-md:hidden">
   <RotateCcw size={22} />
   </button>
-  <button onClick={togglePlay} className="text-[var(--terminal-ink)] hover:text-[var(--terminal-green)] transition-colors hover:scale-110 active:scale-95">
-  {isPlaying ? <Pause size={28} className="fill-[var(--terminal-ink)] group-hover:fill-[var(--terminal-green)]" /> : <Play size={28} className="fill-[var(--terminal-ink)] group-hover:fill-[var(--terminal-green)]" />}
+  <button
+  onClick={playPrevEpisode}
+  disabled={epIndex <= 0}
+  aria-label="Tập trước"
+  title="Tập trước"
+  className="text-[var(--terminal-ink-soft)] hover:text-[var(--terminal-green)] transition-colors hover:scale-110 active:scale-95 disabled:opacity-30 disabled:pointer-events-none"
+  >
+  <SkipBack size={22} />
+  </button>
+  <button onClick={togglePlay} className="text-white hover:text-[var(--terminal-green)] transition-colors hover:scale-110 active:scale-95">
+  {isPlaying ? <Pause size={28} className="fill-white group-hover:fill-[var(--terminal-green)]" /> : <Play size={28} className="fill-white group-hover:fill-[var(--terminal-green)]" />}
   </button>
   <button onClick={() => skipTime(10)} className="text-[var(--terminal-ink-soft)] hover:text-[var(--terminal-green)] transition-colors focus:outline-none max-md:hidden">
   <RotateCw size={22} />
+  </button>
+  <button
+  onClick={playNextEpisode}
+  disabled={epIndex === -1 || epIndex >= episodes.length - 1}
+  aria-label="Tập sau"
+  title="Tập sau"
+  className="text-[var(--terminal-ink-soft)] hover:text-[var(--terminal-green)] transition-colors hover:scale-110 active:scale-95 disabled:opacity-30 disabled:pointer-events-none"
+  >
+  <SkipForward size={22} />
   </button>
   </div>
  
@@ -845,7 +918,32 @@ export const HeroPlayer = () => {
   </div>
   </div>
 
- <div className="flex items-center gap-4">
+ <div className="flex items-center gap-4 max-md:gap-2">
+  {/* Danh sách tập */}
+  <div className="relative">
+  <button
+  onClick={() => { setShowEpMenu(!showEpMenu); setShowSpeedMenu(false); setShowSubMenu(false); }}
+  className="text-[var(--terminal-ink-soft)] hover:text-[var(--terminal-green)] transition-colors flex items-center justify-center"
+  title="Danh sách tập"
+  aria-label="Danh sách tập"
+  >
+  <ListVideo size={22} className="max-md:w-5 max-md:h-5" />
+  </button>
+  {showEpMenu && (
+  <div className="absolute bottom-full right-0 mb-4 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[16px] flex flex-col p-2 shadow-[0_10px_40px_rgba(0,0,0,0.18)] z-40 max-h-[260px] w-[210px] overflow-y-auto custom-scrollbar">
+  {episodes.map((ep, idx) => (
+  <button
+  key={idx}
+  onClick={() => { handleSelectEpisode(idx); setShowEpMenu(false); }}
+  className={`px-4 py-2 rounded-[10px] text-[0.85rem] font-bold whitespace-nowrap text-left transition-colors ${idx === epIndex ? 'bg-[var(--terminal-green)] text-[var(--terminal-accent-contrast)]' : 'text-[var(--terminal-ink)] hover:bg-[var(--terminal-bg-2)] hover:text-[var(--terminal-green)]'}`}
+  >
+  {ep.name || `Tập ${idx + 1}`}
+  </button>
+  ))}
+  </div>
+  )}
+  </div>
+
   {/* Subtitle Menu */}
   {subtitleTracks.length > 0 && (
   <div className="relative">
@@ -866,7 +964,7 @@ export const HeroPlayer = () => {
   <button 
   onClick={() => changeSubtitle(-1)}
   className={`px-5 py-2.5 rounded-[12px] font-bold font-mono text-[0.9rem] transition-colors whitespace-nowrap text-left border-b border-[var(--terminal-border)]
-  ${currentSubtitleIdx === -1 ? 'bg-[var(--terminal-green)] text-[#111211]' : 'text-[var(--terminal-ink-soft)] hover:bg-[var(--terminal-bg-2)] hover:text-[var(--terminal-green)]'}`}
+  ${currentSubtitleIdx === -1 ? 'bg-[var(--terminal-green)] text-[var(--terminal-accent-contrast)]' : 'text-[var(--terminal-ink)] hover:bg-[var(--terminal-bg-2)] hover:text-[var(--terminal-green)]'}`}
   >
   Tắt Phụ Đề
   </button>
@@ -876,7 +974,7 @@ export const HeroPlayer = () => {
   key={idx}
   onClick={() => changeSubtitle(idx)}
   className={`px-5 py-2.5 rounded-[12px] font-bold font-mono text-[0.9rem] transition-colors whitespace-nowrap text-left
-  ${currentSubtitleIdx === idx ? 'bg-[var(--terminal-green)] text-[#111211]' : 'text-[var(--terminal-ink-soft)] hover:bg-[var(--terminal-bg-2)] hover:text-[var(--terminal-green)]'}`}
+  ${currentSubtitleIdx === idx ? 'bg-[var(--terminal-green)] text-[var(--terminal-accent-contrast)]' : 'text-[var(--terminal-ink)] hover:bg-[var(--terminal-bg-2)] hover:text-[var(--terminal-green)]'}`}
   >
   {track.name || `Phụ đề ${idx + 1}`}
   </button>
@@ -889,7 +987,7 @@ export const HeroPlayer = () => {
  {/* Speed Menu */}
  <div className="relative">
  <button 
- onClick={() => { setShowSpeedMenu(!showSpeedMenu); setShowSubMenu(false); }} 
+ onClick={() => { setShowSpeedMenu(!showSpeedMenu); setShowSubMenu(false); setShowEpMenu(false); }} 
   className="text-[var(--terminal-ink-soft)] hover:text-[var(--terminal-green)] transition-colors flex items-center justify-center gap-1 group/speed"
  >
  <Settings size={22} className={`transition-transform duration-500 max-md:w-5 max-md:h-5 ${showSpeedMenu ? 'rotate-90' : ''}`} />
@@ -904,7 +1002,7 @@ export const HeroPlayer = () => {
  key={rate}
  onClick={() => changeSpeed(rate)}
  className={`px-6 py-2 rounded-[12px] font-mono font-bold text-[0.9rem] transition-colors whitespace-nowrap
- ${playbackRate === rate ? 'bg-[var(--terminal-green)] text-[#111211]' : 'text-[var(--terminal-ink-soft)] hover:bg-[var(--terminal-bg-2)] hover:text-[var(--terminal-green)]'}`}
+ ${playbackRate === rate ? 'bg-[var(--terminal-green)] text-[var(--terminal-accent-contrast)]' : 'text-[var(--terminal-ink)] hover:bg-[var(--terminal-bg-2)] hover:text-[var(--terminal-green)]'}`}
  >
  {rate === 1 ? 'Chẩn (1x)' : `${rate}x`}
  </button>
@@ -944,7 +1042,7 @@ export const HeroPlayer = () => {
  setCurrentMovieSlug(null);
  setTimeout(() => setCurrentMovieSlug(slug), 60);
  }}
- className="flex items-center gap-2 px-6 py-3 rounded-[14px] bg-[var(--terminal-green)] text-[#111211] font-extrabold hover:-translate-y-0.5 transition-all shadow-[0_0_24px_rgba(198,244,50,0.18)]"
+ className="flex items-center gap-2 px-6 py-3 rounded-[14px] bg-[var(--terminal-green)] text-[var(--terminal-accent-contrast)] font-extrabold hover:-translate-y-0.5 transition-all shadow-[0_0_24px_rgba(var(--terminal-accent-rgb),0.18)]"
  >
  <RefreshCw size={18} /> Thử lại
  </button>
@@ -1003,16 +1101,16 @@ export const HeroPlayer = () => {
  
  <div className="flex items-center gap-4 md:gap-5">
  <div className="relative">
- <button onClick={handleShare} className="w-10 h-10 border border-[var(--terminal-border-strong)] bg-[var(--terminal-bg-2)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:shadow-[0_0_24px_rgba(198,244,50,0.18)] hover:translate-y-[-2px] hover:bg-[var(--terminal-green)] hover:text-[#111211] text-[var(--terminal-ink)] flex items-center justify-center transition-all rounded-[14px]">
+ <button onClick={handleShare} className="w-10 h-10 border border-[var(--terminal-border-strong)] bg-[var(--terminal-bg-2)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:shadow-[0_0_24px_rgba(var(--terminal-accent-rgb),0.18)] hover:translate-y-[-2px] hover:bg-[var(--terminal-green)] hover:text-[var(--terminal-accent-contrast)] text-[var(--terminal-ink)] flex items-center justify-center transition-all rounded-[14px]">
  {isShareCopied ? <Check size={20} className="font-bold" /> : <Share2 size={20} className="font-bold" />}
  </button>
  {isShareCopied && (
- <span className="absolute -top-10 left-1/2 -translate-x-1/2 bg-[var(--terminal-panel)] text-[var(--terminal-ink)] px-3 py-1.5 text-[0.75rem] font-black font-mono whitespace-nowrap border border-[var(--terminal-border-strong)] shadow-[0_0_16px_rgba(198,244,50,0.18)] z-50 ">
+ <span className="absolute -top-10 left-1/2 -translate-x-1/2 bg-[var(--terminal-panel)] text-[var(--terminal-ink)] px-3 py-1.5 text-[0.75rem] font-black font-mono whitespace-nowrap border border-[var(--terminal-border-strong)] shadow-[0_0_16px_rgba(var(--terminal-accent-rgb),0.18)] z-50 ">
  Đã copy link
  </span>
  )}
  </div>
- <button className={`w-10 h-10 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:bg-[var(--terminal-green)] hover:text-[#111211] flex items-center justify-center transition-all rounded-[14px] ${isLiked ? 'text-[var(--terminal-ink)]' : 'text-[var(--terminal-ink)]'}`} onClick={() => movieData && toggleFavorite(movieData)}>
+ <button className={`w-10 h-10 border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:bg-[var(--terminal-green)] hover:text-[var(--terminal-accent-contrast)] flex items-center justify-center transition-all rounded-[14px] ${isLiked ? 'text-[var(--terminal-ink)]' : 'text-[var(--terminal-ink)]'}`} onClick={() => movieData && toggleFavorite(movieData)}>
  <Heart size={20} className={isLiked ? 'fill-current' : 'font-bold'} />
  </button>
  </div>
@@ -1050,18 +1148,18 @@ export const HeroPlayer = () => {
  <span className="btn-orb"><PlayCircle size={19} /></span> Xem ngay
  </button>
  <div className="flex w-full gap-3">
- <button className="flex-[2] flex items-center justify-center gap-2 px-6 py-3.5 md:py-4 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] rounded-full font-bold border border-[var(--terminal-border-strong)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:shadow-[0_0_24px_rgba(198,244,50,0.12)] hover:bg-[var(--terminal-green)] hover:text-[#111211] transition-all text-[0.9rem] md:text-[1rem] relative" onClick={() => setIsWatchPartyOpen(true)}>
+ <button className="flex-[2] flex items-center justify-center gap-2 px-6 py-3.5 md:py-4 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] rounded-full font-bold border border-[var(--terminal-border-strong)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:shadow-[0_0_24px_rgba(var(--terminal-accent-rgb),0.12)] hover:bg-[var(--terminal-green)] hover:text-[var(--terminal-accent-contrast)] transition-all text-[0.9rem] md:text-[1rem] relative" onClick={() => setIsWatchPartyOpen(true)}>
  {unreadCount > 0 && (
- <span className="absolute -top-2 -right-2 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] text-[10px] font-black w-6 h-6 rounded-[10px] flex items-center justify-center shadow-[0_0_12px_rgba(198,244,50,0.18)] animate-bounce z-10">
+ <span className="absolute -top-2 -right-2 bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] text-[10px] font-black w-6 h-6 rounded-[10px] flex items-center justify-center shadow-[0_0_12px_rgba(var(--terminal-accent-rgb),0.18)] animate-bounce z-10">
  {unreadCount}
  </span>
  )}
  <Users size={20} className="font-bold" /> Xem chung
  </button>
-<button className="flex-1 flex items-center justify-center px-6 py-3.5 md:py-4 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] rounded-full font-bold border border-[var(--terminal-border-strong)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:shadow-[0_0_24px_rgba(198,244,50,0.12)] hover:bg-[var(--terminal-green)] hover:text-[#111211] transition-all relative overflow-hidden group" onClick={handleDownload} title="Tải Về" disabled={isDownloading}>
+<button className="flex-1 flex items-center justify-center px-6 py-3.5 md:py-4 bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] rounded-full font-bold border border-[var(--terminal-border-strong)] shadow-[0_0_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:shadow-[0_0_24px_rgba(var(--terminal-accent-rgb),0.12)] hover:bg-[var(--terminal-green)] hover:text-[var(--terminal-accent-contrast)] transition-all relative overflow-hidden group" onClick={handleDownload} title="Tải Về" disabled={isDownloading}>
 {isDownloading ? (
 <>
-<div className="absolute inset-0 bg-[rgba(198,244,50,0.15)] origin-left transition-transform duration-300" style={{ transform: `scaleX(${downloadProgress / 100})` }}></div>
+<div className="absolute inset-0 bg-[rgba(var(--terminal-accent-rgb),0.15)] origin-left transition-transform duration-300" style={{ transform: `scaleX(${downloadProgress / 100})` }}></div>
 <span className="relative z-10 whitespace-nowrap text-[0.85rem] group-hover:text-[var(--terminal-ink)] transition-colors">Đang tải {downloadProgress}%</span>
 </>
 ) : (
@@ -1076,7 +1174,7 @@ export const HeroPlayer = () => {
  {/* Right: Episodes Panel */}
  <div className="w-full lg:w-[320px] xl:w-[360px] lg:sticky lg:top-[100px] lg:max-h-[calc(100vh-120px)] flex flex-col bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[var(--terminal-radius)] p-6 shadow-[0_18px_60px_rgba(0,0,0,0.15)] max-md:relative max-md:top-0 max-md:min-h-[350px] max-md:max-h-none">
  <div className="flex flex-col mb-6 gap-4">
- <div className="text-[1.4rem] font-extrabold text-[var(--terminal-ink)] flex items-center gap-2.5"><span className="w-2.5 h-2.5 rounded-[4px] bg-[#c6f432] shadow-[0_0_12px_rgba(198,244,50,0.7)] inline-block"></span>
+ <div className="text-[1.4rem] font-extrabold text-[var(--terminal-ink)] flex items-center gap-2.5"><span className="w-2.5 h-2.5 rounded-[4px] bg-[var(--terminal-accent)] shadow-[0_0_12px_rgba(var(--terminal-accent-rgb),0.7)] inline-block"></span>
  <MonitorPlay size={24} className="font-bold" /> Chọn tập
  </div>
  {servers.length > 1 && (
@@ -1086,7 +1184,7 @@ export const HeroPlayer = () => {
  key={`${s.server_name}-${idx}`}
  onClick={() => handleSelectServer(idx)}
  title={`Chuyển sang server ${s.server_name}`}
- className={`px-4 py-2 rounded-full border text-[0.78rem] font-bold transition-all flex items-center gap-1.5 ${idx === activeServerIdx ? 'bg-[var(--terminal-green)] text-[#111211] border-[var(--terminal-green)] shadow-[0_0_16px_rgba(198,244,50,0.18)]' : 'bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] border-[var(--terminal-border)] hover:border-[var(--terminal-border-strong)] hover:text-[var(--terminal-ink)]'}`}
+ className={`px-4 py-2 rounded-full border text-[0.78rem] font-bold transition-all flex items-center gap-1.5 ${idx === activeServerIdx ? 'bg-[var(--terminal-green)] text-[var(--terminal-accent-contrast)] border-[var(--terminal-green)] shadow-[0_0_16px_rgba(var(--terminal-accent-rgb),0.18)]' : 'bg-[var(--terminal-bg-2)] text-[var(--terminal-ink)] border-[var(--terminal-border)] hover:border-[var(--terminal-border-strong)] hover:text-[var(--terminal-ink)]'}`}
  >
  <Layers size={12} />
  {s.server_name}
@@ -1110,7 +1208,7 @@ export const HeroPlayer = () => {
  </div>
  {totalChunks > 1 && (
  <select 
- className="bg-[var(--terminal-bg-2)] border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] rounded-[12px] px-4 py-2.5 text-[15px] font-black font-mono shadow-[0_0_12px_rgba(198,244,50,0.08)] outline-none cursor-pointer transition-all focus:shadow-[0_0_20px_rgba(198,244,50,0.18)]"
+ className="bg-[var(--terminal-bg-2)] border border-[var(--terminal-border-strong)] text-[var(--terminal-ink)] rounded-[12px] px-4 py-2.5 text-[15px] font-black font-mono shadow-[0_0_12px_rgba(var(--terminal-accent-rgb),0.08)] outline-none cursor-pointer transition-all focus:shadow-[0_0_20px_rgba(var(--terminal-accent-rgb),0.18)]"
  value={currentEpChunk}
  onChange={(e) => setCurrentEpChunk(parseInt(e.target.value))}
  >
@@ -1130,7 +1228,7 @@ export const HeroPlayer = () => {
  return (
  <button 
  key={`${ep.slug}-${realIdx}`}
- className={`px-1 py-3 rounded-full text-[0.88rem] font-bold transition-all block text-center whitespace-nowrap overflow-hidden text-ellipsis w-full ${isActive ? 'bg-[var(--terminal-green)] text-[#111211] border-[var(--terminal-border-strong)] shadow-[0_0_16px_rgba(198,244,50,0.12)] -translate-y-[1px]' : 'bg-[var(--terminal-panel-2)] text-[var(--terminal-ink)] shadow-[0_4px_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:shadow-[0_10px_22px_rgba(198,244,50,0.16)] hover:bg-[#c6f432] hover:text-[#111211]'}`}
+ className={`px-1 py-3 rounded-full text-[0.88rem] font-bold transition-all block text-center whitespace-nowrap overflow-hidden text-ellipsis w-full ${isActive ? 'bg-[var(--terminal-green)] text-[var(--terminal-accent-contrast)] border-[var(--terminal-border-strong)] shadow-[0_0_16px_rgba(var(--terminal-accent-rgb),0.12)] -translate-y-[1px]' : 'bg-[var(--terminal-panel-2)] text-[var(--terminal-ink)] shadow-[0_4px_12px_rgba(0,0,0,0.10)] hover:translate-y-[-2px] hover:shadow-[0_10px_22px_rgba(var(--terminal-accent-rgb),0.16)] hover:bg-[var(--terminal-accent)] hover:text-[var(--terminal-accent-contrast)]'}`}
  title={ep.name}
  onClick={() => handleSelectEpisode(realIdx)}
  >

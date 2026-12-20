@@ -6,6 +6,7 @@ import {
   BookOpen,
   Clock,
   Download,
+  Database,
   Film,
   Heart,
   Music2,
@@ -31,9 +32,9 @@ function fmtDuration(total: number): string {
 const menuItemCls =
   'flex w-full items-center gap-3 rounded-[12px] px-3.5 py-3 text-[13px] font-bold text-white/85 transition hover:bg-white/10 hover:text-[var(--terminal-accent)]';
 
-/** Sub-menu avatar trên thanh trên khu Novel: Recap / Yêu thích / Cài đặt */
+/** Menu tài khoản trên thanh điều hướng. */
 export const AvatarMenu = () => {
-  const { userProfile, toggleTheme, theme, accent, setAccent, usageSeconds, favorites, history, downloads, openSidePanel } =
+  const { userProfile, toggleTheme, theme, accent, setAccent, usageSeconds, favorites, history, downloads, openSidePanel, setIsScanModalOpen } =
     useAppContext();
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState<'recap' | 'settings' | null>(null);
@@ -55,15 +56,15 @@ export const AvatarMenu = () => {
         aria-label="Menu tài khoản"
         title="Menu tài khoản"
         onClick={() => setOpen((v) => !v)}
-        className={`flex h-11 w-11 items-center justify-center rounded-full shadow-[0_12px_32px_rgba(0,0,0,0.28)] transition hover:-translate-y-0.5 ${
+        className={`flex h-10 w-10 items-center justify-center rounded-full shadow-[0_12px_32px_rgba(0,0,0,0.28)] transition hover:-translate-y-0.5 ${
           open
-            ? 'bg-[var(--terminal-accent)] text-[#111211]'
-            : 'bg-[#111211] text-white hover:bg-[var(--terminal-accent)] hover:text-[#111211]'
+            ? 'bg-[var(--terminal-accent)] text-[var(--terminal-accent-contrast)]'
+            : 'bg-[#111211] text-white hover:bg-[var(--terminal-accent)] hover:text-[var(--terminal-accent-contrast)]'
         }`}
       >
         {userProfile?.avatar ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={userProfile.avatar} alt="" className="h-9 w-9 rounded-full object-cover" />
+          <img src={userProfile.avatar} alt="" className="h-8 w-8 rounded-full object-cover" />
         ) : (
           <User size={19} />
         )}
@@ -104,6 +105,16 @@ export const AvatarMenu = () => {
             }}
           >
             <Heart size={17} /> Yêu thích
+          </button>
+          <button
+            type="button"
+            className={menuItemCls}
+            onClick={() => {
+              setOpen(false);
+              setIsScanModalOpen(true);
+            }}
+          >
+            <Database size={17} /> Quét dữ liệu
           </button>
           <button
             type="button"

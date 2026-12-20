@@ -19,7 +19,7 @@ export const ContinueWatching = () => {
       {/* đầu mục thoáng */}
       <div className="flex items-end justify-between mb-4 px-1">
         <div>
-          <h2 className="pixel-title text-[1.55rem] md:text-[1.9rem] leading-none flex items-center gap-2.5"><span className="w-2.5 h-2.5 rounded-[4px] bg-[#c6f432] shadow-[0_0_12px_rgba(198,244,50,0.7)] inline-block"></span>Xem tiếp</h2>
+          <h2 className="pixel-title text-[1.55rem] md:text-[1.9rem] leading-none flex items-center gap-2.5"><span className="w-2.5 h-2.5 rounded-[4px] bg-[var(--terminal-accent)] shadow-[0_0_12px_rgba(var(--terminal-accent-rgb),0.7)] inline-block"></span>Xem tiếp</h2>
           <p className="text-[0.88rem] text-[var(--terminal-ink-muted)] font-semibold mt-1.5">Tiếp tục từ nơi bạn dừng lại</p>
         </div>
         <button className="pixel-badge text-[0.78rem] cursor-pointer">
@@ -77,7 +77,7 @@ export const ContinueWatching = () => {
               {/* thanh tiến độ */}
               <div className="mt-2.5 h-[6px] w-full max-w-[280px] bg-[var(--terminal-panel-2)] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#c6f432] rounded-full"
+                  className="h-full bg-[var(--terminal-accent)] rounded-full"
                   style={{ width: `${item.progress || 0}%` }}
                 ></div>
               </div>

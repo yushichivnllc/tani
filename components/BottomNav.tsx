@@ -25,12 +25,12 @@ export const BottomNav = () => {
     { icon: BookOpen, path: '/novel', id: 'novel', label: 'Tiểu thuyết' },
     { icon: Images, path: '/images', id: 'images', label: 'Ảnh' },
     { icon: Music, path: '/music', id: 'music', label: 'Nhạc' },
-    // "Yêu thích" đổi thành feed AMV kiểu TikTok (loopvember.vision)
+    // "Yêu thích" đổi thành feed AMV kiểu TikTok (amv.to)
     { icon: TikTokIcon, path: '/loop', id: 'loop', label: 'AMV Feed' },
   ] as const;
 
   return (
-    <div className="hidden max-lg:flex fixed bottom-5 left-1/2 -translate-x-1/2 w-[92%] max-w-[380px] h-[68px] bg-[var(--terminal-panel)] border border-[var(--terminal-border)] shadow-[0_18px_44px_rgba(0,0,0,0.14)] z-[900] items-center justify-between px-5 rounded-full">
+    <div className="hidden max-lg:flex fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[90%] max-w-[350px] h-[58px] bg-[var(--terminal-panel)] border border-[var(--terminal-border)] shadow-[0_18px_44px_rgba(0,0,0,0.14)] z-[900] items-center justify-between px-3 rounded-full backdrop-blur-xl">
       {navItems.map((item) => {
         const Icon = item.icon;
         const isActive = item.path !== null && (pathname === item.path || (item.path !== '/' && pathname.startsWith(item.path)));
@@ -39,13 +39,13 @@ export const BottomNav = () => {
           <>
             {/* nút tròn kiểu pilo — chỉ icon */}
             <span
-              className={`w-[48px] h-[48px] rounded-full flex items-center justify-center transition-all duration-300 ${
+              className={`w-[42px] h-[42px] rounded-full flex items-center justify-center transition-all duration-300 ${
                 isActive
                   ? 'bg-[var(--terminal-accent)] shadow-[0_10px_22px_rgba(var(--terminal-accent-rgb),0.5)] scale-105'
                   : 'bg-[var(--terminal-bg-2)] group-hover:bg-[var(--terminal-panel-2)] group-hover:scale-105'
               }`}
             >
-              <Icon size={22} strokeWidth={isActive ? 2.6 : 2.1} className={isActive ? 'text-[#111211]' : 'text-[var(--terminal-ink-muted)] group-hover:text-[var(--terminal-ink)]'} />
+              <Icon size={20} strokeWidth={isActive ? 2.6 : 2.1} className={isActive ? 'text-[var(--terminal-accent-contrast)]' : 'text-[var(--terminal-ink-muted)] group-hover:text-[var(--terminal-ink)]'} />
             </span>
           </>
         );

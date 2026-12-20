@@ -189,7 +189,7 @@ function KaraVideo({
               type="button"
               onClick={togglePlay}
               aria-label={playing ? 'Tạm dừng' : 'Phát'}
-              className={`absolute left-1/2 top-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--terminal-accent)]/40 bg-[var(--terminal-accent)] text-[#111211] shadow-[0_18px_50px_rgba(var(--terminal-accent-rgb),0.22)] transition-all duration-200 hover:scale-105 ${
+              className={`absolute left-1/2 top-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--terminal-accent)]/40 bg-[var(--terminal-accent)] text-[var(--terminal-accent-contrast)] shadow-[0_18px_50px_rgba(var(--terminal-accent-rgb),0.22)] transition-all duration-200 hover:scale-105 ${
                 playing ? 'opacity-0 hover:opacity-100' : 'opacity-100'
               }`}
             >
@@ -208,7 +208,7 @@ function KaraVideo({
               <button
                 type="button"
                 onClick={() => setAttempt(0)}
-                className="flex h-10 items-center gap-2 rounded-full bg-[var(--terminal-accent)] px-4 text-[12px] font-semibold text-[#111211] transition-transform hover:scale-105"
+                className="flex h-10 items-center gap-2 rounded-full bg-[var(--terminal-accent)] px-4 text-[12px] font-semibold text-[var(--terminal-accent-contrast)] transition-transform hover:scale-105"
               >
                 <RefreshCw size={14} /> Thử lại
               </button>
@@ -227,7 +227,7 @@ function Chip({ children, lime = false }: { children: React.ReactNode; lime?: bo
     <span
       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium ${
         lime
-          ? 'bg-[var(--terminal-accent)] text-[#111211]'
+          ? 'bg-[var(--terminal-accent)] text-[var(--terminal-accent-contrast)]'
           : 'border border-white/12 bg-black/35 text-white/80 backdrop-blur'
       }`}
     >
@@ -344,7 +344,7 @@ function Slide({
             aria-label={fav ? 'Bỏ yêu thích' : 'Yêu thích và lưu bài này'}
             className={`flex h-14 w-14 items-center justify-center rounded-full transition-all duration-200 ${
               fav
-                ? 'scale-105 bg-[var(--terminal-accent)] text-[#111211] shadow-[0_12px_34px_rgba(var(--terminal-accent-rgb),0.32)]'
+                ? 'scale-105 bg-[var(--terminal-accent)] text-[var(--terminal-accent-contrast)] shadow-[0_12px_34px_rgba(var(--terminal-accent-rgb),0.32)]'
                 : 'border border-white/15 bg-white/12 text-white backdrop-blur hover:bg-white/22'
             }`}
           >
@@ -627,7 +627,7 @@ function MusicFeed() {
         >
           <ListMusic size={18} />
           {favs.length > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--terminal-accent)] px-1 text-[10px] font-bold text-[#111211]">
+            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--terminal-accent)] px-1 text-[10px] font-bold text-[var(--terminal-accent-contrast)]">
               {favs.length}
             </span>
           )}
@@ -637,7 +637,7 @@ function MusicFeed() {
           onClick={() => load(true)}
           aria-label="Bài mới ngẫu nhiên"
           title="Bài mới ngẫu nhiên"
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--terminal-accent)] text-[#111211] shadow-[0_10px_28px_rgba(0,0,0,0.35)] transition-transform hover:scale-105"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--terminal-accent)] text-[var(--terminal-accent-contrast)] shadow-[0_10px_28px_rgba(0,0,0,0.35)] transition-transform hover:scale-105"
         >
           <Shuffle size={18} />
         </button>
@@ -659,7 +659,7 @@ function MusicFeed() {
             <button
               type="button"
               onClick={() => load(true)}
-              className="flex h-11 items-center gap-2 rounded-full bg-[var(--terminal-accent)] px-5 text-[13px] font-semibold text-[#111211]"
+              className="flex h-11 items-center gap-2 rounded-full bg-[var(--terminal-accent)] px-5 text-[13px] font-semibold text-[var(--terminal-accent-contrast)]"
             >
               <RefreshCw size={15} /> Thử lại
             </button>
@@ -700,7 +700,7 @@ function MusicFeed() {
         {/* toast */}
         {toast && (
           <div className="absolute left-1/2 top-[80px] z-40 -translate-x-1/2 animate-in fade-in zoom-in duration-200">
-            <div className="flex items-center gap-2 rounded-full border border-[var(--terminal-accent)]/35 bg-[var(--terminal-accent)] px-4 py-2.5 text-[12px] font-semibold text-[#111211] shadow-[0_18px_50px_rgba(var(--terminal-accent-rgb),0.22)]">
+            <div className="flex items-center gap-2 rounded-full border border-[var(--terminal-accent)]/35 bg-[var(--terminal-accent)] px-4 py-2.5 text-[12px] font-semibold text-[var(--terminal-accent-contrast)] shadow-[0_18px_50px_rgba(var(--terminal-accent-rgb),0.22)]">
               <Check size={14} /> {toast}
             </div>
           </div>

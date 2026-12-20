@@ -55,7 +55,7 @@ export const OnboardingModal = () => {
   return (
     <div className="fixed inset-0 bg-[var(--terminal-bg-2)]/60 z-[3000] flex items-center justify-center p-4 backdrop-blur-sm">
       <div className="bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[var(--terminal-radius)] p-8 md:p-10 max-w-[500px] w-[90%] text-center shadow-[0_18px_60px_rgba(0,0,0,0.15)]">
-        <h2 className="pixel-title text-[1.9rem] md:text-[2.3rem] flex items-center justify-center gap-3 mb-2"><span className="w-3 h-3 rounded-[5px] bg-[#c6f432] shadow-[0_0_14px_rgba(198,244,50,0.7)] inline-block"></span>Hồ sơ của bạn</h2>
+        <h2 className="pixel-title text-[1.9rem] md:text-[2.3rem] flex items-center justify-center gap-3 mb-2"><span className="w-3 h-3 rounded-[5px] bg-[var(--terminal-accent)] shadow-[0_0_14px_rgba(var(--terminal-accent-rgb),0.7)] inline-block"></span>Hồ sơ của bạn</h2>
         <p className="text-[var(--terminal-muted)] mb-8 text-[0.95rem] font-medium leading-[1.6]">Cập nhật danh tính để bắt đầu hành trình cùng Tani.</p>
 
         <div className="flex flex-col items-center gap-5 mb-8">

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Sidebar } from "@/components/Sidebar";
 import { SidePanel } from "@/components/SidePanel";
-import { AvatarMenu } from "@/components/AvatarMenu";
 import {
   fetchNovelList,
   fetchNovelDetail,
@@ -95,7 +94,7 @@ function ErrorPanel({ message, onRetry, hintUrl }: { message: string; onRetry: (
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <button
           onClick={onRetry}
-          className="inline-flex items-center gap-2 rounded-full bg-[var(--terminal-accent)] text-[#111211] px-6 py-3 text-[13px] font-extrabold hover:brightness-110 hover:shadow-[0_10px_28px_rgba(var(--terminal-accent-rgb),0.45)] transition"
+          className="inline-flex items-center gap-2 rounded-full bg-[var(--terminal-accent)] text-[var(--terminal-accent-contrast)] px-6 py-3 text-[13px] font-extrabold hover:brightness-110 hover:shadow-[0_10px_28px_rgba(var(--terminal-accent-rgb),0.45)] transition"
         >
           <RotateCw size={15} /> Thử lại
         </button>
@@ -448,7 +447,7 @@ function BrowseView({
         />
         <button
           type="submit"
-          className="inline-flex items-center gap-2 rounded-full bg-[var(--terminal-accent)] text-[#111211] px-6 h-11 text-[13px] font-extrabold hover:brightness-110 hover:shadow-[0_10px_28px_rgba(var(--terminal-accent-rgb),0.45)] transition"
+          className="inline-flex items-center gap-2 rounded-full bg-[var(--terminal-accent)] text-[var(--terminal-accent-contrast)] px-6 h-11 text-[13px] font-extrabold hover:brightness-110 hover:shadow-[0_10px_28px_rgba(var(--terminal-accent-rgb),0.45)] transition"
         >
           Tìm
           <span className="w-5 h-5 rounded-full bg-[#111211] grid place-items-center">
@@ -465,7 +464,7 @@ function BrowseView({
             onClick={() => setSortKey(key)}
             className={`inline-flex items-center gap-2 shrink-0 rounded-full px-4.5 py-2.5 text-[12px] font-extrabold transition ${
               sortKey === key
-                ? "bg-[var(--terminal-accent)] text-[#111211] shadow-[0_8px_22px_rgba(var(--terminal-accent-rgb),0.4)]"
+                ? "bg-[var(--terminal-accent)] text-[var(--terminal-accent-contrast)] shadow-[0_8px_22px_rgba(var(--terminal-accent-rgb),0.4)]"
                 : "bg-[var(--terminal-panel)] border border-[var(--terminal-border)] text-[var(--terminal-ink-muted)] hover:-translate-y-0.5 hover:text-[var(--terminal-ink)]"
             }`}
           >
@@ -672,7 +671,7 @@ function DetailView({
               </div>
               <div className="flex-1 space-y-4 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--terminal-accent)] text-[#111211] px-3.5 py-1.5 text-[10.5px] font-extrabold">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--terminal-accent)] text-[var(--terminal-accent-contrast)] px-3.5 py-1.5 text-[10.5px] font-extrabold">
                     <Globe size={11} /> Phạm vi công cộng
                   </span>
                   {state.data.wordCount > 0 && (
@@ -716,7 +715,7 @@ function DetailView({
                 <div className="flex flex-wrap gap-3 pt-1">
                   <button
                     onClick={() => onRead(1)}
-                    className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--terminal-accent)] text-[#111211] px-7 py-3.5 text-[13px] font-extrabold hover:brightness-110 hover:shadow-[0_12px_32px_rgba(var(--terminal-accent-rgb),0.5)] transition"
+                    className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--terminal-accent)] text-[var(--terminal-accent-contrast)] px-7 py-3.5 text-[13px] font-extrabold hover:brightness-110 hover:shadow-[0_12px_32px_rgba(var(--terminal-accent-rgb),0.5)] transition"
                   >
                     <span className="w-7 h-7 rounded-full bg-[#111211] grid place-items-center text-[var(--terminal-accent)] transition group-hover:scale-110">
                       <Play size={12} fill="currentColor" />
@@ -1116,7 +1115,7 @@ function ReaderView({
                 setVi(false);
               }}
               className={`px-4 py-2 rounded-full text-[11.5px] font-extrabold transition ${
-                !vi ? "bg-[var(--terminal-accent)] text-[#111211] shadow-[0_6px_18px_rgba(var(--terminal-accent-rgb),0.4)]" : "text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)]"
+                !vi ? "bg-[var(--terminal-accent)] text-[var(--terminal-accent-contrast)] shadow-[0_6px_18px_rgba(var(--terminal-accent-rgb),0.4)]" : "text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)]"
               }`}
             >
               Nguyên bản
@@ -1128,7 +1127,7 @@ function ReaderView({
                 if (parasReady) void ensureTranslation(parasReady);
               }}
               className={`px-4 py-2 rounded-full text-[11.5px] font-extrabold transition ${
-                vi ? "bg-[var(--terminal-accent)] text-[#111211] shadow-[0_6px_18px_rgba(var(--terminal-accent-rgb),0.4)]" : "text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)]"
+                vi ? "bg-[var(--terminal-accent)] text-[var(--terminal-accent-contrast)] shadow-[0_6px_18px_rgba(var(--terminal-accent-rgb),0.4)]" : "text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)]"
               }`}
             >
               Tiếng Việt
@@ -1470,11 +1469,10 @@ export default function NovelPage() {
                 href="/"
                 aria-label="Về trang chủ"
                 title="Về trang chủ"
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-[#111211] text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)] transition hover:-translate-y-0.5 hover:bg-[var(--terminal-accent)] hover:text-[#111211]"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-[#111211] text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)] transition hover:-translate-y-0.5 hover:bg-[var(--terminal-accent)] hover:text-[var(--terminal-accent-contrast)]"
               >
                 <House size={19} />
               </Link>
-              <AvatarMenu />
             </div>
           </div>
           <div className="pt-2 px-10 max-lg:px-5 pb-[60px] max-w-[1600px] mx-auto w-full">

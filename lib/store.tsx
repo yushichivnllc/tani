@@ -187,7 +187,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('tanime_theme') as 'dark' | 'light' || 'light';
+    const savedTheme = localStorage.getItem('tanime_theme') === 'dark' ? 'dark' : 'light';
     setTheme(savedTheme);
     // Light là mặc định (không cần attr), chỉ gắn attr khi ở chế độ đêm
     if (savedTheme === 'dark') {
@@ -224,7 +224,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const toggleTheme = () => {
     const newTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(newTheme);
-    localStorage.setItem('tanime_theme', newTheme);
+    try { localStorage.setItem('tanime_theme', newTheme); } catch { /* Giao diện vẫn đổi nếu lưu trữ bị chặn. */ }
     if (newTheme === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark');
     } else {
@@ -361,6 +361,9 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       const g = parseInt(m[1].slice(2, 4), 16);
       const b = parseInt(m[1].slice(4, 6), 16);
       root.style.setProperty('--terminal-accent-rgb', `${r}, ${g}, ${b}`);
+      const linear = [r, g, b].map(v => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+      const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+      root.style.setProperty('--terminal-accent-contrast', luminance > 0.179 ? '#111211' : '#ffffff');
     }
   }, [accent]);
 

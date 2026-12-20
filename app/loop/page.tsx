@@ -457,7 +457,7 @@ function LoopFeed() {
               href={`${SITE}browse?sort=newest`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--terminal-accent)] px-6 py-3 text-[13px] font-extrabold text-[#111211] hover:brightness-110 transition"
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--terminal-accent)] px-6 py-3 text-[13px] font-extrabold text-[var(--terminal-accent-contrast)] hover:brightness-110 transition"
             >
               <ExternalLink size={15} /> Khám phá thêm
             </a>
