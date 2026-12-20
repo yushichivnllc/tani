@@ -4,7 +4,8 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { useSearchParams, useRouter } from "next/navigation";
 import { Sidebar } from "@/components/Sidebar";
 import { Header } from "@/components/Header";
-import { MobileNav } from "@/components/MobileNav";
+import { BottomNav } from "@/components/BottomNav";
+import { SidePanel } from "@/components/SidePanel";
 import {
   fetchNovelList,
   fetchNovelDetail,
@@ -1051,7 +1052,8 @@ export default function NovelPage() {
           <div className="pt-[100px] px-10 max-lg:px-5 pb-[60px] max-w-[1600px] mx-auto w-full">
             <NovelContent />
           </div>
-          <MobileNav />
+          <BottomNav />
+          <SidePanel />
         </main>
       </div>
     </Suspense>

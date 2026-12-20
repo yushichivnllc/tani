@@ -4,7 +4,7 @@ import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } fr
 import Link from 'next/link';
 import { Sidebar } from '@/components/Sidebar';
 import { Header } from '@/components/Header';
-import { MobileNav } from '@/components/MobileNav';
+import { BottomNav } from '@/components/BottomNav';
 import { SidePanel } from '@/components/SidePanel';
 import { OnboardingModal } from '@/components/OnboardingModal';
 import { ScanModal } from '@/components/ScanModal';
@@ -383,7 +383,7 @@ const ImagesShell = () => {
           <ImagesContent />
         </div>
       </main>
-      <MobileNav />
+      <BottomNav />
       <SidePanel />
       <WatchPartyPanel />
       <OnboardingModal />
