@@ -25,6 +25,7 @@ import {
   Globe,
   Languages,
   MoreVertical,
+  Pause,
   Play,
   Quote,
   RotateCw,
@@ -32,6 +33,7 @@ import {
   SkipBack,
   SkipForward,
   Sparkles,
+  Square,
   Star,
   User,
 } from "lucide-react";
@@ -109,10 +111,13 @@ function ErrorPanel({ message, onRetry, hintUrl }: { message: string; onRetry: (
   );
 }
 
-function Paragraph({ text, idx }: { text: string; idx: number }) {
+function Paragraph({ text, idx, active }: { text: string; idx: number; active?: boolean }) {
+  const hi = active
+    ? "rounded-[16px] bg-[#c6f432]/30 shadow-[0_10px_30px_rgba(198,244,50,0.22)] -mx-3 px-3 transition-all duration-300"
+    : "-mx-3 px-3 transition-all duration-300";
   if (/^\[illustration/i.test(text.trim()) || /^\[.*\]$/.test(text.trim())) {
     return (
-      <p className="text-[12px] text-[var(--terminal-ink-faint)] italic text-center my-7 whitespace-pre-line">
+      <p id={`tts-p-${idx}`} className={`text-[12px] text-[var(--terminal-ink-faint)] italic text-center my-7 whitespace-pre-line ${hi}`}>
         {text.trim()}
       </p>
     );
@@ -120,7 +125,8 @@ function Paragraph({ text, idx }: { text: string; idx: number }) {
   const parts = text.split(/(_[^_]+_)/g);
   return (
     <p
-      className={`text-[15.5px] leading-[1.95] text-[var(--terminal-ink)] my-5 whitespace-pre-line ${
+      id={`tts-p-${idx}`}
+      className={`text-[15.5px] leading-[1.95] text-[var(--terminal-ink)] my-5 whitespace-pre-line ${hi} ${
         idx === 0
           ? "first-letter:text-[34px] first-letter:font-extrabold first-letter:leading-[0.9] first-letter:float-left first-letter:mr-2.5 first-letter:mt-1.5 first-letter:text-[var(--terminal-ink)]"
           : ""
@@ -609,6 +615,10 @@ function ReaderView({
   const [menuOpen, setMenuOpen] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
+  // TTS — giọng đọc
+  const [ttsState, setTtsState] = useState<"idle" | "playing" | "paused">("idle");
+  const [ttsIndex, setTtsIndex] = useState(-1);
+  const ttsGenRef = useRef(0);
   const [trans, setTrans] = useState<TransState>({ key: "", status: "idle", progress: 0 });
   const translatingRef = useRef(false);
   const barRef = useRef<HTMLDivElement>(null);
@@ -714,6 +724,7 @@ function ReaderView({
   }, [chapter, vi, chapters]);
 
   const go = (n: number, replace = false) => {
+    stopTts();
     onState?.({ chapter: Math.max(1, n), replace });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -731,6 +742,99 @@ function ReaderView({
 
   const showBody = vi && transHere?.status === "done" && transHere.body != null ? transHere.body.split(/\n+/) : (parasReady ?? []);
   const atLast = current ? chapters.length > 0 && current.number >= chapters[chapters.length - 1].number : true;
+
+  // ---------- giọng đọc (TTS) — đọc tới đâu, bôi màu đoạn đó ----------
+  const pickVoice = (want: "vi" | "en") => {
+    try {
+      const voices = window.speechSynthesis?.getVoices() ?? [];
+      const re = want === "vi" ? /^vi/i : /^en/i;
+      return voices.find((v) => re.test(v.lang)) ?? voices.find((v) => v.default) ?? voices[0] ?? null;
+    } catch {
+      return null;
+    }
+  };
+
+  const stopTts = () => {
+    ttsGenRef.current += 1;
+    try {
+      window.speechSynthesis?.cancel();
+    } catch {}
+    setTtsState("idle");
+    setTtsIndex(-1);
+  };
+
+  const toggleTts = () => {
+    const synth = window.speechSynthesis;
+    if (!synth) return;
+    if (ttsState === "playing") {
+      synth.pause();
+      setTtsState("paused");
+      return;
+    }
+    if (ttsState === "paused") {
+      synth.resume();
+      setTtsState("playing");
+      return;
+    }
+    // đọc từ đầu chương — bỏ qua các đoạn ghi chú [illustration]
+    const queue = showBody
+      .map((text, i) => ({ i, text: text.trim() }))
+      .filter((x) => x.text && !/^\[illustration/i.test(x.text) && !/^\[.*\]$/.test(x.text));
+    if (queue.length === 0) return;
+    const gen = ++ttsGenRef.current;
+    synth.cancel();
+    const want = vi && transHere?.status === "done" && transHere.body != null ? "vi" : "en";
+    const voice = pickVoice(want);
+    setTtsState("playing");
+    const speakAt = (k: number) => {
+      if (gen !== ttsGenRef.current) return;
+      if (k >= queue.length) {
+        setTtsState("idle");
+        setTtsIndex(-1);
+        return;
+      }
+      setTtsIndex(queue[k].i);
+      const u = new SpeechSynthesisUtterance(queue[k].text);
+      if (voice) u.voice = voice;
+      u.lang = voice?.lang ?? (want === "vi" ? "vi-VN" : "en-US");
+      u.rate = 1;
+      u.onend = () => speakAt(k + 1);
+      u.onerror = () => speakAt(k + 1);
+      synth.speak(u);
+    };
+    speakAt(0);
+  };
+
+  // Chrome hay treo sau ~15s đọc liên tục — keep-alive bằng pause/resume
+  useEffect(() => {
+    if (ttsState !== "playing") return;
+    const id = window.setInterval(() => {
+      try {
+        const synth = window.speechSynthesis;
+        if (synth.speaking && !synth.paused) {
+          synth.pause();
+          synth.resume();
+        }
+      } catch {}
+    }, 8000);
+    return () => window.clearInterval(id);
+  }, [ttsState]);
+
+  // tự cuộn tới đoạn đang đọc
+  useEffect(() => {
+    if (ttsIndex < 0) return;
+    document.getElementById(`tts-p-${ttsIndex}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [ttsIndex]);
+
+  // dừng giọng đọc khi rời trang
+  useEffect(() => {
+    return () => {
+      ttsGenRef.current += 1;
+      try {
+        window.speechSynthesis?.cancel();
+      } catch {}
+    };
+  }, []);
 
   return (
     <section className="space-y-5">
@@ -751,7 +855,10 @@ function ReaderView({
         <div className="flex items-center gap-2.5">
           <div className="inline-flex rounded-full border border-[var(--terminal-border)] bg-[var(--terminal-panel-2)]/70 p-1">
             <button
-              onClick={() => setVi(false)}
+              onClick={() => {
+                stopTts();
+                setVi(false);
+              }}
               className={`px-4 py-2 rounded-full text-[11.5px] font-extrabold transition ${
                 !vi ? "bg-[#c6f432] text-[#111211] shadow-[0_6px_18px_rgba(198,244,50,0.4)]" : "text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)]"
               }`}
@@ -760,6 +867,7 @@ function ReaderView({
             </button>
             <button
               onClick={() => {
+                stopTts();
                 setVi(true);
                 if (parasReady) void ensureTranslation(parasReady);
               }}
@@ -848,7 +956,7 @@ function ReaderView({
             </div>
           </header>
           {showBody.map((p, i) => (
-            <Paragraph key={i} text={p} idx={i} />
+            <Paragraph key={i} text={p} idx={i} active={i === ttsIndex} />
           ))}
           {vi && transHere?.status === "running" && showBody.length === 0 && (
             <div className="flex items-center justify-center gap-3 py-6">
@@ -973,6 +1081,30 @@ function ReaderView({
           >
             <SkipForward size={19} fill="currentColor" />
           </button>
+
+          {/* giọng đọc (TTS) */}
+          <button
+            onClick={toggleTts}
+            aria-label={ttsState === "playing" ? "Tạm dừng đọc" : "Đọc to"}
+            className={`shrink-0 w-10 h-10 grid place-items-center rounded-full transition ${
+              ttsState === "playing"
+                ? "text-[#c6f432] bg-[#c6f432]/15 shadow-[0_0_18px_rgba(198,244,50,0.35)]"
+                : ttsState === "paused"
+                  ? "text-[#c6f432] bg-white/10"
+                  : "text-white/90 hover:text-[#c6f432] hover:bg-white/10"
+            }`}
+          >
+            {ttsState === "playing" ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+          </button>
+          {ttsState !== "idle" && (
+            <button
+              onClick={stopTts}
+              aria-label="Dừng đọc"
+              className="shrink-0 w-10 h-10 grid place-items-center rounded-full text-white/90 hover:text-[#ff6b6b] hover:bg-white/10 transition"
+            >
+              <Square size={15} fill="currentColor" />
+            </button>
+          )}
 
           <button
             onClick={() => setMenuOpen((o) => !o)}
