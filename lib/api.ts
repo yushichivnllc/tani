@@ -1,14 +1,11 @@
-/* ============================================================
-   KKPhim API client  ·  https://kkphim.com/
-   Base URL: https://phimapi.com  (RESTful, JSON, UTF-8)
-   Docs:     https://kkphim.com/api-document
-   ============================================================ */
+/* Nguồn C public API: https://phim.nguonc.com/api-document */
 
 import type React from 'react';
+import { readJsonResponse } from '@/lib/http';
 
-export const API_BASE = 'https://phimapi.com';
-export const IMG_CDN = 'https://phimimg.com';
-export const API_SOURCE = 'KKPHIM';
+export const API_BASE = 'https://phim.nguonc.com/api';
+export const IMG_CDN = 'https://img.nguonc.com';
+export const API_SOURCE = 'NGUONC';
 
 /* ── Types ────────────────────────────────────────────────── */
 
@@ -86,16 +83,15 @@ export const getApiItems = (payload: any): any[] => {
 
 export const getPagination = (payload: any): Pagination | null => {
   if (!payload || typeof payload !== 'object') return null;
-  const pag = payload?.data?.params?.pagination ?? payload?.data?.pagination ?? payload?.pagination;
-  return pag && typeof pag === 'object' ? pag : null;
+  const pag = payload?.paginate ?? payload?.data?.params?.pagination ?? payload?.data?.pagination ?? payload?.pagination;
+  if (!pag || typeof pag !== 'object') return null;
+  return { totalItems: Number(pag.total_items ?? pag.totalItems ?? 0), totalItemsPerPage: Number(pag.items_per_page ?? pag.totalItemsPerPage ?? 10), currentPage: Number(pag.current_page ?? pag.currentPage ?? 1), totalPages: Number(pag.total_page ?? pag.totalPages ?? 1) };
+
 };
 
 /* ── Image resolution ─────────────────────────────────────── */
 
-/**
- * KKPhim returns images as absolute URLs (`https://phimimg.com/upload/vod/...`)
- * or CDN-relative paths (`uploads/movies/20261218/...`). Normalize to absolute.
- */
+/** Resolve image paths returned by Nguồn C. */
 export const resolveImage = (url?: string | null): string => {
   if (!url) return '';
   const trimmed = String(url).trim();
@@ -134,17 +130,33 @@ export const onImgError = (e: React.SyntheticEvent<HTMLImageElement>) => {
 
 /* ── Normalizers ──────────────────────────────────────────── */
 
+const categoryGroup = (raw: any, group: string): ApiCategory[] => {
+  if (!raw || Array.isArray(raw) || typeof raw !== 'object') return [];
+  const groups = Object.values(raw) as any[];
+  const values = groups.find(item => item?.group?.name === group)?.list;
+  return Array.isArray(values) ? values.filter(item => typeof item?.name === 'string').map(item => ({ name: item.name, slug: item.slug || item.name, id: item.id })) : [];
+};
+const people = (value: unknown): string[] => Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : typeof value === 'string' ? value.split(',').map(v => v.trim()).filter(Boolean) : [];
+
 export const normalizeMovie = (raw: any): Movie => {
-  if (!raw || typeof raw !== 'object') {
-    return { slug: '', name: '', thumb_url: FALLBACK_POSTER, poster_url: FALLBACK_POSTER };
-  }
+  if (!raw || typeof raw !== 'object') return { slug: '', name: '', thumb_url: FALLBACK_POSTER, poster_url: FALLBACK_POSTER };
   return {
     ...raw,
-    slug: raw.slug ?? raw._id ?? '',
-    name: raw.name ?? raw.origin_name ?? 'Không rõ',
-    origin_name: raw.origin_name ?? '',
-    thumb_url: resolveImage(raw.thumb_url) || resolveImage(raw.poster_url) || FALLBACK_POSTER,
-    poster_url: resolveImage(raw.poster_url) || resolveImage(raw.thumb_url) || FALLBACK_POSTER,
+    _id: raw.id ?? raw._id,
+    slug: raw.slug ?? '',
+    name: raw.name ?? raw.original_name ?? 'Không rõ',
+    origin_name: raw.original_name ?? raw.origin_name ?? '',
+    content: raw.description ?? raw.content ?? '',
+    episode_current: raw.current_episode ?? raw.episode_current,
+    episode_total: raw.total_episodes ?? raw.episode_total,
+    lang: raw.language ?? raw.lang,
+    actor: people(raw.casts ?? raw.actor),
+    director: people(raw.director),
+    year: Number(raw.year) || undefined,
+    category: categoryGroup(raw.category, 'Thể loại'),
+    country: categoryGroup(raw.category, 'Quốc gia'),
+    thumb_url: resolveImage(raw.thumb_url || raw.thumb_url_webp || raw.poster_url) || FALLBACK_POSTER,
+    poster_url: resolveImage(raw.poster_url || raw.poster_url_webp || raw.thumb_url) || FALLBACK_POSTER,
   };
 };
 
@@ -157,71 +169,52 @@ const apiGet = async (path: string): Promise<any> => {
   const res = await fetch(`${API_BASE}${path}`, {
     headers: { accept: 'application/json' },
   });
-  if (!res.ok) throw new Error(`KKPhim API ${res.status}: ${path}`);
-  return res.json();
+  return readJsonResponse(res, 'Không thể kết nối Nguồn C. Vui lòng thử lại sau.');
 };
 
 /* ── Endpoints ────────────────────────────────────────────── */
 
-/** Trang chủ — phim cập nhật hôm nay (v1). */
-export const fetchHome = async (page = 1) => {
-  return apiGet(`/v1/api/home?page=${page}`);
-};
-
-/** Danh sách phim mới cập nhật (cổ điển, kèm pathImage). */
-export const fetchNewMovies = async (page = 1) => {
-  return apiGet(`/danh-sach/phim-moi-cap-nhat?page=${page}`);
-};
-
+/** Nguồn C trả danh sách 10 phim mỗi trang. */
+export const fetchHome = (page = 1) => apiGet(`/films/phim-moi-cap-nhat?page=${page}`);
+export const fetchNewMovies = fetchHome;
 export type ListType = 'phim-le' | 'phim-bo' | 'hoat-hinh' | 'tv-shows' | 'phim-chieu-rap';
+export const fetchMovies = (type: ListType | string = 'phim-bo', page = 1, _limit?: number) => apiGet(`/films/danh-sach/${encodeURIComponent(type)}?page=${page}`);
 
-/** Danh sách theo loại: phim-le | phim-bo | hoat-hinh | tv-shows | phim-chieu-rap. */
-export const fetchMovies = async (type: ListType | string = 'phim-bo', page = 1, limit?: number) => {
-  const qs = new URLSearchParams({ page: String(page) });
-  if (limit) qs.set('limit', String(limit));
-  return apiGet(`/v1/api/danh-sach/${type}?${qs}`);
+const safeMediaUrl = (value: unknown): string | undefined => {
+  if (typeof value !== 'string' || !value.trim()) return undefined;
+  try { const url = new URL(value); return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : undefined; } catch { return undefined; }
 };
 
-/** Chi tiết phim + danh sách tập (mỗi tập có link_m3u8 / link_embed). */
+const directPlaylistUrl = (value: unknown): string | undefined => {
+  const safe = safeMediaUrl(value);
+  if (!safe) return undefined;
+  try { return /\.m3u8$/i.test(new URL(safe).pathname) ? safe : undefined; } catch { return undefined; }
+};
+
+/** Chi tiết và tập được trả về trong movie.episodes; nhiều tập chỉ có embed. */
 export const fetchMovieDetails = async (slug: string): Promise<MovieDetail> => {
-  const data = await apiGet(`/phim/${encodeURIComponent(slug)}`);
-  const servers: Server[] = (Array.isArray(data?.episodes) ? data.episodes : []).map((s: any) => ({
+  const data = await apiGet(`/film/${encodeURIComponent(slug)}`);
+  if (!isApiSuccess(data) || !data.movie || typeof data.movie !== 'object') throw new Error('Không tìm thấy phim trên Nguồn C.');
+  const servers: Server[] = (Array.isArray(data.movie.episodes) ? data.movie.episodes : []).map((s: any) => ({
     server_name: s?.server_name || 'Server',
     is_ai: !!s?.is_ai,
-    server_data: (Array.isArray(s?.server_data) ? s.server_data : []).map((e: any) => ({
-      name: e?.name ?? '1',
-      slug: e?.slug ?? e?.name ?? '1',
+    server_data: (Array.isArray(s?.items) ? s.items : []).map((e: any) => ({
+      name: String(e?.name ?? '1'),
+      slug: String(e?.slug ?? e?.name ?? '1'),
       filename: e?.filename,
-      link_embed: e?.link_embed,
-      link_m3u8: e?.link_m3u8,
+      link_embed: directPlaylistUrl(e?.embed) ? undefined : safeMediaUrl(e?.embed ?? e?.link_embed),
+      link_m3u8: safeMediaUrl(e?.m3u8) || safeMediaUrl(e?.link_m3u8) || directPlaylistUrl(e?.file) || directPlaylistUrl(e?.url) || directPlaylistUrl(e?.embed),
       server_name: s?.server_name || 'Server',
-    })),
+    })).filter((e: Episode) => e.link_embed || e.link_m3u8),
   }));
-  return {
-    movie: normalizeMovie(data?.movie),
-    episodes: servers.filter(s => s.server_data.length > 0),
-  };
+  return { movie: normalizeMovie(data.movie), episodes: servers.filter(s => s.server_data.length > 0) };
 };
 
-export const searchMovies = async (keyword: string, page = 1, limit = 24) => {
-  const qs = new URLSearchParams({ keyword, page: String(page), limit: String(limit) });
-  return apiGet(`/v1/api/tim-kiem?${qs}`);
+export const searchMovies = (keyword: string, page = 1, _limit = 24) => {
+  const qs = new URLSearchParams({ keyword, page: String(page) });
+  return apiGet(`/films/search?${qs}`);
 };
-
-export const fetchMoviesByGenre = async (genre: string, page = 1, limit = 24) => {
-  const qs = new URLSearchParams({ page: String(page), limit: String(limit) });
-  return apiGet(`/v1/api/the-loai/${encodeURIComponent(genre)}?${qs}`);
-};
-
-export const fetchMoviesByCountry = async (country: string, page = 1, limit = 24) => {
-  const qs = new URLSearchParams({ page: String(page), limit: String(limit) });
-  return apiGet(`/v1/api/quoc-gia/${encodeURIComponent(country)}?${qs}`);
-};
-
-export const fetchMoviesByYear = async (year: string | number, page = 1, limit = 24) => {
-  const qs = new URLSearchParams({ page: String(page), limit: String(limit) });
-  return apiGet(`/v1/api/nam/${encodeURIComponent(String(year))}?${qs}`);
-};
-
-export const fetchGenres = async () => apiGet('/the-loai');
-export const fetchCountries = async () => apiGet('/quoc-gia');
+const genreAliases: Record<string, string> = { 'hai-huoc': 'phim-hai', 'am-nhac': 'phim-nhac' };
+export const fetchMoviesByGenre = (genre: string, page = 1, _limit = 24) => apiGet(`/films/the-loai/${encodeURIComponent(genreAliases[genre] || genre)}?page=${page}`);
+export const fetchMoviesByCountry = (country: string, page = 1, _limit = 24) => apiGet(`/films/quoc-gia/${encodeURIComponent(country)}?page=${page}`);
+export const fetchMoviesByYear = (year: string | number, page = 1, _limit = 24) => apiGet(`/films/nam-phat-hanh/${encodeURIComponent(String(year))}?page=${page}`);

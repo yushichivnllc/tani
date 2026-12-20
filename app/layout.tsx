@@ -3,8 +3,8 @@ import './globals.css';
 import { Providers } from '@/components/Providers';
 
 export const metadata: Metadata = {
- title: 'T-ANIME | Xem phim online miễn phí · KKPhim',
-  description: 'Xem phim, anime, chiếu rạp trực tuyến miễn phí — Nguồn dữ liệu KKPhim (kkphim.com), phát HLS mượt, không quảng cáo.',
+ title: 'T-ANIME | Xem phim online miễn phí · Nguồn C',
+  description: 'Xem phim, anime, chiếu rạp trực tuyến miễn phí — Nguồn dữ liệu phim Nguồn C, xem phim trực tuyến.',
 };
 
 export default function RootLayout({children}: {children: React.ReactNode}) {

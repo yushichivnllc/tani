@@ -20,8 +20,8 @@ const MainContent = () => {
 
  useEffect(() => {
  if (!currentMovieSlug) {
- // Phim mặc định: Đảo Hải Tặc (One Piece)
- setCurrentMovieSlug('dao-hai-tac');
+ // Phim mặc định có trên Nguồn C
+ setCurrentMovieSlug('tien-nghich');
  }
  }, [currentMovieSlug, setCurrentMovieSlug]);
 
