@@ -118,7 +118,8 @@ type TtsEngine = {
   gen: number;
   queue: TtsChunk[];
   k: number;
-  speakId: number;
+  nextStart: number;
+  queued: number;
   lastTick: number;
   retry: number;
   userPaused: boolean;
@@ -132,7 +133,22 @@ function ttsPickVoice(want: "vi" | "en") {
   try {
     const voices = window.speechSynthesis?.getVoices() ?? [];
     const re = want === "vi" ? /^vi/i : /^en/i;
-    return voices.find((v) => re.test(v.lang)) ?? voices.find((v) => v.default) ?? voices[0] ?? null;
+    const pool = voices.filter((v) => re.test(v.lang));
+    if (pool.length === 0) return voices.find((v) => v.default) ?? voices[0] ?? null;
+    // ưu tiên giọng hay: Google/natural-neural (giọng mạng) > giọng máy cục bộ
+    const score = (v: SpeechSynthesisVoice) => {
+      const n = v.name.toLowerCase();
+      let s = 0;
+      if (/google/.test(n)) s += 40;
+      if (/neural|natural|premium|enhanced|aria|jenny|guy|sonia|ryan|davis|libby|siri/.test(n)) s += 30;
+      if (/microsoft/.test(n)) s += 12;
+      if (!v.localService) s += 18;
+      if (v.default) s += 4;
+      if (want === "vi" && /^vi-vn/i.test(v.lang)) s += 10;
+      if (want === "en" && /^en-(us|gb)/i.test(v.lang)) s += 6;
+      return s;
+    };
+    return [...pool].sort((a, b) => score(b) - score(a))[0] ?? null;
   } catch {
     return null;
   }
@@ -166,16 +182,16 @@ function ttsChunkRanges(t: string): { text: string; start: number; end: number }
   }
   const out: { text: string; start: number; end: number }[] = [];
   for (const sen of sentences) {
-    if (sen.text.length <= 260) {
+    if (sen.text.length <= 200) {
       out.push(sen);
       continue;
     }
     let pos = 0;
     while (pos < sen.text.length) {
-      let rel = Math.min(sen.text.length, pos + 260);
+      let rel = Math.min(sen.text.length, pos + 200);
       if (rel < sen.text.length) {
         const sp = sen.text.lastIndexOf(" ", rel);
-        if (sp > pos + 80) rel = sp;
+        if (sp > pos + 60) rel = sp;
       }
       const raw = sen.text.slice(pos, rel);
       const seg = raw.trim();
@@ -190,43 +206,84 @@ function ttsChunkRanges(t: string): { text: string; start: number; end: number }
   return out;
 }
 
-function ttsSpeakChunk(E: TtsEngine, k: number) {
+// hàng đợi chạy trước 3 câu — chuyển câu gần như không có khoảng hở (mượt hơn)
+const TTS_LOOKAHEAD = 3;
+
+function ttsFill(E: TtsEngine) {
   const synth = window.speechSynthesis;
   if (!synth) return;
   const gen = E.gen;
-  if (k >= E.queue.length) {
+  while (E.queued < TTS_LOOKAHEAD && E.k < E.queue.length) {
+    const k = E.k;
+    const chunk = E.queue[k];
+    E.k += 1;
+    E.queued += 1;
+    const u = new SpeechSynthesisUtterance(chunk.text);
+    if (E.voice) u.voice = E.voice;
+    u.lang = E.voice?.lang ?? E.lang;
+    u.rate = 1;
+    u.onstart = () => {
+      if (gen !== E.gen) return;
+      E.retry = 0;
+      E.lastTick = Date.now();
+      E.nextStart = k + 1;
+      E.setActive(chunk); // bôi màu câu đúng lúc nó bắt đầu phát
+    };
+    const finish = () => {
+      if (gen !== E.gen) return;
+      E.queued -= 1;
+      E.lastTick = Date.now();
+      if (E.k >= E.queue.length && E.queued <= 0) {
+        E.queue = [];
+        E.k = 0;
+        E.nextStart = 0;
+        E.setIdle();
+        return;
+      }
+      ttsFill(E);
+    };
+    u.onend = finish;
+    u.onerror = (ev) => {
+      if (gen !== E.gen) return;
+      // 'interrupted'/'canceled' do thao tác pause/cancel của mình — không nhảy cóc
+      if (ev.error === "interrupted" || ev.error === "canceled") return;
+      finish();
+    };
+    synth.speak(u);
+  }
+}
+
+// đặt lại hàng đợi về câu `from` (dùng khi phục hồi lỗi)
+function ttsResetTo(E: TtsEngine, from: number) {
+  const synth = window.speechSynthesis;
+  E.gen += 1;
+  E.queued = 0;
+  E.k = Math.max(0, Math.min(from, E.queue.length));
+  E.nextStart = E.k;
+  E.lastTick = Date.now();
+  try {
+    synth?.cancel();
+  } catch {}
+  if (E.k >= E.queue.length) {
     E.queue = [];
     E.k = 0;
     E.setIdle();
     return;
   }
-  E.k = k;
-  E.speakId += 1;
-  const sid = E.speakId;
-  E.lastTick = Date.now();
-  E.setActive(E.queue[k]);
-  const u = new SpeechSynthesisUtterance(E.queue[k].text);
-  if (E.voice) u.voice = E.voice;
-  u.lang = E.voice?.lang ?? E.lang;
-  u.rate = 1;
-  u.onstart = () => {
-    if (gen !== E.gen || sid !== E.speakId) return;
+  const gen = E.gen;
+  window.setTimeout(() => {
+    if (gen === E.gen) ttsFill(E);
+  }, 60);
+}
+
+function ttsRecover(E: TtsEngine) {
+  if (E.retry >= 2) {
     E.retry = 0;
-    E.lastTick = Date.now();
-  };
-  u.onend = () => {
-    if (gen !== E.gen || sid !== E.speakId) return;
-    E.lastTick = Date.now();
-    ttsSpeakChunk(E, k + 1);
-  };
-  u.onerror = (ev) => {
-    if (gen !== E.gen || sid !== E.speakId) return;
-    // 'interrupted'/'canceled' do thao tác pause/cancel của mình — không nhảy cóc
-    if (ev.error === "interrupted" || ev.error === "canceled") return;
-    E.lastTick = Date.now();
-    ttsSpeakChunk(E, k + 1);
-  };
-  synth.speak(u);
+    ttsResetTo(E, E.nextStart + 1); // bỏ qua câu bị treo
+    return;
+  }
+  E.retry += 1;
+  ttsResetTo(E, E.nextStart); // đọc lại câu đang dở
 }
 
 function Paragraph({ text, idx, active }: { text: string; idx: number; active?: { start: number; end: number } | null }) {
@@ -750,7 +807,8 @@ function ReaderView({
       gen: 0,
       queue: [],
       k: 0,
-      speakId: 0,
+      nextStart: 0,
+      queued: 0,
       lastTick: 0,
       retry: 0,
       userPaused: false,
@@ -895,6 +953,8 @@ function ReaderView({
       E.userPaused = false;
       E.queue = [];
       E.k = 0;
+      E.nextStart = 0;
+      E.queued = 0;
       E.retry = 0;
     }
     try {
@@ -935,6 +995,8 @@ function ReaderView({
     E.gen += 1;
     E.queue = queue;
     E.k = 0;
+    E.nextStart = 0;
+    E.queued = 0;
     E.retry = 0;
     E.userPaused = false;
     E.lastTick = Date.now();
@@ -947,12 +1009,12 @@ function ReaderView({
     setTtsState("playing");
     const gen = E.gen;
     window.setTimeout(() => {
-      if (ttsEngineRef.current && gen === ttsEngineRef.current.gen) ttsSpeakChunk(ttsEngineRef.current, 0);
+      if (ttsEngineRef.current && gen === ttsEngineRef.current.gen) ttsFill(ttsEngineRef.current);
     }, 60);
   };
 
-  // watchdog: Chrome hay tự pause/mất chuỗi — chỉ "resume" (không pause để tránh ngắt tiếng),
-  // nếu mất hẳn thì đọc lại đoạn hiện tại
+  // watchdog: Chrome hay tự pause/mất chuỗi — chỉ "resume" (không pause để tránh ngắt tiếng);
+  // nếu hàng đợi chết thì phát lại từ câu đang đọc dở
   useEffect(() => {
     if (ttsState !== "playing") return;
     const id = window.setInterval(() => {
@@ -963,28 +1025,15 @@ function ReaderView({
         try {
           synth.resume();
         } catch {}
-        E.lastTick = Date.now();
         return;
       }
-      if (synth.speaking) {
-        E.lastTick = Date.now();
-        return;
+      if (E.queued <= 0) return;
+      const idleFor = Date.now() - E.lastTick;
+      // hàng đợi dừng hẳn (speaking=false) → phục hồi sau 3s;
+      // hoặc im lặng bất thường giữa utterance (speaking kẹt true) → phục hồi sau 25s
+      if ((!synth.speaking && idleFor > 3000) || idleFor > 25000) {
+        ttsRecover(E);
       }
-      if (Date.now() - E.lastTick < 3000) return;
-      if (E.retry >= 2) {
-        E.retry = 0;
-        ttsSpeakChunk(E, E.k + 1); // bỏ qua đoạn bị treo
-        return;
-      }
-      E.retry += 1;
-      try {
-        synth.cancel();
-      } catch {}
-      const gen = E.gen;
-      const k = E.k;
-      window.setTimeout(() => {
-        if (ttsEngineRef.current && gen === ttsEngineRef.current.gen) ttsSpeakChunk(ttsEngineRef.current, k);
-      }, 60);
     }, 1000);
     return () => window.clearInterval(id);
   }, [ttsState]);
