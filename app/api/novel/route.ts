@@ -1,6 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const ALLOWED_HOSTS = ["chikari.moe", "www.chikari.moe", "api.allorigins.win", "api.codetabs.com", "corsproxy.io", "chikari-moe.translate.goog"];
+const ALLOWED_HOSTS = [
+  "gutendex.com",
+  "www.gutendex.com",
+  "www.gutenberg.org",
+  "gutenberg.org",
+  "gutenberg.pglaf.org",
+  "aleph.gutenberg.org",
+  "api.allorigins.win",
+  "api.codetabs.com",
+  "corsproxy.io",
+];
 const TIMEOUT = 8000;
 
 export async function GET(req: NextRequest) {
@@ -23,9 +33,7 @@ export async function GET(req: NextRequest) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT);
   try {
-    // Cloudflare's challenge is friendlier to requests that look like a real
-    // browser hitting the site — send a full Chrome-ish header set (best effort;
-    // an interactive challenge may still block server egress).
+    // Upstream asks vary; send a friendly browser-ish header set.
     const res = await fetch(target.toString(), {
       redirect: "follow",
       signal: ctrl.signal,
@@ -35,13 +43,6 @@ export async function GET(req: NextRequest) {
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
         Accept: "application/json, text/plain, */*",
         "Accept-Language": "en-US,en;q=0.9",
-        Referer: "https://chikari.moe/",
-        "Sec-Fetch-Mode": "cors",
-        "Sec-Fetch-Site": "same-origin",
-        "Sec-Fetch-Dest": "empty",
-        "sec-ch-ua": '"Chromium";v="131", "Not_A Brand";v="24"',
-        "sec-ch-ua-mobile": "?0",
-        "sec-ch-ua-platform": '"Windows"',
       },
     });
     const text = await res.text();
