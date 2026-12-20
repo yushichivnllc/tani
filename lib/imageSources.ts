@@ -85,13 +85,13 @@ export const fetchNekosia = async (count = 3): Promise<GalleryImage[]> => {
 
 /* ── 2. waifu.best ────────────────────────────────────────── */
 
-export const fetchWaifuBest = async (count = 10): Promise<GalleryImage[]> => {
+export const fetchWaifuBest = async (count = 10, nsfw = false): Promise<GalleryImage[]> => {
   const d = await fetchJson(
-    `https://api.waifu.best/images?isNsfw=False&isAnimated=False&orderBy=Random&pageSize=${count}`
+    `https://api.waifu.best/images?isNsfw=${nsfw ? "True" : "False"}&isAnimated=False&orderBy=Random&pageSize=${count}`
   );
   const items: any[] = Array.isArray(d?.items) ? d.items : Array.isArray(d) ? d : [];
   return items
-    .filter(it => it?.url && it.isNsfw === false)
+    .filter(it => it?.url && it.isNsfw === nsfw)
     .map(it => ({
       id: `waifu-${it.id}`,
       thumb: it.url,
@@ -152,7 +152,9 @@ export const fetchNekosMoe = async (attempts = 6): Promise<GalleryImage[]> => {
 
 /* ── Gộp tất cả ───────────────────────────────────────────── */
 
-export const fetchGalleryBatch = async (): Promise<GalleryImage[]> => {
+export const fetchGalleryBatch = async (nsfw = false): Promise<GalleryImage[]> => {
+  // Nguồn này có trường phân loại NSFW rõ ràng; không trộn ảnh từ các nguồn khác.
+  if (nsfw) return shuffle(await fetchWaifuBest(20, true));
   const settled = await Promise.allSettled([
     fetchNekosia(3),
     fetchWaifuBest(10),
