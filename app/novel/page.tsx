@@ -4,7 +4,8 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { useSearchParams, useRouter } from "next/navigation";
 import { Sidebar } from "@/components/Sidebar";
 import { Header } from "@/components/Header";
-import { MobileNav } from "@/components/MobileNav";
+import { BottomNav } from "@/components/BottomNav";
+import { SidePanel } from "@/components/SidePanel";
 import {
   fetchNovelList,
   fetchNovelDetail,
@@ -18,17 +19,21 @@ import {
   AlignLeft,
   ArrowLeft,
   BookOpen,
-  ChevronLeft,
   ChevronRight,
   Clock,
   ExternalLink,
   Globe,
   Languages,
+  MoreVertical,
+  Pause,
   Play,
   Quote,
   RotateCw,
   Search,
+  SkipBack,
+  SkipForward,
   Sparkles,
+  Square,
   Star,
   User,
 } from "lucide-react";
@@ -106,31 +111,161 @@ function ErrorPanel({ message, onRetry, hintUrl }: { message: string; onRetry: (
   );
 }
 
-function Paragraph({ text, idx }: { text: string; idx: number }) {
+// ===== engine giọng đọc (module-level — chạy qua refs, không gây re-render) =====
+type TtsChunk = { i: number; text: string; start: number; end: number };
+
+type TtsEngine = {
+  gen: number;
+  queue: TtsChunk[];
+  k: number;
+  speakId: number;
+  lastTick: number;
+  retry: number;
+  userPaused: boolean;
+  voice: SpeechSynthesisVoice | null;
+  lang: string;
+  setActive: (c: TtsChunk | null) => void;
+  setIdle: () => void;
+};
+
+function ttsPickVoice(want: "vi" | "en") {
+  try {
+    const voices = window.speechSynthesis?.getVoices() ?? [];
+    const re = want === "vi" ? /^vi/i : /^en/i;
+    return voices.find((v) => re.test(v.lang)) ?? voices.find((v) => v.default) ?? voices[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+// tách văn bản thành các câu nhỏ kèm vị trí ký tự (mỗi câu một lần đọc): tránh Chrome
+// treo sau ~15s, và để bôi màu đúng câu đang đọc
+function ttsChunkRanges(t: string): { text: string; start: number; end: number }[] {
+  const cuts: number[] = [];
+  for (let idx = 0; idx < t.length; idx += 1) {
+    if (/[.!?…]/.test(t[idx]) && (idx === t.length - 1 || /\s/.test(t[idx + 1]))) {
+      cuts.push(idx + 1);
+    }
+  }
+  const sentences: { text: string; start: number; end: number }[] = [];
+  let s = 0;
+  for (const c of cuts) {
+    const raw = t.slice(s, c);
+    const seg = raw.trim();
+    if (seg) {
+      const pad = raw.length - raw.trimStart().length;
+      sentences.push({ text: seg, start: s + pad, end: s + pad + seg.length });
+    }
+    s = c;
+  }
+  const rawTail = t.slice(s);
+  const tail = rawTail.trim();
+  if (tail) {
+    const pad = rawTail.length - rawTail.trimStart().length;
+    sentences.push({ text: tail, start: s + pad, end: s + pad + tail.length });
+  }
+  const out: { text: string; start: number; end: number }[] = [];
+  for (const sen of sentences) {
+    if (sen.text.length <= 260) {
+      out.push(sen);
+      continue;
+    }
+    let pos = 0;
+    while (pos < sen.text.length) {
+      let rel = Math.min(sen.text.length, pos + 260);
+      if (rel < sen.text.length) {
+        const sp = sen.text.lastIndexOf(" ", rel);
+        if (sp > pos + 80) rel = sp;
+      }
+      const raw = sen.text.slice(pos, rel);
+      const seg = raw.trim();
+      if (seg) {
+        const pad = raw.length - raw.trimStart().length;
+        out.push({ text: seg, start: sen.start + pos + pad, end: sen.start + pos + pad + seg.length });
+      }
+      pos = rel;
+      while (pos < sen.text.length && /\s/.test(sen.text[pos])) pos += 1;
+    }
+  }
+  return out;
+}
+
+function ttsSpeakChunk(E: TtsEngine, k: number) {
+  const synth = window.speechSynthesis;
+  if (!synth) return;
+  const gen = E.gen;
+  if (k >= E.queue.length) {
+    E.queue = [];
+    E.k = 0;
+    E.setIdle();
+    return;
+  }
+  E.k = k;
+  E.speakId += 1;
+  const sid = E.speakId;
+  E.lastTick = Date.now();
+  E.setActive(E.queue[k]);
+  const u = new SpeechSynthesisUtterance(E.queue[k].text);
+  if (E.voice) u.voice = E.voice;
+  u.lang = E.voice?.lang ?? E.lang;
+  u.rate = 1;
+  u.onstart = () => {
+    if (gen !== E.gen || sid !== E.speakId) return;
+    E.retry = 0;
+    E.lastTick = Date.now();
+  };
+  u.onend = () => {
+    if (gen !== E.gen || sid !== E.speakId) return;
+    E.lastTick = Date.now();
+    ttsSpeakChunk(E, k + 1);
+  };
+  u.onerror = (ev) => {
+    if (gen !== E.gen || sid !== E.speakId) return;
+    // 'interrupted'/'canceled' do thao tác pause/cancel của mình — không nhảy cóc
+    if (ev.error === "interrupted" || ev.error === "canceled") return;
+    E.lastTick = Date.now();
+    ttsSpeakChunk(E, k + 1);
+  };
+  synth.speak(u);
+}
+
+function Paragraph({ text, idx, active }: { text: string; idx: number; active?: { start: number; end: number } | null }) {
   if (/^\[illustration/i.test(text.trim()) || /^\[.*\]$/.test(text.trim())) {
     return (
-      <p className="text-[12px] text-[var(--terminal-ink-faint)] italic text-center my-7 whitespace-pre-line">
+      <p id={`tts-p-${idx}`} className="text-[12px] text-[var(--terminal-ink-faint)] italic text-center my-7 whitespace-pre-line">
         {text.trim()}
       </p>
     );
   }
-  const parts = text.split(/(_[^_]+_)/g);
+  const withItalics = (s: string, keyBase: string) =>
+    s.split(/(_[^_]+_)/g).map((p, i) =>
+      p.length > 2 && p.startsWith("_") && p.endsWith("_") ? (
+        <em key={`${keyBase}${i}`} className="text-[var(--terminal-ink)]">
+          {p.slice(1, -1)}
+        </em>
+      ) : (
+        <span key={`${keyBase}${i}`}>{p}</span>
+      ),
+    );
   return (
     <p
+      id={`tts-p-${idx}`}
       className={`text-[15.5px] leading-[1.95] text-[var(--terminal-ink)] my-5 whitespace-pre-line ${
         idx === 0
           ? "first-letter:text-[34px] first-letter:font-extrabold first-letter:leading-[0.9] first-letter:float-left first-letter:mr-2.5 first-letter:mt-1.5 first-letter:text-[var(--terminal-ink)]"
           : ""
       }`}
     >
-      {parts.map((s, i) =>
-        s.length > 2 && s.startsWith("_") && s.endsWith("_") ? (
-          <em key={i} className="text-[var(--terminal-ink)]">
-            {s.slice(1, -1)}
-          </em>
-        ) : (
-          <span key={i}>{s}</span>
-        ),
+      {active ? (
+        <>
+          {withItalics(text.slice(0, active.start), "b")}
+          <span className="rounded-[8px] bg-[#c6f432]/35 px-1.5 font-bold shadow-[0_2px_16px_rgba(198,244,50,0.25)]">
+            {withItalics(text.slice(active.start, active.end), "m")}
+          </span>
+          {withItalics(text.slice(active.end), "a")}
+        </>
+      ) : (
+        withItalics(text, "f")
       )}
     </p>
   );
@@ -592,7 +727,7 @@ function ReaderView({
   novelId: string;
   initialChapter: number;
   onClose?: () => void;
-  onState?: (v: { chapter: number }) => void;
+  onState?: (v: { chapter: number; replace?: boolean }) => void;
 }) {
   const [detail, setDetail] = useState<NovelDetail | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -603,6 +738,31 @@ function ReaderView({
   });
   const [reloadToken, setReloadToken] = useState(0);
   const [vi, setVi] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const draggingRef = useRef(false);
+  // TTS — giọng đọc
+  const [ttsState, setTtsState] = useState<"idle" | "playing" | "paused">("idle");
+  const [ttsActive, setTtsActive] = useState<TtsChunk | null>(null);
+  const ttsEngineRef = useRef<TtsEngine | null>(null);
+  if (!ttsEngineRef.current) {
+    ttsEngineRef.current = {
+      gen: 0,
+      queue: [],
+      k: 0,
+      speakId: 0,
+      lastTick: 0,
+      retry: 0,
+      userPaused: false,
+      voice: null,
+      lang: "en-US",
+      setActive: setTtsActive,
+      setIdle: () => {
+        setTtsState("idle");
+        setTtsActive(null);
+      },
+    };
+  }
   const [trans, setTrans] = useState<TransState>({ key: "", status: "idle", progress: 0 });
   const translatingRef = useRef(false);
   const barRef = useRef<HTMLDivElement>(null);
@@ -707,13 +867,147 @@ function ReaderView({
     return () => window.removeEventListener("scroll", onScroll);
   }, [chapter, vi, chapters]);
 
-  const go = (n: number) => {
-    onState?.({ chapter: Math.max(1, n) });
+  const go = (n: number, replace = false) => {
+    stopTts();
+    onState?.({ chapter: Math.max(1, n), replace });
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // chapter seekbar (Mihon-style): drag across the book to jump chapters
+  const pct = chapters.length > 1 ? (Math.min(Math.max(chapter, 1), chapters.length) - 1) / (chapters.length - 1) : 0;
+  const seekTo = (clientX: number) => {
+    const el = trackRef.current;
+    if (!el || chapters.length <= 1) return;
+    const r = el.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+    const target = Math.round(1 + p * (chapters.length - 1));
+    if (target !== chapter) go(target, true);
   };
 
   const showBody = vi && transHere?.status === "done" && transHere.body != null ? transHere.body.split(/\n+/) : (parasReady ?? []);
   const atLast = current ? chapters.length > 0 && current.number >= chapters[chapters.length - 1].number : true;
+
+  // ---------- giọng đọc (TTS) — đọc tới đâu, bôi màu đoạn đó ----------
+  const stopTts = () => {
+    const E = ttsEngineRef.current;
+    if (E) {
+      E.gen += 1;
+      E.userPaused = false;
+      E.queue = [];
+      E.k = 0;
+      E.retry = 0;
+    }
+    try {
+      window.speechSynthesis?.cancel();
+    } catch {}
+    setTtsState("idle");
+    setTtsActive(null);
+  };
+
+  const toggleTts = () => {
+    const synth = window.speechSynthesis;
+    const E = ttsEngineRef.current;
+    if (!synth || !E) return;
+    if (ttsState === "playing") {
+      E.userPaused = true;
+      try {
+        synth.pause();
+      } catch {}
+      setTtsState("paused");
+      return;
+    }
+    if (ttsState === "paused") {
+      E.userPaused = false;
+      try {
+        synth.resume();
+      } catch {}
+      setTtsState("playing");
+      return;
+    }
+    // đọc từ đầu chương — tách theo câu, bỏ qua đoạn ghi chú [illustration]
+    const queue: TtsChunk[] = [];
+    showBody.forEach((text, i) => {
+      const tr = text.trim();
+      if (!tr || /^\[illustration/i.test(tr) || /^\[.*\]$/.test(tr)) return;
+      for (const c of ttsChunkRanges(text)) queue.push({ i, ...c });
+    });
+    if (queue.length === 0) return;
+    E.gen += 1;
+    E.queue = queue;
+    E.k = 0;
+    E.retry = 0;
+    E.userPaused = false;
+    E.lastTick = Date.now();
+    const want = vi && transHere?.status === "done" && transHere.body != null ? "vi" : "en";
+    E.voice = ttsPickVoice(want);
+    E.lang = want === "vi" ? "vi-VN" : "en-US";
+    try {
+      synth.cancel();
+    } catch {}
+    setTtsState("playing");
+    const gen = E.gen;
+    window.setTimeout(() => {
+      if (ttsEngineRef.current && gen === ttsEngineRef.current.gen) ttsSpeakChunk(ttsEngineRef.current, 0);
+    }, 60);
+  };
+
+  // watchdog: Chrome hay tự pause/mất chuỗi — chỉ "resume" (không pause để tránh ngắt tiếng),
+  // nếu mất hẳn thì đọc lại đoạn hiện tại
+  useEffect(() => {
+    if (ttsState !== "playing") return;
+    const id = window.setInterval(() => {
+      const synth = window.speechSynthesis;
+      const E = ttsEngineRef.current;
+      if (!synth || !E || E.userPaused) return;
+      if (synth.paused) {
+        try {
+          synth.resume();
+        } catch {}
+        E.lastTick = Date.now();
+        return;
+      }
+      if (synth.speaking) {
+        E.lastTick = Date.now();
+        return;
+      }
+      if (Date.now() - E.lastTick < 3000) return;
+      if (E.retry >= 2) {
+        E.retry = 0;
+        ttsSpeakChunk(E, E.k + 1); // bỏ qua đoạn bị treo
+        return;
+      }
+      E.retry += 1;
+      try {
+        synth.cancel();
+      } catch {}
+      const gen = E.gen;
+      const k = E.k;
+      window.setTimeout(() => {
+        if (ttsEngineRef.current && gen === ttsEngineRef.current.gen) ttsSpeakChunk(ttsEngineRef.current, k);
+      }, 60);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [ttsState]);
+
+  // tự cuộn tới đoạn đang đọc (chỉ khi đổi đoạn — không nhảy theo từng câu)
+  const lastScrollParaRef = useRef(-1);
+  useEffect(() => {
+    if (!ttsActive) return;
+    if (ttsActive.i === lastScrollParaRef.current) return;
+    lastScrollParaRef.current = ttsActive.i;
+    document.getElementById(`tts-p-${ttsActive.i}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [ttsActive]);
+
+  // dừng giọng đọc khi rời trang
+  useEffect(() => {
+    return () => {
+      const E = ttsEngineRef.current;
+      if (E) E.gen += 1;
+      try {
+        window.speechSynthesis?.cancel();
+      } catch {}
+    };
+  }, []);
 
   return (
     <section className="space-y-5">
@@ -734,7 +1028,10 @@ function ReaderView({
         <div className="flex items-center gap-2.5">
           <div className="inline-flex rounded-full border border-[var(--terminal-border)] bg-[var(--terminal-panel-2)]/70 p-1">
             <button
-              onClick={() => setVi(false)}
+              onClick={() => {
+                stopTts();
+                setVi(false);
+              }}
               className={`px-4 py-2 rounded-full text-[11.5px] font-extrabold transition ${
                 !vi ? "bg-[#c6f432] text-[#111211] shadow-[0_6px_18px_rgba(198,244,50,0.4)]" : "text-[var(--terminal-ink-muted)] hover:text-[var(--terminal-ink)]"
               }`}
@@ -743,6 +1040,7 @@ function ReaderView({
             </button>
             <button
               onClick={() => {
+                stopTts();
                 setVi(true);
                 if (parasReady) void ensureTranslation(parasReady);
               }}
@@ -792,49 +1090,6 @@ function ReaderView({
         </div>
       )}
 
-      {/* chapter nav */}
-      <div className="flex items-center justify-between gap-3">
-        <button
-          onClick={() => go(chapter - 1)}
-          disabled={!current || current.number <= 1}
-          className="inline-flex items-center gap-2 rounded-full border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] px-5 py-2.5 text-[12px] font-extrabold text-[var(--terminal-ink)] hover:border-[#c6f432] hover:-translate-y-0.5 transition disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-        >
-          <ChevronLeft size={14} /> <span className="max-sm:hidden">Chương trước</span>
-        </button>
-        <div className="flex items-center gap-2 min-w-0">
-          {chapters.length > 1 ? (
-            <select
-              value={current?.number ?? chapter}
-              onChange={(e) => go(Number(e.target.value))}
-              className="rounded-full bg-[var(--terminal-panel)] border border-[var(--terminal-border)] px-4 py-2.5 text-[12px] font-bold text-[var(--terminal-ink)] outline-none focus:border-[#c6f432] transition max-w-[280px]"
-            >
-              {chapters.map((c) => (
-                <option key={c.number} value={c.number}>
-                  {c.title || `Chương ${c.number}`}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <p className="text-[12.5px] font-extrabold text-[var(--terminal-ink)]">{current?.title ?? `Chương ${chapter}`}</p>
-          )}
-        </div>
-        <button
-          onClick={() => go((current?.number ?? chapter) + 1)}
-          disabled={!current || atLast}
-          className="group inline-flex items-center gap-2 rounded-full bg-[#c6f432] text-[#111211] pl-5 pr-2 py-2 text-[12px] font-extrabold hover:brightness-110 hover:shadow-[0_10px_26px_rgba(198,244,50,0.45)] transition disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          <span className="max-sm:hidden">Chương sau</span>
-          <span className="w-6 h-6 rounded-full bg-[#111211] grid place-items-center text-[#c6f432] transition group-hover:scale-110">
-            <ChevronRight size={12} />
-          </span>
-        </button>
-      </div>
-
-      {/* reading progress bar */}
-      <div className="sticky top-[104px] z-20 h-[3px] rounded-full bg-[var(--terminal-panel-2)]/60 overflow-hidden">
-        <div ref={barRef} className="h-full w-0 rounded-full bg-[#c6f432] shadow-[0_0_10px_rgba(198,244,50,0.85)]" />
-      </div>
-
       {loadError ? (
         <ErrorPanel
           message={loadError}
@@ -874,7 +1129,7 @@ function ReaderView({
             </div>
           </header>
           {showBody.map((p, i) => (
-            <Paragraph key={i} text={p} idx={i} />
+            <Paragraph key={i} text={p} idx={i} active={ttsActive && ttsActive.i === i ? ttsActive : null} />
           ))}
           {vi && transHere?.status === "running" && showBody.length === 0 && (
             <div className="flex items-center justify-center gap-3 py-6">
@@ -882,27 +1137,159 @@ function ReaderView({
               <p className="text-[12px] text-[var(--terminal-ink-muted)] font-bold">Đang dịch chương…</p>
             </div>
           )}
-          <footer className="flex items-center justify-between gap-3 pt-10 mt-10 border-t border-[var(--terminal-border-soft)]">
-            <button
-              onClick={() => go(chapter - 1)}
-              disabled={!current || current.number <= 1}
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--terminal-border-strong)] px-5 py-3 text-[12px] font-extrabold text-[var(--terminal-ink)] hover:border-[#c6f432] transition disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft size={14} /> Chương trước
-            </button>
-            <button
-              onClick={() => go((current?.number ?? chapter) + 1)}
-              disabled={!current || atLast}
-              className="group inline-flex items-center gap-2 rounded-full bg-[#c6f432] text-[#111211] pl-5 pr-2 py-3 text-[12px] font-extrabold hover:brightness-110 transition disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              Chương sau
-              <span className="w-6 h-6 rounded-full bg-[#111211] grid place-items-center text-[#c6f432] transition group-hover:scale-110">
-                <ChevronRight size={12} />
-              </span>
-            </button>
-          </footer>
         </article>
       )}
+
+      {/* Mihon/Taikho-style reader bar — prev · seekbar · next · menu */}
+      {menuOpen && <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} aria-hidden />}
+      <div className="fixed bottom-8 max-lg:bottom-[112px] left-1/2 -translate-x-1/2 z-50 w-[min(760px,calc(100vw-24px))]">
+        {/* chapter menu */}
+        {menuOpen && (
+          <div className="absolute bottom-full right-1 mb-3 w-[330px] max-w-[calc(100vw-24px)] rounded-[18px] border border-white/10 bg-[#111211] shadow-[0_24px_60px_rgba(0,0,0,0.55)] overflow-hidden">
+            <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
+              <p className="text-[10.5px] font-extrabold text-white/55 uppercase tracking-[0.14em]">Danh sách chương</p>
+              <p className="text-[11px] font-extrabold text-[#c6f432]">
+                {chapter} / {Math.max(1, chapters.length)}
+              </p>
+            </div>
+            <div className="max-h-[42vh] overflow-y-auto pb-1">
+              {chapters.map((c) => (
+                <button
+                  key={c.number}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    if (c.number !== chapter) go(c.number);
+                  }}
+                  className={`w-full text-left px-4 py-2.5 text-[12px] font-semibold transition flex items-center gap-2.5 ${
+                    c.number === chapter
+                      ? "text-[#c6f432] bg-white/10"
+                      : "text-white/85 hover:bg-white/8 hover:text-white"
+                  }`}
+                >
+                  <span className="w-7 shrink-0 text-white/40 text-[10px] font-bold">{c.number}</span>
+                  <span className="line-clamp-1">{c.title || `Chương ${c.number}`}</span>
+                </button>
+              ))}
+            </div>
+            {detail && (
+              <a
+                href={detail.webUrl}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-2.5 border-t border-white/10 px-4 py-3 text-[12px] font-bold text-white/85 hover:text-[#c6f432] transition"
+              >
+                <ExternalLink size={13} /> Mở trên standardebooks.org
+              </a>
+            )}
+          </div>
+        )}
+
+        <div className="relative flex items-center gap-1.5 rounded-[22px] border border-white/10 bg-[#111211]/95 px-3 py-2.5 shadow-[0_20px_60px_rgba(0,0,0,0.55)] backdrop-blur-md">
+          {/* reading progress within the current chapter */}
+          <div className="absolute top-0 left-0 right-0 h-[3px] overflow-hidden rounded-t-[22px]">
+            <div ref={barRef} className="h-full w-0 rounded-r-full bg-[#c6f432] shadow-[0_0_10px_rgba(198,244,50,0.85)]" />
+          </div>
+
+          <button
+            onClick={() => go(chapter - 1)}
+            disabled={!current || current.number <= 1}
+            aria-label="Chương trước"
+            className="shrink-0 w-10 h-10 grid place-items-center rounded-full text-white/90 hover:text-[#c6f432] hover:bg-white/10 transition disabled:opacity-30 disabled:cursor-not-allowed"
+          >
+            <SkipBack size={19} fill="currentColor" />
+          </button>
+
+          {/* chapter seekbar — drag to jump */}
+          <div
+            ref={trackRef}
+            role="slider"
+            aria-label="Vị trí trong sách"
+            aria-valuemin={1}
+            aria-valuemax={Math.max(1, chapters.length)}
+            aria-valuenow={chapter}
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture?.(e.pointerId);
+              draggingRef.current = true;
+              seekTo(e.clientX);
+            }}
+            onPointerMove={(e) => {
+              if (draggingRef.current) seekTo(e.clientX);
+            }}
+            onPointerUp={(e) => {
+              draggingRef.current = false;
+              e.currentTarget.releasePointerCapture?.(e.pointerId);
+            }}
+            className="group relative flex-1 h-7 flex items-center cursor-pointer touch-none select-none"
+          >
+            <div
+              className="relative w-full h-[14px] rounded-full bg-white/12 overflow-hidden"
+              style={{
+                backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.38) 1.7px, transparent 2px)",
+                backgroundSize: "17px 100%",
+                backgroundPosition: "center",
+              }}
+            >
+              <div
+                className="absolute inset-y-0 left-0 rounded-full bg-[#c6f432]"
+                style={{
+                  width: `${pct * 100}%`,
+                  backgroundImage: "radial-gradient(circle, rgba(17,18,17,0.42) 1.7px, transparent 2px)",
+                  backgroundSize: "17px 100%",
+                  backgroundPosition: "left center",
+                }}
+              />
+            </div>
+            <div
+              className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[7px] h-[26px] rounded-full bg-white shadow-[0_2px_10px_rgba(0,0,0,0.5)] pointer-events-none transition-transform group-hover:scale-y-110"
+              style={{ left: `${pct * 100}%` }}
+            />
+          </div>
+
+          <button
+            onClick={() => go((current?.number ?? chapter) + 1)}
+            disabled={!current || atLast}
+            aria-label="Chương sau"
+            className="shrink-0 w-10 h-10 grid place-items-center rounded-full text-white/90 hover:text-[#c6f432] hover:bg-white/10 transition disabled:opacity-30 disabled:cursor-not-allowed"
+          >
+            <SkipForward size={19} fill="currentColor" />
+          </button>
+
+          {/* giọng đọc (TTS) */}
+          <button
+            onClick={toggleTts}
+            aria-label={ttsState === "playing" ? "Tạm dừng đọc" : "Đọc to"}
+            className={`shrink-0 w-10 h-10 grid place-items-center rounded-full transition ${
+              ttsState === "playing"
+                ? "text-[#c6f432] bg-[#c6f432]/15 shadow-[0_0_18px_rgba(198,244,50,0.35)]"
+                : ttsState === "paused"
+                  ? "text-[#c6f432] bg-white/10"
+                  : "text-white/90 hover:text-[#c6f432] hover:bg-white/10"
+            }`}
+          >
+            {ttsState === "playing" ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+          </button>
+          {ttsState !== "idle" && (
+            <button
+              onClick={stopTts}
+              aria-label="Dừng đọc"
+              className="shrink-0 w-10 h-10 grid place-items-center rounded-full text-white/90 hover:text-[#ff6b6b] hover:bg-white/10 transition"
+            >
+              <Square size={15} fill="currentColor" />
+            </button>
+          )}
+
+          <button
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-label="Menu"
+            className={`shrink-0 w-10 h-10 grid place-items-center rounded-full transition ${
+              menuOpen ? "text-[#c6f432] bg-white/10" : "text-white/90 hover:text-[#c6f432] hover:bg-white/10"
+            }`}
+          >
+            <MoreVertical size={19} />
+          </button>
+        </div>
+      </div>
     </section>
   );
 }
@@ -919,13 +1306,13 @@ function NovelContent() {
 
   const [detailCache, setDetailCache] = useState<Record<string, NovelDetail>>({});
 
-  const pushParams = (next: Record<string, string | number | undefined>) => {
+  const pushParams = (next: Record<string, string | number | undefined>, replace = false) => {
     const sp = new URLSearchParams(params.toString());
     for (const [k, v] of Object.entries(next)) {
       if (v === undefined || v === "") sp.delete(k);
       else sp.set(k, String(v));
     }
-    router.push(`/novel?${sp.toString()}`, { scroll: false });
+    router[replace ? "replace" : "push"](`/novel?${sp.toString()}`, { scroll: false });
   };
 
   if (view === "reader" && id) {
@@ -934,7 +1321,7 @@ function NovelContent() {
         novelId={id}
         initialChapter={chapter}
         onClose={() => pushParams({ view: "detail", id, chapter: undefined })}
-        onState={({ chapter: c }) => pushParams({ view: "reader", id, chapter: c })}
+        onState={({ chapter: c, replace }) => pushParams({ view: "reader", id, chapter: c }, replace)}
       />
     );
   }
@@ -970,7 +1357,8 @@ export default function NovelPage() {
           <div className="pt-[100px] px-10 max-lg:px-5 pb-[60px] max-w-[1600px] mx-auto w-full">
             <NovelContent />
           </div>
-          <MobileNav />
+          <BottomNav />
+          <SidePanel />
         </main>
       </div>
     </Suspense>

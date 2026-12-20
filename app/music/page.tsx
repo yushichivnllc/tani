@@ -87,17 +87,26 @@ function PosterLayer({
 function KaraVideo({
   kara,
   active,
+  warm,
   muted,
   onToggleMute,
 }: {
   kara: Kara;
   active: boolean;
+  warm: boolean;
   muted: boolean;
   onToggleMute: () => void;
 }) {
   const poster = karaPoster(kara);
   const vidRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
+  /* tải trước slide kế tiếp (sau khi bài hiện tại đã kịp chạy) để vuốt là phát ngay */
+  const [warmNow, setWarmNow] = useState(false);
+  useEffect(() => {
+    if (!warm) return;
+    const t = setTimeout(() => setWarmNow(true), 1200);
+    return () => clearTimeout(t);
+  }, [warm]);
 
   /* chuỗi nguồn dự phòng: hardsub (có lời) → media gốc, mỗi nguồn thử
      no-cors trước rồi cors-mode */
@@ -105,8 +114,11 @@ function KaraVideo({
     const list: { url: string; cors: boolean }[] = [];
     for (const url of [karaVideo(kara), karaRawVideo(kara)]) {
       if (url) {
-        list.push({ url, cors: false });
+        // cors-mode TRƯỚC: kara.moe đặt CORP:same-origin nên tải plain bị trình duyệt
+        // chặn rồi mới báo lỗi (mất vài giây), còn cors-mode vượt qua CORP (ACAO:*)
+        // và phát được ngay — plain chỉ còn là dự phòng cuối
         list.push({ url, cors: true });
+        list.push({ url, cors: false });
       }
     }
     return list;
@@ -163,7 +175,7 @@ function KaraVideo({
               muted={muted}
               loop
               playsInline
-              preload={active ? 'metadata' : 'none'}
+              preload={active || warmNow ? 'auto' : 'none'}
               onClick={togglePlay}
               onPlay={() => setPlaying(true)}
               onPause={() => setPlaying(false)}
@@ -227,6 +239,7 @@ function Chip({ children, lime = false }: { children: React.ReactNode; lime?: bo
 function Slide({
   kara,
   active,
+  warm,
   muted,
   onToggleMute,
   fav,
@@ -236,6 +249,7 @@ function Slide({
 }: {
   kara: Kara;
   active: boolean;
+  warm: boolean;
   muted: boolean;
   onToggleMute: () => void;
   fav: boolean;
@@ -250,7 +264,7 @@ function Slide({
 
   return (
     <div className="relative h-full w-full shrink-0 snap-start overflow-hidden bg-[#0b0b0b]">
-      <KaraVideo kara={kara} active={active} muted={muted} onToggleMute={onToggleMute} />
+      <KaraVideo kara={kara} active={active} warm={warm} muted={muted} onToggleMute={onToggleMute} />
 
       {/* gradient dưới để caption đọc rõ */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
@@ -666,6 +680,7 @@ function MusicFeed() {
                 key={k.kid}
                 kara={k}
                 active={i === idx}
+                warm={i === idx + 1}
                 muted={muted}
                 onToggleMute={toggleMute}
                 fav={favIds.has(k.kid)}

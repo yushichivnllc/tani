@@ -4,7 +4,7 @@ import React, { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Sidebar } from '@/components/Sidebar';
 import { Header } from '@/components/Header';
-import { MobileNav } from '@/components/MobileNav';
+import { BottomNav } from '@/components/BottomNav';
 import { SidePanel } from '@/components/SidePanel';
 import { OnboardingModal } from '@/components/OnboardingModal';
 import { ScanModal } from '@/components/ScanModal';
@@ -25,7 +25,7 @@ const SearchContent = () => {
  <SearchResults query={query} />
  </div>
  </main>
- <MobileNav />
+ <BottomNav />
  <SidePanel />
  <WatchPartyPanel />
  <OnboardingModal />
