@@ -112,9 +112,11 @@ function ErrorPanel({ message, onRetry, hintUrl }: { message: string; onRetry: (
 }
 
 // ===== engine giọng đọc (module-level — chạy qua refs, không gây re-render) =====
+type TtsChunk = { i: number; text: string; start: number; end: number };
+
 type TtsEngine = {
   gen: number;
-  queue: { i: number; text: string }[];
+  queue: TtsChunk[];
   k: number;
   speakId: number;
   lastTick: number;
@@ -122,7 +124,7 @@ type TtsEngine = {
   userPaused: boolean;
   voice: SpeechSynthesisVoice | null;
   lang: string;
-  setIndex: (i: number) => void;
+  setActive: (c: TtsChunk | null) => void;
   setIdle: () => void;
 };
 
@@ -136,34 +138,54 @@ function ttsPickVoice(want: "vi" | "en") {
   }
 }
 
-// tách văn bản thành các câu nhỏ (mỗi câu một lần đọc): tránh Chrome treo sau ~15s
-// và hạn chế ngắt quãng giữa chừng
-function ttsChunkText(t: string): string[] {
-  const sentences: string[] = [];
-  let cur = "";
+// tách văn bản thành các câu nhỏ kèm vị trí ký tự (mỗi câu một lần đọc): tránh Chrome
+// treo sau ~15s, và để bôi màu đúng câu đang đọc
+function ttsChunkRanges(t: string): { text: string; start: number; end: number }[] {
+  const cuts: number[] = [];
   for (let idx = 0; idx < t.length; idx += 1) {
-    cur += t[idx];
-    const stop = /[.!?…]/.test(t[idx]) && (idx === t.length - 1 || /\s/.test(t[idx + 1]));
-    if (stop) {
-      if (cur.trim()) sentences.push(cur.trim());
-      cur = "";
+    if (/[.!?…]/.test(t[idx]) && (idx === t.length - 1 || /\s/.test(t[idx + 1]))) {
+      cuts.push(idx + 1);
     }
   }
-  if (cur.trim()) sentences.push(cur.trim());
-  const out: string[] = [];
-  for (const s of sentences.length ? sentences : [t]) {
-    if (s.length <= 260) {
-      out.push(s);
+  const sentences: { text: string; start: number; end: number }[] = [];
+  let s = 0;
+  for (const c of cuts) {
+    const raw = t.slice(s, c);
+    const seg = raw.trim();
+    if (seg) {
+      const pad = raw.length - raw.trimStart().length;
+      sentences.push({ text: seg, start: s + pad, end: s + pad + seg.length });
+    }
+    s = c;
+  }
+  const rawTail = t.slice(s);
+  const tail = rawTail.trim();
+  if (tail) {
+    const pad = rawTail.length - rawTail.trimStart().length;
+    sentences.push({ text: tail, start: s + pad, end: s + pad + tail.length });
+  }
+  const out: { text: string; start: number; end: number }[] = [];
+  for (const sen of sentences) {
+    if (sen.text.length <= 260) {
+      out.push(sen);
       continue;
     }
-    let rest = s;
-    while (rest.length > 260) {
-      let cut = rest.lastIndexOf(" ", 260);
-      if (cut < 80) cut = 260;
-      out.push(rest.slice(0, cut).trim());
-      rest = rest.slice(cut).trim();
+    let pos = 0;
+    while (pos < sen.text.length) {
+      let rel = Math.min(sen.text.length, pos + 260);
+      if (rel < sen.text.length) {
+        const sp = sen.text.lastIndexOf(" ", rel);
+        if (sp > pos + 80) rel = sp;
+      }
+      const raw = sen.text.slice(pos, rel);
+      const seg = raw.trim();
+      if (seg) {
+        const pad = raw.length - raw.trimStart().length;
+        out.push({ text: seg, start: sen.start + pos + pad, end: sen.start + pos + pad + seg.length });
+      }
+      pos = rel;
+      while (pos < sen.text.length && /\s/.test(sen.text[pos])) pos += 1;
     }
-    if (rest) out.push(rest);
   }
   return out;
 }
@@ -182,7 +204,7 @@ function ttsSpeakChunk(E: TtsEngine, k: number) {
   E.speakId += 1;
   const sid = E.speakId;
   E.lastTick = Date.now();
-  E.setIndex(E.queue[k].i);
+  E.setActive(E.queue[k]);
   const u = new SpeechSynthesisUtterance(E.queue[k].text);
   if (E.voice) u.voice = E.voice;
   u.lang = E.voice?.lang ?? E.lang;
@@ -207,35 +229,43 @@ function ttsSpeakChunk(E: TtsEngine, k: number) {
   synth.speak(u);
 }
 
-function Paragraph({ text, idx, active }: { text: string; idx: number; active?: boolean }) {
-  const hi = active
-    ? "rounded-[16px] bg-[#c6f432]/30 shadow-[0_10px_30px_rgba(198,244,50,0.22)] -mx-3 px-3 font-bold transition-all duration-300"
-    : "-mx-3 px-3 transition-all duration-300";
+function Paragraph({ text, idx, active }: { text: string; idx: number; active?: { start: number; end: number } | null }) {
   if (/^\[illustration/i.test(text.trim()) || /^\[.*\]$/.test(text.trim())) {
     return (
-      <p id={`tts-p-${idx}`} className={`text-[12px] text-[var(--terminal-ink-faint)] italic text-center my-7 whitespace-pre-line ${hi}`}>
+      <p id={`tts-p-${idx}`} className="text-[12px] text-[var(--terminal-ink-faint)] italic text-center my-7 whitespace-pre-line">
         {text.trim()}
       </p>
     );
   }
-  const parts = text.split(/(_[^_]+_)/g);
+  const withItalics = (s: string, keyBase: string) =>
+    s.split(/(_[^_]+_)/g).map((p, i) =>
+      p.length > 2 && p.startsWith("_") && p.endsWith("_") ? (
+        <em key={`${keyBase}${i}`} className="text-[var(--terminal-ink)]">
+          {p.slice(1, -1)}
+        </em>
+      ) : (
+        <span key={`${keyBase}${i}`}>{p}</span>
+      ),
+    );
   return (
     <p
       id={`tts-p-${idx}`}
-      className={`text-[15.5px] leading-[1.95] text-[var(--terminal-ink)] my-5 whitespace-pre-line ${hi} ${
+      className={`text-[15.5px] leading-[1.95] text-[var(--terminal-ink)] my-5 whitespace-pre-line ${
         idx === 0
           ? "first-letter:text-[34px] first-letter:font-extrabold first-letter:leading-[0.9] first-letter:float-left first-letter:mr-2.5 first-letter:mt-1.5 first-letter:text-[var(--terminal-ink)]"
           : ""
       }`}
     >
-      {parts.map((s, i) =>
-        s.length > 2 && s.startsWith("_") && s.endsWith("_") ? (
-          <em key={i} className="text-[var(--terminal-ink)]">
-            {s.slice(1, -1)}
-          </em>
-        ) : (
-          <span key={i}>{s}</span>
-        ),
+      {active ? (
+        <>
+          {withItalics(text.slice(0, active.start), "b")}
+          <span className="rounded-[8px] bg-[#c6f432]/35 px-1.5 font-bold shadow-[0_2px_16px_rgba(198,244,50,0.25)]">
+            {withItalics(text.slice(active.start, active.end), "m")}
+          </span>
+          {withItalics(text.slice(active.end), "a")}
+        </>
+      ) : (
+        withItalics(text, "f")
       )}
     </p>
   );
@@ -713,7 +743,7 @@ function ReaderView({
   const draggingRef = useRef(false);
   // TTS — giọng đọc
   const [ttsState, setTtsState] = useState<"idle" | "playing" | "paused">("idle");
-  const [ttsIndex, setTtsIndex] = useState(-1);
+  const [ttsActive, setTtsActive] = useState<TtsChunk | null>(null);
   const ttsEngineRef = useRef<TtsEngine | null>(null);
   if (!ttsEngineRef.current) {
     ttsEngineRef.current = {
@@ -726,10 +756,10 @@ function ReaderView({
       userPaused: false,
       voice: null,
       lang: "en-US",
-      setIndex: setTtsIndex,
+      setActive: setTtsActive,
       setIdle: () => {
         setTtsState("idle");
-        setTtsIndex(-1);
+        setTtsActive(null);
       },
     };
   }
@@ -871,7 +901,7 @@ function ReaderView({
       window.speechSynthesis?.cancel();
     } catch {}
     setTtsState("idle");
-    setTtsIndex(-1);
+    setTtsActive(null);
   };
 
   const toggleTts = () => {
@@ -895,11 +925,11 @@ function ReaderView({
       return;
     }
     // đọc từ đầu chương — tách theo câu, bỏ qua đoạn ghi chú [illustration]
-    const queue: { i: number; text: string }[] = [];
+    const queue: TtsChunk[] = [];
     showBody.forEach((text, i) => {
-      const t = text.trim();
-      if (!t || /^\[illustration/i.test(t) || /^\[.*\]$/.test(t)) return;
-      for (const c of ttsChunkText(t)) queue.push({ i, text: c });
+      const tr = text.trim();
+      if (!tr || /^\[illustration/i.test(tr) || /^\[.*\]$/.test(tr)) return;
+      for (const c of ttsChunkRanges(text)) queue.push({ i, ...c });
     });
     if (queue.length === 0) return;
     E.gen += 1;
@@ -959,11 +989,14 @@ function ReaderView({
     return () => window.clearInterval(id);
   }, [ttsState]);
 
-  // tự cuộn tới đoạn đang đọc
+  // tự cuộn tới đoạn đang đọc (chỉ khi đổi đoạn — không nhảy theo từng câu)
+  const lastScrollParaRef = useRef(-1);
   useEffect(() => {
-    if (ttsIndex < 0) return;
-    document.getElementById(`tts-p-${ttsIndex}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [ttsIndex]);
+    if (!ttsActive) return;
+    if (ttsActive.i === lastScrollParaRef.current) return;
+    lastScrollParaRef.current = ttsActive.i;
+    document.getElementById(`tts-p-${ttsActive.i}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [ttsActive]);
 
   // dừng giọng đọc khi rời trang
   useEffect(() => {
@@ -1096,7 +1129,7 @@ function ReaderView({
             </div>
           </header>
           {showBody.map((p, i) => (
-            <Paragraph key={i} text={p} idx={i} active={i === ttsIndex} />
+            <Paragraph key={i} text={p} idx={i} active={ttsActive && ttsActive.i === i ? ttsActive : null} />
           ))}
           {vi && transHere?.status === "running" && showBody.length === 0 && (
             <div className="flex items-center justify-center gap-3 py-6">
