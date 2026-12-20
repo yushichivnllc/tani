@@ -255,6 +255,9 @@ function BrowseView({
                         alt={item.title}
                         className="w-full h-full object-cover transition duration-500 group-hover:scale-[1.04]"
                         referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
                       />
                     ) : (
                       <div className="w-full h-full grid place-items-center text-[var(--terminal-fg-3)]">
@@ -269,7 +272,12 @@ function BrowseView({
                     <p className="text-[13px] font-semibold leading-snug line-clamp-2">{item.title}</p>
                     <p className="text-[11px] text-[var(--terminal-fg-3)] mt-1 line-clamp-1">{item.authors[0] ?? "Không rõ tác giả"}</p>
                     <p className="text-[11px] text-[var(--terminal-fg-3)]">
-                      {fmtNum(item.downloads)} lượt tải · {item.languages.map(langLabel).join(", ")}
+                      {[
+                        item.downloads > 0 ? `${fmtNum(item.downloads)} lượt tải` : "",
+                        item.languages.length > 0 ? item.languages.map(langLabel).join(", ") : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </p>
                   </div>
                 </button>
@@ -399,6 +407,9 @@ function DetailView({
                   alt={state.data.title}
                   className="w-full aspect-[3/4] object-cover rounded-[20px] border border-[var(--terminal-border-soft)]"
                   referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
                 />
               ) : (
                 <div className="w-full aspect-[3/4] rounded-[20px] border border-[var(--terminal-border-soft)] grid place-items-center text-[var(--terminal-fg-3)]">

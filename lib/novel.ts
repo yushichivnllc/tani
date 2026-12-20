@@ -1,10 +1,11 @@
 // Project Gutenberg data layer via the Gutendex API (https://gutendex.com).
 //
-// Gutendex: catalog/search API over ~78k public-domain books (CORS-enabled JSON,
-// real pagination). Book texts live on www.gutenberg.org (plain text / UTF-8),
-// mirrored on gutenberg.pglaf.org. None of these hosts sit behind an interactive
-// Cloudflare challenge, so every transport leg (direct, server proxy, CORS
-// proxies) is viable — the race below picks the fastest.
+// Gutendex is the primary catalog (rich JSON, download counts, summaries) but is
+// intermittently slow or hanging. Every call therefore races an official
+// gutenberg.org fallback in parallel — the search HTML page (results with
+// covers/authors/downloads, paginated via ?start_index=) and the per-book RDF
+// record — so the app keeps working when Gutendex does not. Book texts live on
+// www.gutenberg.org (plain text) with the pglaf.org mirror as backup.
 
 export class NovelError extends Error {
   kind: "network" | "parse" | "http";
@@ -54,7 +55,7 @@ export interface NovelDetail {
 
 // ---------- fetch plumbing ----------
 
-const TIMEOUT = 10000;
+const TIMEOUT = 12000;
 
 async function get(url: string): Promise<string> {
   const ctrl = new AbortController();
@@ -128,7 +129,26 @@ async function race<T>(urls: string[], accept: (data: unknown, raw: string) => T
 
     setTimeout(() => {
       done(() => reject(new NovelError(`Không tải được dữ liệu Project Gutenberg (${errs.length} kênh lỗi)`)));
-    }, TIMEOUT + 4000);
+    }, TIMEOUT + 5000);
+  });
+}
+
+/** First fulfilled promise wins; rejects only when every candidate rejects. */
+function raceFirst<T>(candidates: Promise<T>[]): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    let pending = candidates.length;
+    const errs: string[] = [];
+    if (pending === 0) {
+      reject(new NovelError("Không có nguồn dữ liệu"));
+      return;
+    }
+    for (const p of candidates) {
+      p.then(resolve).catch((e) => {
+        errs.push(e instanceof Error ? e.message : String(e));
+        pending--;
+        if (pending === 0) reject(new NovelError(errs.join(" / ") || "Tất cả nguồn đều lỗi"));
+      });
+    }
   });
 }
 
@@ -139,11 +159,23 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 }
 
 function asNum(v: unknown, d = 0): number {
-  return typeof v === "number" && Number.isFinite(v) ? v : d;
+  if (typeof v === "number" && Number.isFinite(v)) return v;
+  if (typeof v === "string") {
+    const n = Number(v.replace(/,/g, ""));
+    if (Number.isFinite(n)) return n;
+  }
+  return d;
 }
 
 function asStr(v: unknown, d = ""): string {
   return typeof v === "string" ? v : d;
+}
+
+/** Gutendex ids are numbers — coerce scalars to string. */
+function toStr(v: unknown): string {
+  if (typeof v === "string") return v;
+  if (typeof v === "number" && Number.isFinite(v)) return String(v);
+  return "";
 }
 
 function asStrList(v: unknown): string[] {
@@ -151,7 +183,7 @@ function asStrList(v: unknown): string[] {
 }
 
 function mapBook(r: Record<string, unknown>): { item: NovelListItem; detail?: NovelDetail } | undefined {
-  const id = asStr(r.id, asStr(r.book_id));
+  const id = toStr(r.id) || toStr(r.book_id);
   if (!id) return undefined;
   const formats = isRecord(r.formats) ? r.formats : {};
   const cover = asStr(formats["image/jpeg"]);
@@ -163,10 +195,8 @@ function mapBook(r: Record<string, unknown>): { item: NovelListItem; detail?: No
   const isPublicDomain =
     typeof r.copyright === "boolean" ? !r.copyright : /public domain/i.test(asStr(r.copyright, "public domain"));
   const summaries = asStrList(r.summaries);
-  const textUrl =
-    asStr(formats["text/plain; charset=utf-8"]) ||
-    asStr(formats["text/plain; charset=us-ascii"]) ||
-    (Object.keys(formats).find((k) => k.startsWith("text/plain")) ? asStr(formats[Object.keys(formats).find((k) => k.startsWith("text/plain"))!]) : "");
+  const plainKey = Object.keys(formats).find((k) => k.startsWith("text/plain"));
+  const textUrl = asStr(formats["text/plain; charset=utf-8"]) || (plainKey ? asStr(formats[plainKey]) : "");
   const item: NovelListItem = {
     id,
     cover,
@@ -192,33 +222,29 @@ function mapBook(r: Record<string, unknown>): { item: NovelListItem; detail?: No
   return { item, detail };
 }
 
-// ---------- public API ----------
+// ---------- gutendex (primary catalog) ----------
 
-/**
- * Search / browse the catalog. Gutendex orders results by downloads and pages
- * 32 at a time (`next`/`previous` links; `?page=N`). query="" browses the
- * catalog (most-downloaded first).
- */
-export async function fetchNovelList(
-  query: string,
-  page = 1,
-  signal?: AbortSignal,
-): Promise<{ items: NovelListItem[]; page: number; hasMore: boolean; total: number; sort: NovelListSort }> {
-  void signal;
-  const q = query.trim();
-  const param = q ? `search=${encodeURIComponent(q)}` : "";
+async function gutendexList(query: string, page: number): Promise<{ items: NovelListItem[]; hasMore: boolean; total: number }> {
+  const param = query ? `search=${encodeURIComponent(query)}` : "";
   const res = await race<{ count: number; next: string | null; results: Record<string, unknown>[] }>(
     proxied(`${GUTENDEX}/books?${param}${param ? "&" : ""}page=${page}`),
     (data) => {
       if (!isRecord(data) || !Array.isArray(data.results)) return undefined;
-      return { count: asNum(data.count), next: typeof data.next === "string" ? data.next : null, results: data.results };
+      return {
+        count: asNum(data.count),
+        next: typeof data.next === "string" ? data.next : null,
+        results: data.results,
+      };
     },
   );
-  const items = res.results.map(mapBook).filter((x): x is NonNullable<typeof x> => !!x && x.detail?.isPublicDomain !== false).map((x) => x.item);
-  return { items, page, hasMore: !!res.next, total: res.count, sort: "popular" };
+  const items = res.results
+    .map(mapBook)
+    .filter((x): x is NonNullable<typeof x> => !!x && x.detail?.isPublicDomain !== false)
+    .map((x) => x.item);
+  return { items, hasMore: !!res.next, total: res.count };
 }
 
-export async function fetchNovelDetail(id: string): Promise<NovelDetail> {
+async function gutendexDetail(id: string): Promise<NovelDetail> {
   const res = await race<Record<string, unknown>>(proxied(`${GUTENDEX}/books/${encodeURIComponent(id)}`), (data) => {
     if (!isRecord(data) || !("formats" in data)) return undefined;
     return data;
@@ -228,6 +254,170 @@ export async function fetchNovelDetail(id: string): Promise<NovelDetail> {
   return mapped.detail;
 }
 
+// ---------- gutenberg.org fallbacks (official, always up) ----------
+
+function decodeEntities(s: string): string {
+  return s
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&rsquo;/g, "\u2019")
+    .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(Number(d)))
+    .replace(/<[^>]+>/g, "")
+    .trim();
+}
+
+/**
+ * Parse the official search page (?query=…&start_index=…). Result anchors carry
+ * a cover img, title/author spans and a "N downloads" line — stable markup for
+ * many years.
+ */
+function parseSearchHtml(html: string, page: number): { items: NovelListItem[]; hasMore: boolean; total: number } {
+  const items: NovelListItem[] = [];
+  const anchorRe = /<a[^>]+href="\/ebooks\/(\d+)"[^>]*>([\s\S]{0,3000}?)<\/a>/g;
+  let m: RegExpExecArray | null;
+  const seen = new Set<string>();
+  while ((m = anchorRe.exec(html)) !== null) {
+    const id = m[1];
+    const chunk = m[2];
+    if (seen.has(id)) continue;
+    if (!/downloads/i.test(chunk) || !/<img/i.test(chunk)) continue;
+    seen.add(id);
+    const coverM = chunk.match(/src="(https:\/\/[^"]*cover[^"]*)"/);
+    const titleM = chunk.match(/class="title">([\s\S]*?)<\/span>/);
+    const authorM = chunk.match(/class="author">([\s\S]*?)<\/span>/);
+    const dlM = chunk.match(/([\d,]+)\s*downloads/i);
+    items.push({
+      id,
+      cover: coverM ? coverM[1] : "",
+      title: titleM ? decodeEntities(titleM[1]) : decodeEntities(chunk.replace(/<[^>]+>/g, " ").replace(/[\d,]+\s*downloads/i, "")),
+      authors: authorM ? [decodeEntities(authorM[1])] : [],
+      languages: [],
+      downloads: dlM ? asNum(dlM[1]) : 0,
+    });
+  }
+  // pagination: any start_index beyond this page means more results exist
+  const start = (page - 1) * 25 + 1;
+  let hasMore = false;
+  const idxRe = /start_index=(\d+)/g;
+  let im: RegExpExecArray | null;
+  while ((im = idxRe.exec(html)) !== null) {
+    if (Number(im[1]) > start) hasMore = true;
+  }
+  return { items, hasMore, total: (page - 1) * 25 + items.length + (hasMore ? 25 : 0) };
+}
+
+async function gutenbergSearchList(query: string, page: number): Promise<{ items: NovelListItem[]; hasMore: boolean; total: number }> {
+  const q = query.trim() || "e"; // broad default for browse mode
+  const start = (page - 1) * 25 + 1;
+  const html = await race<string>(
+    proxied(`${PG}/ebooks/search/?query=${encodeURIComponent(q)}&start_index=${start}`),
+    (data, raw) => {
+      const body = typeof data === "string" ? data : raw;
+      if (typeof body === "string" && /\/ebooks\/\d+/.test(body) && /download/i.test(body)) return body;
+      return undefined;
+    },
+  );
+  const out = parseSearchHtml(html, page);
+  if (out.items.length === 0) throw new NovelError("Không có kết quả trên gutenberg.org");
+  return out;
+}
+
+/** Per-book RDF record (authoritative metadata; small and fast). */
+async function rdfDetail(id: string): Promise<NovelDetail> {
+  const urls = [...proxied(`${PG}/ebooks/${id}.rdf`), ...proxied(`${PG_MIRROR}/cache/epub/${id}/pg${id}.rdf`)];
+  const xml = await race<string>(urls, (data, raw) => {
+    const body = typeof data === "string" ? data : raw;
+    if (typeof body === "string" && /rdf|RDF/.test(body.slice(0, 2000)) && body.length > 100) return body;
+    return undefined;
+  });
+
+  if (typeof DOMParser === "undefined") throw new NovelError("Trình duyệt không hỗ trợ phân tích RDF");
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  if (doc.getElementsByTagName("parsererror").length > 0) throw new NovelError("RDF không hợp lệ");
+
+  const all = Array.from(doc.getElementsByTagName("*"));
+  const byName = (n: string) => all.filter((el) => (el.localName || el.nodeName.replace(/^.*:/, "")) === n);
+  const textOf = (n: string, skip = "") => {
+    for (const el of byName(n)) {
+      const t = (el.textContent ?? "").trim();
+      if (t && t !== skip) return t;
+    }
+    return "";
+  };
+  const textsOf = (n: string, skip = "") =>
+    byName(n)
+      .map((el) => (el.textContent ?? "").trim())
+      .filter((t) => t && t !== skip);
+
+  const title = textOf("title", "Project Gutenberg") || `Sách #${id}`;
+  const authors = textsOf("name", "Project Gutenberg").slice(0, 4);
+  const description = textsOf("description").join("\n\n").slice(0, 2000);
+  const subjects = textsOf("subject").slice(0, 12);
+  const bookshelves = textsOf("bookshelf").slice(0, 6);
+  const language = textOf("language") || "en";
+  const rights = textOf("rights");
+  const downloads = asNum(textOf("downloads"));
+
+  let textUrl = "";
+  let cover = "";
+  for (const el of byName("file")) {
+    const href = el.getAttribute("rdf:about") || el.getAttribute("about") || "";
+    const fmt = Array.from(el.getElementsByTagName("*"))
+      .map((x) => (x.textContent ?? "").trim())
+      .find((t) => t.includes("/"));
+    if (!href) continue;
+    if (!textUrl && fmt && fmt.includes("text/plain")) textUrl = href;
+    if (!cover && fmt && fmt.includes("image/jpeg")) cover = href;
+    // also infer from the href itself
+    if (!textUrl && /\.txt(\.|$)/.test(href)) textUrl = href;
+    if (!cover && /cover.*\.jpe?g$/i.test(href)) cover = href;
+  }
+  if (!textUrl) textUrl = `${PG}/ebooks/${id}.txt.utf-8`;
+  if (!cover) cover = `${PG}/cache/epub/${id}/pg${id}.cover.medium.jpg`;
+
+  return {
+    id,
+    title,
+    cover,
+    description,
+    authors,
+    subjects,
+    bookshelves,
+    languages: [language.slice(0, 2)],
+    isPublicDomain: /public domain/i.test(rights) || rights === "",
+    downloads,
+    textUrl,
+    webUrl: `${PG}/ebooks/${id}`,
+  };
+}
+
+// ---------- public API ----------
+
+/**
+ * Search / browse the catalog — Gutendex and the official gutenberg.org search
+ * race in parallel; whichever answers first wins (Gutendex has richer data,
+ * gutenberg.org keeps working when Gutendex hangs).
+ */
+export async function fetchNovelList(
+  query: string,
+  page = 1,
+  signal?: AbortSignal,
+): Promise<{ items: NovelListItem[]; page: number; hasMore: boolean; total: number; sort: NovelListSort }> {
+  void signal;
+  const out = await raceFirst([
+    gutendexList(query.trim(), page),
+    gutenbergSearchList(query, page),
+  ]);
+  return { items: out.items, page, hasMore: out.hasMore, total: out.total, sort: "popular" };
+}
+
+export async function fetchNovelDetail(id: string): Promise<NovelDetail> {
+  return raceFirst([gutendexDetail(id), rdfDetail(id)]);
+}
+
 /** Full plain-text of a book (already stripped of the Gutenberg header/footer). */
 export async function fetchBookText(id: string, hintUrl: string): Promise<string> {
   const urls: string[] = [];
@@ -235,7 +425,7 @@ export async function fetchBookText(id: string, hintUrl: string): Promise<string
     for (const leg of proxied(u)) if (!urls.includes(leg)) urls.push(leg);
   };
   if (hintUrl) push(hintUrl);
-  // known good fallbacks on both content hosts
+  push(`${PG}/ebooks/${id}.txt.utf-8`);
   push(`${PG}/cache/epub/${id}/pg${id}.txt`);
   push(`${PG_MIRROR}/cache/epub/${id}/pg${id}.txt`);
   push(`${PG}/files/${id}/${id}-0.txt`);
@@ -272,7 +462,10 @@ const ROMAN_HEAD = /^\s{0,8}[IVXLC]+\.\s*$/;
  */
 export function splitBookIntoChapters(text: string): NovelChapter[] {
   const body = stripGutenbergBoilerplate(text);
-  const paras = body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const paras = body
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
 
   const marks: { para: number; title: string }[] = [];
   for (let i = 0; i < paras.length; i++) {
@@ -283,7 +476,6 @@ export function splitBookIntoChapters(text: string): NovelChapter[] {
   }
 
   if (marks.length >= 3 && marks[0].para > 0) {
-    // keep any front-matter paragraphs as section 1
     const out: NovelChapter[] = [];
     let n = 1;
     out.push({ number: n++, title: "Phần mở đầu", paragraphs: paras.slice(0, marks[0].para) });
@@ -295,7 +487,6 @@ export function splitBookIntoChapters(text: string): NovelChapter[] {
     return out.filter((c) => c.paragraphs.length > 0);
   }
 
-  // fallback: fixed blocks
   const SIZE = 40;
   const out: NovelChapter[] = [];
   for (let i = 0, n = 1; i < paras.length; i += SIZE, n++) {
@@ -307,7 +498,7 @@ export function splitBookIntoChapters(text: string): NovelChapter[] {
 // ---------- Vietnamese translation (Google gtx) ----------
 
 const GTX = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=vi&dt=t&ie=UTF-8&oe=UTF-8&q=";
-const CHUNK = 1800;
+const CHUNK = 1500;
 
 function splitChunks(paras: string[]): string[] {
   const chunks: string[] = [];
@@ -356,7 +547,7 @@ export async function translateChapter(
 
   for (let i = 0; i < chunks.length; i++) {
     try {
-      const res = await fetch(GTX + encodeURIComponent(chunks[i]).slice(0, 3800));
+      const res = await fetch(GTX + encodeURIComponent(chunks[i]));
       const data = (await res.json()) as unknown;
       const segs = Array.isArray(data) && Array.isArray(data[0]) ? (data[0] as unknown[]) : [];
       const vi = segs
