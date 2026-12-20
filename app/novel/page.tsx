@@ -18,16 +18,18 @@ import {
   AlignLeft,
   ArrowLeft,
   BookOpen,
-  ChevronLeft,
   ChevronRight,
   Clock,
   ExternalLink,
   Globe,
   Languages,
+  MoreVertical,
   Play,
   Quote,
   RotateCw,
   Search,
+  SkipBack,
+  SkipForward,
   Sparkles,
   Star,
   User,
@@ -592,7 +594,7 @@ function ReaderView({
   novelId: string;
   initialChapter: number;
   onClose?: () => void;
-  onState?: (v: { chapter: number }) => void;
+  onState?: (v: { chapter: number; replace?: boolean }) => void;
 }) {
   const [detail, setDetail] = useState<NovelDetail | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -603,6 +605,9 @@ function ReaderView({
   });
   const [reloadToken, setReloadToken] = useState(0);
   const [vi, setVi] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const draggingRef = useRef(false);
   const [trans, setTrans] = useState<TransState>({ key: "", status: "idle", progress: 0 });
   const translatingRef = useRef(false);
   const barRef = useRef<HTMLDivElement>(null);
@@ -707,9 +712,20 @@ function ReaderView({
     return () => window.removeEventListener("scroll", onScroll);
   }, [chapter, vi, chapters]);
 
-  const go = (n: number) => {
-    onState?.({ chapter: Math.max(1, n) });
+  const go = (n: number, replace = false) => {
+    onState?.({ chapter: Math.max(1, n), replace });
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // chapter seekbar (Mihon-style): drag across the book to jump chapters
+  const pct = chapters.length > 1 ? (Math.min(Math.max(chapter, 1), chapters.length) - 1) / (chapters.length - 1) : 0;
+  const seekTo = (clientX: number) => {
+    const el = trackRef.current;
+    if (!el || chapters.length <= 1) return;
+    const r = el.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+    const target = Math.round(1 + p * (chapters.length - 1));
+    if (target !== chapter) go(target, true);
   };
 
   const showBody = vi && transHere?.status === "done" && transHere.body != null ? transHere.body.split(/\n+/) : (parasReady ?? []);
@@ -792,49 +808,6 @@ function ReaderView({
         </div>
       )}
 
-      {/* chapter nav */}
-      <div className="flex items-center justify-between gap-3">
-        <button
-          onClick={() => go(chapter - 1)}
-          disabled={!current || current.number <= 1}
-          className="inline-flex items-center gap-2 rounded-full border border-[var(--terminal-border-strong)] bg-[var(--terminal-panel)] px-5 py-2.5 text-[12px] font-extrabold text-[var(--terminal-ink)] hover:border-[#c6f432] hover:-translate-y-0.5 transition disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-        >
-          <ChevronLeft size={14} /> <span className="max-sm:hidden">Chương trước</span>
-        </button>
-        <div className="flex items-center gap-2 min-w-0">
-          {chapters.length > 1 ? (
-            <select
-              value={current?.number ?? chapter}
-              onChange={(e) => go(Number(e.target.value))}
-              className="rounded-full bg-[var(--terminal-panel)] border border-[var(--terminal-border)] px-4 py-2.5 text-[12px] font-bold text-[var(--terminal-ink)] outline-none focus:border-[#c6f432] transition max-w-[280px]"
-            >
-              {chapters.map((c) => (
-                <option key={c.number} value={c.number}>
-                  {c.title || `Chương ${c.number}`}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <p className="text-[12.5px] font-extrabold text-[var(--terminal-ink)]">{current?.title ?? `Chương ${chapter}`}</p>
-          )}
-        </div>
-        <button
-          onClick={() => go((current?.number ?? chapter) + 1)}
-          disabled={!current || atLast}
-          className="group inline-flex items-center gap-2 rounded-full bg-[#c6f432] text-[#111211] pl-5 pr-2 py-2 text-[12px] font-extrabold hover:brightness-110 hover:shadow-[0_10px_26px_rgba(198,244,50,0.45)] transition disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          <span className="max-sm:hidden">Chương sau</span>
-          <span className="w-6 h-6 rounded-full bg-[#111211] grid place-items-center text-[#c6f432] transition group-hover:scale-110">
-            <ChevronRight size={12} />
-          </span>
-        </button>
-      </div>
-
-      {/* reading progress bar */}
-      <div className="sticky top-[104px] z-20 h-[3px] rounded-full bg-[var(--terminal-panel-2)]/60 overflow-hidden">
-        <div ref={barRef} className="h-full w-0 rounded-full bg-[#c6f432] shadow-[0_0_10px_rgba(198,244,50,0.85)]" />
-      </div>
-
       {loadError ? (
         <ErrorPanel
           message={loadError}
@@ -882,27 +855,135 @@ function ReaderView({
               <p className="text-[12px] text-[var(--terminal-ink-muted)] font-bold">Đang dịch chương…</p>
             </div>
           )}
-          <footer className="flex items-center justify-between gap-3 pt-10 mt-10 border-t border-[var(--terminal-border-soft)]">
-            <button
-              onClick={() => go(chapter - 1)}
-              disabled={!current || current.number <= 1}
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--terminal-border-strong)] px-5 py-3 text-[12px] font-extrabold text-[var(--terminal-ink)] hover:border-[#c6f432] transition disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft size={14} /> Chương trước
-            </button>
-            <button
-              onClick={() => go((current?.number ?? chapter) + 1)}
-              disabled={!current || atLast}
-              className="group inline-flex items-center gap-2 rounded-full bg-[#c6f432] text-[#111211] pl-5 pr-2 py-3 text-[12px] font-extrabold hover:brightness-110 transition disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              Chương sau
-              <span className="w-6 h-6 rounded-full bg-[#111211] grid place-items-center text-[#c6f432] transition group-hover:scale-110">
-                <ChevronRight size={12} />
-              </span>
-            </button>
-          </footer>
         </article>
       )}
+
+      {/* Mihon/Taikho-style reader bar — prev · seekbar · next · menu */}
+      {menuOpen && <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} aria-hidden />}
+      <div className="fixed bottom-8 max-lg:bottom-[112px] left-1/2 -translate-x-1/2 z-50 w-[min(760px,calc(100vw-24px))]">
+        {/* chapter menu */}
+        {menuOpen && (
+          <div className="absolute bottom-full right-1 mb-3 w-[330px] max-w-[calc(100vw-24px)] rounded-[18px] border border-white/10 bg-[#111211] shadow-[0_24px_60px_rgba(0,0,0,0.55)] overflow-hidden">
+            <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
+              <p className="text-[10.5px] font-extrabold text-white/55 uppercase tracking-[0.14em]">Danh sách chương</p>
+              <p className="text-[11px] font-extrabold text-[#c6f432]">
+                {chapter} / {Math.max(1, chapters.length)}
+              </p>
+            </div>
+            <div className="max-h-[42vh] overflow-y-auto pb-1">
+              {chapters.map((c) => (
+                <button
+                  key={c.number}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    if (c.number !== chapter) go(c.number);
+                  }}
+                  className={`w-full text-left px-4 py-2.5 text-[12px] font-semibold transition flex items-center gap-2.5 ${
+                    c.number === chapter
+                      ? "text-[#c6f432] bg-white/10"
+                      : "text-white/85 hover:bg-white/8 hover:text-white"
+                  }`}
+                >
+                  <span className="w-7 shrink-0 text-white/40 text-[10px] font-bold">{c.number}</span>
+                  <span className="line-clamp-1">{c.title || `Chương ${c.number}`}</span>
+                </button>
+              ))}
+            </div>
+            {detail && (
+              <a
+                href={detail.webUrl}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-2.5 border-t border-white/10 px-4 py-3 text-[12px] font-bold text-white/85 hover:text-[#c6f432] transition"
+              >
+                <ExternalLink size={13} /> Mở trên standardebooks.org
+              </a>
+            )}
+          </div>
+        )}
+
+        <div className="relative flex items-center gap-1.5 rounded-[22px] border border-white/10 bg-[#111211]/95 px-3 py-2.5 shadow-[0_20px_60px_rgba(0,0,0,0.55)] backdrop-blur-md">
+          {/* reading progress within the current chapter */}
+          <div className="absolute top-0 left-0 right-0 h-[3px] overflow-hidden rounded-t-[22px]">
+            <div ref={barRef} className="h-full w-0 rounded-r-full bg-[#c6f432] shadow-[0_0_10px_rgba(198,244,50,0.85)]" />
+          </div>
+
+          <button
+            onClick={() => go(chapter - 1)}
+            disabled={!current || current.number <= 1}
+            aria-label="Chương trước"
+            className="shrink-0 w-10 h-10 grid place-items-center rounded-full text-white/90 hover:text-[#c6f432] hover:bg-white/10 transition disabled:opacity-30 disabled:cursor-not-allowed"
+          >
+            <SkipBack size={19} fill="currentColor" />
+          </button>
+
+          {/* chapter seekbar — drag to jump */}
+          <div
+            ref={trackRef}
+            role="slider"
+            aria-label="Vị trí trong sách"
+            aria-valuemin={1}
+            aria-valuemax={Math.max(1, chapters.length)}
+            aria-valuenow={chapter}
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture?.(e.pointerId);
+              draggingRef.current = true;
+              seekTo(e.clientX);
+            }}
+            onPointerMove={(e) => {
+              if (draggingRef.current) seekTo(e.clientX);
+            }}
+            onPointerUp={(e) => {
+              draggingRef.current = false;
+              e.currentTarget.releasePointerCapture?.(e.pointerId);
+            }}
+            className="group relative flex-1 h-7 flex items-center cursor-pointer touch-none select-none"
+          >
+            <div
+              className="relative w-full h-[14px] rounded-full bg-white/12 overflow-hidden"
+              style={{
+                backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.38) 1.7px, transparent 2px)",
+                backgroundSize: "17px 100%",
+                backgroundPosition: "center",
+              }}
+            >
+              <div
+                className="absolute inset-y-0 left-0 rounded-full bg-[#c6f432]"
+                style={{
+                  width: `${pct * 100}%`,
+                  backgroundImage: "radial-gradient(circle, rgba(17,18,17,0.42) 1.7px, transparent 2px)",
+                  backgroundSize: "17px 100%",
+                  backgroundPosition: "left center",
+                }}
+              />
+            </div>
+            <div
+              className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[7px] h-[26px] rounded-full bg-white shadow-[0_2px_10px_rgba(0,0,0,0.5)] pointer-events-none transition-transform group-hover:scale-y-110"
+              style={{ left: `${pct * 100}%` }}
+            />
+          </div>
+
+          <button
+            onClick={() => go((current?.number ?? chapter) + 1)}
+            disabled={!current || atLast}
+            aria-label="Chương sau"
+            className="shrink-0 w-10 h-10 grid place-items-center rounded-full text-white/90 hover:text-[#c6f432] hover:bg-white/10 transition disabled:opacity-30 disabled:cursor-not-allowed"
+          >
+            <SkipForward size={19} fill="currentColor" />
+          </button>
+
+          <button
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-label="Menu"
+            className={`shrink-0 w-10 h-10 grid place-items-center rounded-full transition ${
+              menuOpen ? "text-[#c6f432] bg-white/10" : "text-white/90 hover:text-[#c6f432] hover:bg-white/10"
+            }`}
+          >
+            <MoreVertical size={19} />
+          </button>
+        </div>
+      </div>
     </section>
   );
 }
@@ -919,13 +1000,13 @@ function NovelContent() {
 
   const [detailCache, setDetailCache] = useState<Record<string, NovelDetail>>({});
 
-  const pushParams = (next: Record<string, string | number | undefined>) => {
+  const pushParams = (next: Record<string, string | number | undefined>, replace = false) => {
     const sp = new URLSearchParams(params.toString());
     for (const [k, v] of Object.entries(next)) {
       if (v === undefined || v === "") sp.delete(k);
       else sp.set(k, String(v));
     }
-    router.push(`/novel?${sp.toString()}`, { scroll: false });
+    router[replace ? "replace" : "push"](`/novel?${sp.toString()}`, { scroll: false });
   };
 
   if (view === "reader" && id) {
@@ -934,7 +1015,7 @@ function NovelContent() {
         novelId={id}
         initialChapter={chapter}
         onClose={() => pushParams({ view: "detail", id, chapter: undefined })}
-        onState={({ chapter: c }) => pushParams({ view: "reader", id, chapter: c })}
+        onState={({ chapter: c, replace }) => pushParams({ view: "reader", id, chapter: c }, replace)}
       />
     );
   }
