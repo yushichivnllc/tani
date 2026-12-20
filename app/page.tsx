@@ -14,29 +14,14 @@ import { OnboardingModal } from '@/components/OnboardingModal';
 import { ScanModal } from '@/components/ScanModal';
 import { NotificationModal } from '@/components/NotificationModal';
 import { WatchPartyPanel } from '@/components/WatchPartyPanel';
-import { fetchHome, fetchMovies, getApiItems, isApiSuccess } from '@/lib/api';
 
 const MainContent = () => {
  const { theme, currentMovieSlug, setCurrentMovieSlug } = useAppContext();
 
  useEffect(() => {
  if (!currentMovieSlug) {
- // Phim nổi bật = mới cập nhật nhất từ KKPhim, fallback: hoạt hình
- fetchHome(1)
- .then(data => {
- const items = getApiItems(data);
- if (isApiSuccess(data) && items.length > 0) {
- setCurrentMovieSlug(items[0].slug);
- } else {
- return fetchMovies('hoat-hinh', 1).then(fallback => {
- const fallbackItems = getApiItems(fallback);
- if (isApiSuccess(fallback) && fallbackItems.length > 0) {
- setCurrentMovieSlug(fallbackItems[0].slug);
- }
- });
- }
- })
- .catch(() => {});
+ // Phim mặc định: Đảo Hải Tặc (One Piece)
+ setCurrentMovieSlug('dao-hai-tac');
  }
  }, [currentMovieSlug, setCurrentMovieSlug]);
 
