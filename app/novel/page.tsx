@@ -209,7 +209,7 @@ function ttsSpeakChunk(E: TtsEngine, k: number) {
 
 function Paragraph({ text, idx, active }: { text: string; idx: number; active?: boolean }) {
   const hi = active
-    ? "rounded-[16px] bg-[#c6f432]/30 shadow-[0_10px_30px_rgba(198,244,50,0.22)] -mx-3 px-3 transition-all duration-300"
+    ? "rounded-[16px] bg-[#c6f432]/30 shadow-[0_10px_30px_rgba(198,244,50,0.22)] -mx-3 px-3 font-bold transition-all duration-300"
     : "-mx-3 px-3 transition-all duration-300";
   if (/^\[illustration/i.test(text.trim()) || /^\[.*\]$/.test(text.trim())) {
     return (
