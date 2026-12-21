@@ -28,13 +28,17 @@ export function parseAnimeStatsList(html: string): RankingEntry[] {
         return /^(?:10(?:\.0+)?|[0-9](?:\.\d+)?)$/.test(value) && Number(value) > 0 ? value : null;
       };
       let image: string | null = null;
-      const src = $(row).find('img').first().attr('data-src') || $(row).find('img').first().attr('src');
-      try {
-        if (src) {
-          const candidate = new URL(src, ORIGIN);
-          if (candidate.protocol === 'https:' && !candidate.pathname.includes('ytPlayer')) image = candidate.href;
+      // Rows may contain a YouTube icon before the real poster.
+      $(row).find('img').each((_, element) => {
+        if (image) return;
+        for (const src of [$(element).attr('data-src'), $(element).attr('src')]) {
+          try {
+            if (!src) continue;
+            const candidate = new URL(src, ORIGIN);
+            if (candidate.protocol === 'https:' && candidate.hostname === 'img.anime-stats.net') { image = candidate.href; break; }
+          } catch { /* Images are optional. */ }
         }
-      } catch { /* Images are optional. */ }
+      });
       entries.push({ number, title, url: url.href, mal: score(2), al: score(3), kitsu: score(4), image });
     });
     entries.sort((a, b) => a.number - b.number);

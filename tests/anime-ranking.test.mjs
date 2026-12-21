@@ -28,3 +28,8 @@ test('từ chối HTML lỗi hoặc bảng bị thiếu thứ tự', () => {
   assert.throws(() => parseAnimeStatsList('<!doctype html><title>Error</title>'));
   assert.throws(() => parseAnimeStatsList('<table><tr><td>2</td><td><a href="/anime/show/Test">Test</a></td><td>7</td><td>8</td><td>9</td></tr></table>'));
 });
+
+test('bỏ qua biểu tượng video để lấy poster anime từ nguồn', () => {
+  const html = '<table><tr><td>1</td><td><img src="/images/ytPlayer.png"><img data-src="https://img.anime-stats.net/62524.webp?1"><a href="/anime/show/Test">Test</a></td><td>7</td><td>8</td><td>9</td></tr></table>';
+  assert.equal(parseAnimeStatsList(html)[0].image, 'https://img.anime-stats.net/62524.webp?1');
+});
