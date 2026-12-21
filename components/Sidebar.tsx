@@ -26,7 +26,7 @@ export const Sidebar = () => {
   const pathname = usePathname();
 
   return (
-    <aside className="fixed top-0 left-0 w-[104px] h-screen flex flex-col py-5 z-50 items-center max-lg:-translate-x-full transition-transform duration-300">
+    <aside className="site-sidebar fixed top-0 left-0 w-[104px] h-screen flex flex-col py-5 z-50 items-center max-lg:-translate-x-full transition-transform duration-300">
       {/* logo */}
       <Link href="/" className="w-12 h-12 rounded-[16px] bg-[#171716] text-white flex items-center justify-center font-black text-xl shadow-[0_12px_28px_rgba(0,0,0,0.25)] mb-5">
         t

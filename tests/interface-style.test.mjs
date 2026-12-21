@@ -54,7 +54,7 @@ test('accent preferences are independent per interface style', async () => {
   assert.equal(readStyleAccent('pixel', storage), '#ff7900');
 });
 
-test('Windows XP style and its independent blue accent persist', async () => {
+test('Windows XP style and its independent purple accent persist', async () => {
   const { readStyleAccent, accentStorageKey } = await import('../lib/interface-style.ts');
   const data = new Map();
   const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
@@ -63,7 +63,7 @@ test('Windows XP style and its independent blue accent persist', async () => {
   applyInterfaceStyle('winxp', root, storage);
   assert.equal(readInterfaceStyle(storage), 'winxp');
   assert.equal(attrs.get('data-style'), 'winxp');
-  assert.equal(readStyleAccent('winxp', storage), '#245edc');
+  assert.equal(readStyleAccent('winxp', storage), '#8b27d7');
   storage.setItem(accentStorageKey('winxp'), '#123456');
   assert.equal(readStyleAccent('winxp', storage), '#123456');
   assert.equal(readStyleAccent('classic', storage), '#c6f432');

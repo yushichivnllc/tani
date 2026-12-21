@@ -12,7 +12,7 @@ export function applyInterfaceStyle(style: InterfaceStyle, root: Pick<Element, '
   try { storage?.setItem(INTERFACE_STYLE_KEY, style); } catch { /* Style remains active in this session. */ }
 }
 
-export const DEFAULT_ACCENTS: Record<InterfaceStyle, string> = { classic: '#c6f432', pixel: '#ff7900', spotlight: '#ffca05', winxp: '#245edc' };
+export const DEFAULT_ACCENTS: Record<InterfaceStyle, string> = { classic: '#c6f432', pixel: '#ff7900', spotlight: '#ffca05', winxp: '#8b27d7' };
 export function readStyleAccent(style: InterfaceStyle, storage: Pick<Storage, 'getItem'>): string {
   try {
     const value = storage.getItem(style === 'classic' ? 'tanime_accent' : `tanime_accent_${style}`);
