@@ -69,7 +69,7 @@ export const HeroCarousel = () => {
 
   if (movies.length === 0) return null;
   return (
-    <section className="relative w-full flex flex-col">
+    <section className="recommendation-section relative w-full flex flex-col">
       {/* Đầu mục + nút trượt */}
       <div className="flex items-end justify-between mt-2 mb-4 px-1">
         <div>

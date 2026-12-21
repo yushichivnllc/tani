@@ -2,12 +2,16 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { VIDEO_FILTER_DEFAULTS, normalizeVideoFilters, readVideoFilters, type VideoFilters } from '@/lib/video-settings';
+import { applyInterfaceStyle, readInterfaceStyle, readStyleAccent, accentStorageKey, DEFAULT_ACCENTS, type InterfaceStyle } from '@/lib/interface-style';
 
 export type UserProfile = { name: string; avatar: string };
 export type Movie = { slug: string; name: string; thumb_url: string; epName?: string; time?: string; poster_url?: string; progress?: number; snapshot?: string };
 
 interface AppContextType {
   theme: 'dark' | 'light';
+  interfaceStyle: InterfaceStyle;
+  setInterfaceStyle: (style: InterfaceStyle) => void;
   toggleTheme: () => void;
   userProfile: UserProfile | null;
   setUserProfile: (profile: UserProfile) => void;
@@ -15,6 +19,14 @@ interface AppContextType {
   setPreferences: (prefs: string[]) => void;
   accent: string;
   setAccent: (hex: string) => void;
+  videoFilters: VideoFilters;
+  setVideoFilters: (filters: VideoFilters) => void;
+  reduceMotion: boolean;
+  setReduceMotion: (value: boolean) => void;
+  reduceTransparency: boolean;
+  setReduceTransparency: (value: boolean) => void;
+  menuSize: 'small' | 'medium' | 'large';
+  setMenuSize: (size: 'small' | 'medium' | 'large') => void;
   usageSeconds: number;
   favorites: Movie[];
   toggleFavorite: (movie: Movie) => void;
@@ -66,6 +78,11 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [theme, setTheme] = useState<'dark' | 'light'>('light');
+  const [interfaceStyle, setInterfaceStyleState] = useState<InterfaceStyle>('classic');
+  const setInterfaceStyle = useCallback((style: InterfaceStyle) => {
+    setInterfaceStyleState(style);
+    applyInterfaceStyle(style, document.documentElement, localStorage);
+  }, []);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [preferences, setPreferences] = useState<string[]>([]);
   const [favorites, setFavorites] = useState<Movie[]>([]);
@@ -187,6 +204,9 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   useEffect(() => {
+    const savedStyle = readInterfaceStyle(localStorage);
+    setInterfaceStyleState(savedStyle);
+    applyInterfaceStyle(savedStyle, document.documentElement);
     const savedTheme = localStorage.getItem('tanime_theme') === 'dark' ? 'dark' : 'light';
     setTheme(savedTheme);
     // Light là mặc định (không cần attr), chỉ gắn attr khi ở chế độ đêm
@@ -291,7 +311,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const addDownload = (movie: Movie, epName: string) => {
     setDownloads(prev => {
       if (prev.some(d => d.slug === movie.slug && d.epName === epName)) return prev;
-      const newDownloads = [{ slug: movie.slug, name: movie.name, thumb_url: movie.thumb_url, epName, time: 'Đã tải hôm nay' }, ...prev];
+      const newDownloads = [{ slug: movie.slug, name: movie.name, thumb_url: movie.thumb_url, epName, time: new Date().toLocaleDateString('vi-VN') }, ...prev];
       localStorage.setItem('tanime_downloads', JSON.stringify(newDownloads));
       return newDownloads;
     });
@@ -338,19 +358,53 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     localStorage.removeItem('tanime_recent_searches');
   }, []);
 
-  const [accent, setAccentState] = useState<string>(() => {
-    if (typeof window === 'undefined') return '#c6f432';
-    return localStorage.getItem('tanime_accent') || '#c6f432';
+  const [accents, setAccents] = useState<Record<InterfaceStyle, string>>(() => {
+    if (typeof window === 'undefined') return DEFAULT_ACCENTS;
+    return { classic: readStyleAccent('classic', localStorage), pixel: readStyleAccent('pixel', localStorage), spotlight: readStyleAccent('spotlight', localStorage), winxp: readStyleAccent('winxp', localStorage) };
   });
-
+  const accent = accents[interfaceStyle];
   const setAccent = useCallback((hex: string) => {
-    setAccentState(hex);
-    try {
-      localStorage.setItem('tanime_accent', hex);
-    } catch {
-      /* ignore */
-    }
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+    setAccents(previous => ({ ...previous, [interfaceStyle]: hex }));
+    try { localStorage.setItem(accentStorageKey(interfaceStyle), hex); } catch { /* Keep the current session usable. */ }
+  }, [interfaceStyle]);
+  const [videoFilters, setVideoFiltersState] = useState<VideoFilters>({ ...VIDEO_FILTER_DEFAULTS });
+  const setVideoFilters = useCallback((value: VideoFilters) => {
+    const next = normalizeVideoFilters(value);
+    setVideoFiltersState(next);
+    try { localStorage.setItem('tanime_video_filters', JSON.stringify(next)); } catch { /* Session only. */ }
   }, []);
+  const [reduceMotion, setReduceMotionState] = useState(false);
+  const [reduceTransparency, setReduceTransparencyState] = useState(false);
+  const setReduceMotion = useCallback((value: boolean) => {
+    setReduceMotionState(value);
+    document.documentElement.toggleAttribute('data-reduce-motion', value);
+    try { localStorage.setItem('tanime_reduce_motion', String(value)); } catch { /* Session only. */ }
+  }, []);
+  const setReduceTransparency = useCallback((value: boolean) => {
+    setReduceTransparencyState(value);
+    document.documentElement.toggleAttribute('data-reduce-transparency', value);
+    try { localStorage.setItem('tanime_reduce_transparency', String(value)); } catch { /* Session only. */ }
+  }, []);
+  useEffect(() => {
+    setVideoFiltersState(readVideoFilters(localStorage));
+    try {
+      setReduceMotion(localStorage.getItem('tanime_reduce_motion') === 'true');
+      setReduceTransparency(localStorage.getItem('tanime_reduce_transparency') === 'true');
+    } catch { /* Defaults apply. */ }
+  }, [setReduceMotion, setReduceTransparency]);
+  const [menuSize, setMenuSizeState] = useState<'small' | 'medium' | 'large'>('small');
+  const setMenuSize = useCallback((size: 'small' | 'medium' | 'large') => {
+    setMenuSizeState(size);
+    document.documentElement.setAttribute('data-menu-size', size);
+    try { localStorage.setItem('tanime_menu_size', size); } catch { /* Session only. */ }
+  }, []);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('tanime_menu_size');
+      if (saved === 'small' || saved === 'medium' || saved === 'large') setMenuSize(saved);
+    } catch { /* Use the default size. */ }
+  }, [setMenuSize]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -391,7 +445,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <AppContext.Provider value={{
-      theme, toggleTheme, userProfile, setUserProfile, preferences, setPreferences,
+      theme, toggleTheme, interfaceStyle, setInterfaceStyle, menuSize, setMenuSize, videoFilters, setVideoFilters, reduceMotion, setReduceMotion, reduceTransparency, setReduceTransparency, userProfile, setUserProfile, preferences, setPreferences,
       favorites, toggleFavorite, history, addToHistory, updateHistoryProgress, updateHistorySnapshot, downloads, addDownload, removeFromList,
       isSidePanelOpen, sidePanelTab, openSidePanel, closeSidePanel,
       isOnboardingOpen, setIsOnboardingOpen,

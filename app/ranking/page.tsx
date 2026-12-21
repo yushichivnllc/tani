@@ -82,7 +82,7 @@ function RankingCard({ entry }: { entry: Entry }) {
     return () => { cancelled = true; };
   }, [visible, poster, cover, entry.title]);
   return (
-    <article ref={cardRef} className="group flex min-w-0 flex-col rounded-[27px] bg-[var(--rank-card)] p-3 shadow-[0_9px_25px_rgba(24,34,57,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(24,34,57,0.13)] sm:rounded-[30px] sm:p-3.5">
+    <article ref={cardRef} className="ranking-card group flex min-w-0 flex-col rounded-[27px] bg-[var(--rank-card)] p-3 shadow-[0_9px_25px_rgba(24,34,57,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(24,34,57,0.13)] sm:rounded-[30px] sm:p-3.5">
       <div className="flex items-start gap-3 px-1 pb-3 pt-1">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--rank-soft)] text-[11px] font-black text-[var(--rank-text)]">{String(entry.number).padStart(2, '0')}</span>
         <div className="min-w-0 flex-1"><a href={entry.url} target="_blank" rel="noopener noreferrer" title={`${entry.title} — xem trên Anime-Stats`} className="line-clamp-2 text-[15px] font-extrabold leading-[1.3] tracking-[-0.02em] text-[var(--rank-text)] hover:opacity-65 sm:text-base">{entry.title}</a><p className="mt-1 text-[11px] font-medium text-[var(--rank-muted)]">Thứ tự A–Z · #{entry.number}</p></div>

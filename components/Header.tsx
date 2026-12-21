@@ -102,15 +102,15 @@ export const Header = () => {
   };
 
   return (
-    <header className={`fixed top-0 right-0 w-[calc(100%-104px)] max-lg:w-full h-[60px] max-md:h-[54px] flex items-center px-5 lg:px-8 max-md:px-4 z-[500] transition-all duration-300 ${isScrolled ? 'bg-[var(--terminal-bg)]/85 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.10)]' : 'bg-transparent'}`}>
+    <header className={`site-header-outer fixed top-0 right-0 w-[calc(100%-104px)] max-lg:w-full h-[60px] max-md:h-[54px] flex items-center px-5 lg:px-8 max-md:px-4 z-[500] transition-all duration-300 ${isScrolled ? 'bg-[var(--terminal-bg)]/85 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.10)]' : 'bg-transparent'}`}>
 
       {/* Thanh header bo tròn — nền xanh lá nhạt như app */}
-      <div className="flex items-center gap-2 w-full bg-[var(--terminal-panel)]/85 backdrop-blur-xl border border-[var(--terminal-border)] rounded-full pl-2 pr-1 py-0 shadow-[0_12px_32px_rgba(0,0,0,0.12)]">
+      <div className="site-header-shell flex items-center gap-2 w-full bg-[var(--terminal-panel)]/85 backdrop-blur-xl border border-[var(--terminal-border)] rounded-full pl-3 pr-1 py-0 shadow-[0_12px_32px_rgba(0,0,0,0.12)] focus-within:ring-2 focus-within:ring-[var(--terminal-accent)]">
 
         {/* Search — pill trắng */}
-        <div className="flex-1 min-w-0 flex justify-center" ref={searchRef}>
-          <div className="relative w-full max-w-[520px]">
-            <div className="flex items-center gap-2 bg-[var(--terminal-panel)] border border-[var(--terminal-border)] rounded-full pl-3 pr-0.5 py-0 shadow-[0_10px_28px_rgba(0,0,0,0.12)] transition-all focus-within:shadow-[0_14px_36px_rgba(var(--terminal-accent-rgb),0.22)]">
+        <div className="flex-1 min-w-0 flex" ref={searchRef}>
+          <div className="relative w-full">
+            <div className="site-header-search flex items-center gap-2 bg-transparent pr-0.5 py-0">
 
               <Search size={17} className="text-[var(--terminal-ink-faint)] shrink-0 max-md:w-4 max-md:h-4" />
               <input 
@@ -127,7 +127,7 @@ export const Header = () => {
               />
               <button
                 onClick={handleSeeAllResults}
-                className="w-9 h-9 shrink-0 rounded-full bg-[#111211] text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-transform shadow-[0_8px_18px_rgba(0,0,0,0.25)]"
+                className="site-search-submit w-9 h-9 shrink-0 rounded-full bg-[#111211] text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-transform shadow-[0_8px_18px_rgba(0,0,0,0.25)]"
                 title="Tìm kiếm"
               >
                 <Search size={17} />

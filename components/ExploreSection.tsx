@@ -29,7 +29,7 @@ export const MovieCard = ({ item, onClick }: { item: any, onClick: () => void })
 
   return (
     <div 
-      className={`flex flex-col relative group select-none rounded-[22px] overflow-hidden shadow-[0_12px_30px_rgba(0,0,0,0.12)] transition-transform duration-300 hover:-translate-y-1.5 cursor-pointer ${tint}`}
+      className={`explore-card flex flex-col relative group select-none rounded-[22px] overflow-hidden shadow-[0_12px_30px_rgba(0,0,0,0.12)] transition-transform duration-300 hover:-translate-y-1.5 cursor-pointer ${tint}`}
       onClick={onClick}
     >
       <div className="relative w-full aspect-[4/5] md:aspect-[3/4] overflow-hidden rounded-[16px] m-2.5 mb-0">
@@ -187,11 +187,12 @@ export const ExploreSection = () => {
       </div>
 
       {/* pill thể loại — active đậm màu như filter của app mobile */}
-      <div className="flex gap-6 overflow-x-auto pb-2 mb-8 scrollbar-none px-1">
+      <div className="explore-tabs flex gap-6 overflow-x-auto pb-2 mb-8 scrollbar-none px-1">
         {sortedGenres.map(g => (
           <button 
             key={g.slug}
-            className="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group/tab"
+            aria-pressed={currentTabSlug === g.slug}
+            className="explore-tab flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group/tab"
             onClick={() => handleTabClick(g.slug)}
           >
             <span className={`text-[0.95rem] whitespace-nowrap transition-colors ${currentTabSlug === g.slug ? 'text-[var(--terminal-ink)] font-extrabold' : 'text-[var(--terminal-ink-muted)] font-bold group-hover/tab:text-[var(--terminal-ink)]'}`}>

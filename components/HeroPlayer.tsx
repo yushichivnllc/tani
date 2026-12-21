@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { PlayCircle, Heart, Download, Share2, Star, Clock, MonitorPlay, Cast, Play, Pause, Volume2, VolumeX, Maximize, Minimize, Settings, Subtitles, SkipBack, SkipForward, ListVideo, Users, RotateCcw, RotateCw, Check, AlertTriangle, RefreshCw, Calendar, Globe, Layers, ArrowUpRight } from 'lucide-react';
 import { useAppContext } from '@/lib/store';
+import { videoFilterCss } from '@/lib/video-settings';
 import { fetchMovieDetails, resolveImage, FALLBACK_POSTER, type Server } from '@/lib/api';
  import { adGuardedHlsConfig, cleanPlaylist, isAdUrl } from '@/lib/hlsAdBlock';
 import Hls from 'hls.js';
@@ -10,7 +11,7 @@ import Hls from 'hls.js';
 const EP_CHUNK_SIZE = 100;
 
 export const HeroPlayer = () => {
- const { currentMovieSlug, setCurrentMovieSlug, favorites, toggleFavorite, history, addToHistory, updateHistoryProgress, updateHistorySnapshot, addDownload, setIsWatchPartyOpen, roomId, sendP2PMessage, setVideoSyncCallback, unreadCount } = useAppContext();
+ const { videoFilters, currentMovieSlug, setCurrentMovieSlug, favorites, toggleFavorite, history, addToHistory, updateHistoryProgress, updateHistorySnapshot, addDownload, setIsWatchPartyOpen, roomId, sendP2PMessage, setVideoSyncCallback, unreadCount } = useAppContext();
  const [movieData, setMovieData] = useState<any>(null);
  const [servers, setServers] = useState<Server[]>([]);
  const [activeServerIdx, setActiveServerIdx] = useState(0);
@@ -777,7 +778,7 @@ export const HeroPlayer = () => {
  <div className="flex-1 flex flex-col min-w-0 w-full">
   <div 
   ref={playerContainerRef}
-  className="relative w-full aspect-video bg-[var(--terminal-panel)] rounded-[20px] border-2 border-[var(--terminal-border-strong)] overflow-hidden shadow-[0_18px_40px_rgba(0,0,0,0.12)] z-[2] max-md:border max-md:shadow-[0_8px_24px_rgba(0,0,0,0.12)] group"
+  className="film-player-frame relative w-full aspect-video bg-[var(--terminal-panel)] rounded-[20px] border-2 border-[var(--terminal-border-strong)] overflow-hidden shadow-[0_18px_40px_rgba(0,0,0,0.12)] z-[2] max-md:border max-md:shadow-[0_8px_24px_rgba(0,0,0,0.12)] group"
  onMouseMove={handleMouseMove}
  onMouseLeave={handleMouseLeave}
  >
@@ -792,6 +793,7 @@ export const HeroPlayer = () => {
     <iframe
       key={`${activeEpisode.link_embed}-${embedAttempt}`}
       src={activeEpisode.link_embed}
+      style={{ filter: videoFilterCss(videoFilters) }}
       className="absolute inset-0 w-full h-full border-0 bg-black"
       allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
       title={`Phát ${movieData?.name || 'phim'} — ${activeEpisode.name}`}
@@ -812,6 +814,7 @@ export const HeroPlayer = () => {
     {/* Native Video Element */}
     <video 
  ref={videoRef}
+ style={{ filter: videoFilterCss(videoFilters) }}
  crossOrigin="anonymous"
  className="w-full h-full absolute top-0 left-0 object-contain cursor-pointer"
  onClick={togglePlay}
@@ -1083,7 +1086,7 @@ export const HeroPlayer = () => {
 
  </div>
  
- <div className="relative z-[20] mx-auto w-full max-w-[100%] md:max-w-[95%] xl:max-w-full mt-0 md:mt-6 pt-6 md:pt-8 px-5 md:px-10 pb-8 bg-[var(--terminal-panel)] rounded-[var(--terminal-radius)] border border-[var(--terminal-border)] shadow-[0_18px_60px_rgba(0,0,0,0.15)] flex flex-col gap-4 md:gap-5 items-center md:items-start transition-all">
+ <div className="film-detail-card relative z-[20] mx-auto w-full max-w-[100%] md:max-w-[95%] xl:max-w-full mt-0 md:mt-6 pt-6 md:pt-8 px-5 md:px-10 pb-8 bg-[var(--terminal-panel)] rounded-[var(--terminal-radius)] border border-[var(--terminal-border)] shadow-[0_18px_60px_rgba(0,0,0,0.15)] flex flex-col gap-4 md:gap-5 items-center md:items-start transition-all">
  
  {/* Kẹp giấy sticker (trang trí) */}
  <div className="w-12 h-2 bg-[var(--terminal-border)] rounded-[6px] mb-1 md:hidden"></div>
@@ -1197,7 +1200,7 @@ export const HeroPlayer = () => {
  </div>
 
  {/* Right: Episodes Panel */}
- <div className="w-full lg:w-[320px] xl:w-[360px] lg:sticky lg:top-[100px] lg:max-h-[calc(100vh-120px)] flex flex-col bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[var(--terminal-radius)] p-6 shadow-[0_18px_60px_rgba(0,0,0,0.15)] max-md:relative max-md:top-0 max-md:min-h-[350px] max-md:max-h-none">
+ <div className="episode-panel w-full lg:w-[320px] xl:w-[360px] lg:sticky lg:top-[100px] lg:max-h-[calc(100vh-120px)] flex flex-col bg-[var(--terminal-panel)] border border-[var(--terminal-border-strong)] rounded-[var(--terminal-radius)] p-6 shadow-[0_18px_60px_rgba(0,0,0,0.15)] max-md:relative max-md:top-0 max-md:min-h-[350px] max-md:max-h-none">
  <div className="flex flex-col mb-6 gap-4">
  <div className="text-[1.4rem] font-extrabold text-[var(--terminal-ink)] flex items-center gap-2.5"><span className="w-2.5 h-2.5 rounded-[4px] bg-[var(--terminal-accent)] shadow-[0_0_12px_rgba(var(--terminal-accent-rgb),0.7)] inline-block"></span>
  <MonitorPlay size={24} className="font-bold" /> Chọn tập
