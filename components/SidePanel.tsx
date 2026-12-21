@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAppContext } from '@/lib/store';
 import { X, Heart, History, Download, Trash, User, Bookmark, BookOpen } from 'lucide-react';
 import { resolveImage, FALLBACK_POSTER, onImgError } from '@/lib/api';
+import { DownloadPanel } from '@/components/DownloadPanel';
 import { loadBookFavs, toggleBookFav, type BookFav } from '@/lib/novel';
 
 export const SidePanel = () => {
@@ -33,6 +34,8 @@ export const SidePanel = () => {
     closeSidePanel();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  if (sidePanelTab === 'download') return isSidePanelOpen ? <DownloadPanel onClose={closeSidePanel} /> : null;
 
   return (
     <>
@@ -146,7 +149,7 @@ export const SidePanel = () => {
                   className="absolute top-3 right-3 w-8 h-8 rounded-full border border-[var(--terminal-border)] bg-[var(--terminal-bg-2)]/80 text-red-300 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 hover:scale-110"
                   onClick={(e) => {
                     e.stopPropagation();
-                    const listName = sidePanelTab === 'fav' ? 'favorites' : sidePanelTab === 'download' ? 'downloads' : 'history';
+                    const listName = sidePanelTab === 'fav' ? 'favorites' : 'history';
                     removeFromList(listName, index);
                   }}
                 >

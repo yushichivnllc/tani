@@ -10,11 +10,13 @@ import {
   Film,
   Heart,
   Music2,
+  Store,
   Settings,
   User,
   X,
 } from 'lucide-react';
 import { useAppContext } from '@/lib/store';
+import { StyleStore } from '@/components/StyleStore';
 import { SettingsPanel } from '@/components/SettingsPanel';
 import { loadBookFavs } from '@/lib/novel';
 import { loadFavs } from '@/lib/kara';
@@ -30,14 +32,14 @@ function fmtDuration(total: number): string {
 }
 
 const menuItemCls =
-  'flex w-full items-center gap-3 rounded-[12px] px-3.5 py-3 text-[13px] font-bold text-white/85 transition hover:bg-white/10 hover:text-[var(--terminal-accent)]';
+  'avatar-menu-item flex w-full items-center gap-3 rounded-[12px] px-3.5 py-3 text-[13px] font-bold text-white/85 transition hover:bg-white/10 hover:text-[var(--terminal-accent)]';
 
 /** Menu tài khoản trên thanh điều hướng. */
 export const AvatarMenu = () => {
-  const { userProfile, toggleTheme, theme, accent, setAccent, usageSeconds, favorites, history, downloads, openSidePanel, setIsScanModalOpen } =
+  const { userProfile, usageSeconds, favorites, history, downloads, openSidePanel, setIsScanModalOpen } =
     useAppContext();
   const [open, setOpen] = useState(false);
-  const [panel, setPanel] = useState<'recap' | 'settings' | null>(null);
+  const [panel, setPanel] = useState<'recap' | 'settings' | 'store' | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -56,7 +58,7 @@ export const AvatarMenu = () => {
         aria-label="Menu tài khoản"
         title="Menu tài khoản"
         onClick={() => setOpen((v) => !v)}
-        className={`flex h-10 w-10 items-center justify-center rounded-full shadow-[0_12px_32px_rgba(0,0,0,0.28)] transition hover:-translate-y-0.5 ${
+        className={`avatar-menu-trigger flex h-10 w-10 items-center justify-center rounded-full shadow-[0_12px_32px_rgba(0,0,0,0.28)] transition hover:-translate-y-0.5 ${
           open
             ? 'bg-[var(--terminal-accent)] text-[var(--terminal-accent-contrast)]'
             : 'bg-[#111211] text-white hover:bg-[var(--terminal-accent)] hover:text-[var(--terminal-accent-contrast)]'
@@ -71,7 +73,7 @@ export const AvatarMenu = () => {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-[calc(100%+10px)] w-[236px] rounded-[18px] border border-white/10 bg-[#111211] p-2 shadow-[0_28px_70px_rgba(0,0,0,0.5)] z-[2200]">
+        <div className="avatar-menu-popup absolute right-0 top-[calc(100%+10px)] w-[236px] rounded-[18px] border border-white/10 bg-[#111211] p-2 shadow-[0_28px_70px_rgba(0,0,0,0.5)] z-[2200]">
           <div className="flex items-center gap-2.5 px-2.5 pt-2 pb-3 border-b border-white/10 mb-1.5">
             <div className="h-9 w-9 rounded-full bg-white/10 grid place-items-center text-white/80 overflow-hidden">
               {userProfile?.avatar ? (
@@ -106,6 +108,9 @@ export const AvatarMenu = () => {
           >
             <Heart size={17} /> Yêu thích
           </button>
+          <button type="button" className={menuItemCls} onClick={() => { setOpen(false); openSidePanel('download'); }}>
+            <Download size={17} /> Đã tải xuống {downloads.length > 0 && <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-white/70">{downloads.length}</span>}
+          </button>
           <button
             type="button"
             className={menuItemCls}
@@ -115,6 +120,9 @@ export const AvatarMenu = () => {
             }}
           >
             <Database size={17} /> Quét dữ liệu
+          </button>
+          <button type="button" className={menuItemCls} onClick={() => { setOpen(false); setPanel('store'); }}>
+            <Store size={17} /> Store giao diện <span className="ml-auto rounded-full bg-[var(--terminal-accent)] px-2 py-0.5 text-[9px] font-black text-[var(--terminal-accent-contrast)]">MỚI</span>
           </button>
           <button
             type="button"
@@ -171,6 +179,7 @@ export const AvatarMenu = () => {
         </div>
       )}
 
+      <StyleStore open={panel === 'store'} onClose={() => setPanel(null)} />
       <SettingsPanel open={panel === 'settings'} onClose={() => setPanel(null)} />
     </div>
   );
