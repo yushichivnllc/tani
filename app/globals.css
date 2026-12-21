@@ -525,3 +525,22 @@ body {
 .font-hand {
   font-family: var(--terminal-font-hand);
 }
+
+/* Bảng anime kế thừa màu nền, bề mặt và màu nhấn của giao diện. */
+.ranking-shell {
+  --rank-bg: var(--terminal-bg-2);
+  --rank-card: var(--terminal-panel);
+  --rank-soft: var(--terminal-panel-2);
+  --rank-text: var(--terminal-ink);
+  --rank-muted: var(--terminal-ink-muted);
+  --rank-border: var(--terminal-border);
+  --rank-pill: var(--terminal-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .image-card-reveal { animation: image-card-in 260ms ease-out both; }
+  @keyframes image-card-in {
+    from { opacity: 0; transform: scale(0.985); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}
