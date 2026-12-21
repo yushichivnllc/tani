@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { PlayCircle, Heart, Download, Share2, Star, Clock, MonitorPlay, Cast, Play, Pause, Volume2, VolumeX, Maximize, Minimize, Settings, Subtitles, SkipBack, SkipForward, ListVideo, Users, RotateCcw, RotateCw, Check, AlertTriangle, RefreshCw, Calendar, Globe, Layers, ArrowUpRight } from 'lucide-react';
 import { useAppContext } from '@/lib/store';
 import { videoFilterCss } from '@/lib/video-settings';
+import { shouldUseEmbed } from '@/lib/player-choice';
 import { fetchMovieDetails, resolveImage, FALLBACK_POSTER, type Server } from '@/lib/api';
  import { adGuardedHlsConfig, cleanPlaylist, isAdUrl } from '@/lib/hlsAdBlock';
 import Hls from 'hls.js';
@@ -25,8 +26,9 @@ export const HeroPlayer = () => {
  const [isAutoPlay, setIsAutoPlay] = useState(true);
  const [isShareCopied, setIsShareCopied] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
-  // Ưu tiên trình phát nhúng; chỉ dùng HLS nếu tập không có embed.
-  const [useEmbed, setUseEmbed] = useState(true);
+  // Dùng thanh điều khiển Tani nếu nguồn có luồng trực tiếp; embed là phương án dự phòng.
+  const [useEmbed, setUseEmbed] = useState(false);
+  const [streamFallback, setStreamFallback] = useState(false);
   const [embedAttempt, setEmbedAttempt] = useState(0);
   const [playerAttempt, setPlayerAttempt] = useState(0);
   const [streamError, setStreamError] = useState(false);
@@ -215,7 +217,8 @@ export const HeroPlayer = () => {
  }
  }
  
- setUseEmbed(true);
+ setUseEmbed(false);
+ setStreamFallback(false);
  setStreamError(false);
  setActiveServerIdx(targetServerIdx);
  const eps = serverList[targetServerIdx].server_data;
@@ -251,7 +254,8 @@ export const HeroPlayer = () => {
  const handleSelectServer = (idx: number) => {
  if (idx === activeServerIdx || !servers[idx]) return;
  const eps = servers[idx].server_data;
- setUseEmbed(true);
+ setUseEmbed(false);
+ setStreamFallback(false);
  setStreamError(false);
  setActiveServerIdx(idx);
  setEpisodes(eps);
@@ -263,7 +267,8 @@ export const HeroPlayer = () => {
  const handleSelectEpisode = (idx: number) => {
  const ep = episodes[idx];
  if (!ep) return;
- setUseEmbed(true);
+ setUseEmbed(false);
+ setStreamFallback(false);
  setStreamError(false);
  setActiveEpisode(ep);
  setCurrentEpChunk(Math.floor(idx / EP_CHUNK_SIZE));
@@ -326,9 +331,11 @@ export const HeroPlayer = () => {
   let manifestOk = false;
   let fatalCount = 0;
   let watchdog: ReturnType<typeof setTimeout> | null = null;
+  let disposed = false;
   const handleStreamFailure = () => {
+    if (disposed) return;
     setIsBuffering(false);
-    if (activeEpisode.link_embed) setUseEmbed(true);
+    if (activeEpisode.link_embed) { setStreamFallback(true); setUseEmbed(true); }
     else setStreamError(true);
   };
  
@@ -388,7 +395,9 @@ export const HeroPlayer = () => {
  (async () => {
  try {
  const res = await fetch(activeEpisode.link_m3u8);
+ if (!res.ok) throw new Error('Không tải được danh sách phát');
  let manifest = await res.text();
+ if (disposed) return;
  const cleaned = cleanPlaylist(manifest, activeEpisode.link_m3u8);
  manifest = cleaned.text;
  // Tuyệt đối hoá URI để blob URL hoạt động
@@ -424,13 +433,14 @@ export const HeroPlayer = () => {
  }
 
   return () => {
+    disposed = true;
     if (watchdog) clearTimeout(watchdog);
     if (hls) {
       hls.destroy();
     }
     if (revokedBlobUrl) URL.revokeObjectURL(revokedBlobUrl);
   };
-  }, [activeEpisode, useEmbed, playerAttempt]);
+  }, [activeEpisode, useEmbed, playerAttempt, isLoading]);
 
  const changeSubtitle = (idx: number) => {
  if (hlsRef.current) {
@@ -787,7 +797,7 @@ export const HeroPlayer = () => {
  <div className="w-12 h-12 border-4 border-[var(--terminal-border)] border-t-[var(--terminal-cyan)] rounded-[12px] animate-spin"></div>
  </div>
   ) : activeEpisode ? (
-    (activeEpisode.link_embed && (useEmbed || !activeEpisode.link_m3u8)) ? (
+    shouldUseEmbed(activeEpisode, useEmbed) ? (
     <>
     {/* Trình phát nhúng do Nguồn C cung cấp */}
     <iframe
@@ -800,12 +810,13 @@ export const HeroPlayer = () => {
       allowFullScreen
     />
     <div className="absolute inset-x-2 top-2 z-40 flex items-center gap-1.5 rounded-full bg-black/80 p-1.5 text-white shadow-lg sm:inset-x-auto sm:left-3 sm:right-3">
-      <span className="hidden pl-2 text-xs font-bold sm:inline">Nguồn C</span>
+      <span className="hidden pl-2 text-xs font-bold sm:inline" title={streamFallback ? 'Luồng trực tiếp không phát được, đang dùng trình phát nguồn' : 'Tập này chỉ có trình phát nhúng'}>Nguồn nhúng</span>
       <button type="button" onClick={playPrevEpisode} disabled={epIndex <= 0} aria-label="Tập trước" title="Tập trước" className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/15 disabled:opacity-30"><SkipBack size={18} /></button>
       <label className="min-w-0 flex-1 sm:flex-none"><span className="sr-only">Chọn tập</span><select value={epIndex} onChange={event => handleSelectEpisode(Number(event.target.value))} className="h-9 w-full max-w-[200px] rounded-full bg-white/15 px-3 text-xs font-bold text-white outline-none"><option value={-1} disabled>Chọn tập</option>{episodes.map((ep, index) => <option className="bg-[#222] text-white" key={`${ep.slug}-${index}`} value={index}>{ep.name}</option>)}</select></label>
       <button type="button" onClick={playNextEpisode} disabled={epIndex < 0 || epIndex >= episodes.length - 1} aria-label="Tập sau" title="Tập sau" className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/15 disabled:opacity-30"><SkipForward size={18} /></button>
       <button type="button" onClick={toggleFullscreen} aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'} title="Toàn màn hình" className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/15">{isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}</button>
       <a href={activeEpisode.link_embed} target="_blank" rel="noopener noreferrer" title="Mở trình phát trong thẻ mới" aria-label="Mở trình phát trong thẻ mới" className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/15"><ArrowUpRight size={17} /></a>
+      {activeEpisode.link_m3u8 && <button type="button" onClick={() => { setStreamFallback(false); setStreamError(false); setUseEmbed(false); setPlayerAttempt(p => p + 1); }} title="Thử lại trình phát Tani" aria-label="Thử lại trình phát Tani" className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/15"><MonitorPlay size={17} /></button>}
       <button type="button" onClick={() => setEmbedAttempt(p => p + 1)} title="Tải lại trình phát" aria-label="Tải lại trình phát" className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/15"><RefreshCw size={17} /></button>
     </div>
     </>
@@ -1041,7 +1052,7 @@ export const HeroPlayer = () => {
 
  {/* Chuyển sang trình phát nhúng Nguồn C */}
  {activeEpisode.link_embed && <button
-  onClick={() => setUseEmbed(true)}
+  onClick={() => { setStreamFallback(false); setUseEmbed(true); }}
   className="text-[var(--terminal-ink-soft)] hover:text-[var(--terminal-green)] transition-colors hover:scale-110 active:scale-95"
   title="Phát bằng trình phát Nguồn C"
  >
@@ -1085,6 +1096,10 @@ export const HeroPlayer = () => {
  )}
 
  </div>
+ {activeEpisode && shouldUseEmbed(activeEpisode, useEmbed) && !isLoading && <div role="status" className="flex flex-wrap items-center justify-between gap-2 border border-[var(--terminal-border)] bg-[var(--terminal-panel)] px-3 py-2 text-xs leading-relaxed text-[var(--terminal-ink-muted)]">
+  <span>{streamFallback ? 'Không phát được luồng trực tiếp. Đang dùng trình phát của nguồn.' : activeEpisode.link_m3u8 ? 'Đang dùng trình phát của nguồn.' : 'Tập này chỉ có trình phát nhúng của nguồn nên không thể dùng thanh điều khiển Tani.'}</span>
+  {activeEpisode.link_m3u8 && <button type="button" onClick={() => { setStreamFallback(false); setStreamError(false); setUseEmbed(false); setPlayerAttempt(p => p + 1); }} className="min-h-9 font-bold text-[var(--terminal-ink)] underline underline-offset-2">Thử trình phát Tani</button>}
+ </div>}
  
  <div className="film-detail-card relative z-[20] mx-auto w-full max-w-[100%] md:max-w-[95%] xl:max-w-full mt-0 md:mt-6 pt-6 md:pt-8 px-5 md:px-10 pb-8 bg-[var(--terminal-panel)] rounded-[var(--terminal-radius)] border border-[var(--terminal-border)] shadow-[0_18px_60px_rgba(0,0,0,0.15)] flex flex-col gap-4 md:gap-5 items-center md:items-start transition-all">
  

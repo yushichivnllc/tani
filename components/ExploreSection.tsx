@@ -186,6 +186,7 @@ export const ExploreSection = () => {
         </button>
       </div>
 
+      <div aria-hidden="true" className="xp-address"><span>Địa chỉ</span><span>▣ &nbsp;Tani / Thư viện / {sortedGenres.find(g => g.slug === currentTabSlug)?.name || 'Tất cả'}</span></div>
       {/* pill thể loại — active đậm màu như filter của app mobile */}
       <div className="explore-tabs flex gap-6 overflow-x-auto pb-2 mb-8 scrollbar-none px-1">
         {sortedGenres.map(g => (
@@ -203,7 +204,7 @@ export const ExploreSection = () => {
         ))}
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-5 md:gap-6">
+      <div className="explore-grid grid grid-cols-2 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-5 md:gap-6">
         {movies.length === 0 && isFetching ? (
           Array.from({ length: 10 }).map((_, idx) => (
             <MovieCardSkeleton key={`skeleton-${idx}`} />
