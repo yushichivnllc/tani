@@ -38,9 +38,9 @@ export const Sidebar = () => {
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const base = item.href.split('#')[0] || '/';
-          const isActive = base === '/' ? pathname === '/' : pathname.startsWith(base);
+          const isActive = item.id !== 'explore' && (base === '/' ? pathname === '/' : pathname.startsWith(base));
           return (
-            <Link key={item.id} href={item.href} className="flex flex-col items-center gap-1.5 group">
+            <Link key={item.id} href={item.href} aria-current={isActive ? 'page' : undefined} className="flex flex-col items-center gap-1.5 group">
               <span className={`tile ${item.tile} w-[52px] h-[52px] ${isActive ? 'ring-2 ring-[#111211]/70 scale-105' : 'opacity-80 group-hover:opacity-100'}`}>
                 <Icon size={22} strokeWidth={2.4} />
               </span>

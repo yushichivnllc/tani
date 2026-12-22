@@ -12,25 +12,15 @@ export const SearchResults = ({ query }: { query: string }) => {
  const { setCurrentMovieSlug } = useAppContext();
  const [movies, setMovies] = useState<any[]>([]);
  const [isFetching, setIsFetching] = useState(false);
- const [page, setPage] = useState(1);
  const [hasMore, setHasMore] = useState(true);
  const [isInitialLoad, setIsInitialLoad] = useState(true);
  const observerTarget = useRef<HTMLDivElement>(null);
+ const [loadError, setLoadError] = useState(false);
+ const requestRef = useRef({ generation: 0, page: 1, busy: false, hasMore: true });
 
  const [selectedGenre, setSelectedGenre] = useState('');
  const [selectedYear, setSelectedYear] = useState('');
  const [selectedQuality, setSelectedQuality] = useState('');
-
- // Reset state when query changes
- useEffect(() => {
- setMovies([]);
- setPage(1);
- setHasMore(true);
- setIsInitialLoad(true);
- setSelectedGenre('');
- setSelectedYear('');
- setSelectedQuality('');
- }, [query]);
 
  const { availableGenres, availableYears, availableQualities, filteredMovies } = useMemo(() => {
  const genresSet = new Set<string>();
@@ -64,74 +54,59 @@ export const SearchResults = ({ query }: { query: string }) => {
  };
  }, [movies, selectedGenre, selectedYear, selectedQuality]);
 
- const fetchResults = useCallback(async (pageNum: number, isNewQuery: boolean) => {
- if (!query) return;
- 
- setIsFetching(true);
- try {
- const data = await searchMovies(query, pageNum);
- const items = getApiItems(data);
- if (isApiSuccess(data) && items.length > 0) {
- setMovies(prev => isNewQuery ? normalizeMovies(items) : [...prev, ...normalizeMovies(items)]);
- 
- const pagination = getPagination(data);
- if (pagination && pagination.totalPages !== undefined) {
- setHasMore(pagination.currentPage < pagination.totalPages);
- } else {
- setHasMore(items.length >= 24);
- }
- } else {
- if (isNewQuery) setMovies([]);
- setHasMore(false);
- }
- } catch (error) {
- console.error(error);
- if (isNewQuery) setMovies([]);
- setHasMore(false);
- } finally {
- setIsFetching(false);
- setIsInitialLoad(false);
- }
+ const fetchResults = useCallback(async () => {
+   const request = requestRef.current;
+   if (!query.trim() || request.busy || !request.hasMore) return;
+   const generation = request.generation;
+   const page = request.page;
+   request.busy = true;
+   if (page === 1) setIsInitialLoad(true);
+   setIsFetching(true);
+   setLoadError(false);
+   try {
+     const data = await searchMovies(query.trim(), page);
+     if (requestRef.current.generation !== generation) return;
+     if (!isApiSuccess(data)) throw new Error('Không thể tải kết quả');
+     const items = getApiItems(data);
+     setMovies(prev => page === 1 ? normalizeMovies(items) : [...prev, ...normalizeMovies(items)]);
+     const pagination = getPagination(data);
+     request.hasMore = items.length > 0 && (pagination?.totalPages !== undefined ? pagination.currentPage < pagination.totalPages : items.length >= 24);
+     request.page += 1;
+     setHasMore(request.hasMore);
+   } catch {
+     if (requestRef.current.generation === generation) setLoadError(true);
+   } finally {
+     if (requestRef.current.generation === generation) {
+       request.busy = false;
+       setIsFetching(false);
+       setIsInitialLoad(false);
+     }
+   }
  }, [query]);
 
- // Fetch initial page
  useEffect(() => {
- if (query && isInitialLoad) {
- fetchResults(1, true);
- } else if (!query) {
- setMovies([]);
- setIsFetching(false);
- setHasMore(false);
- setIsInitialLoad(false);
- }
- }, [query, isInitialLoad, fetchResults]);
+   requestRef.current = { generation: requestRef.current.generation + 1, page: 1, busy: false, hasMore: true };
+   setMovies([]);
+   setHasMore(Boolean(query.trim()));
+   setLoadError(false);
+   setSelectedGenre('');
+   setSelectedYear('');
+   setSelectedQuality('');
+   setIsInitialLoad(Boolean(query.trim()));
+   if (query.trim()) void fetchResults();
+   else setIsFetching(false);
+   return () => { requestRef.current.generation += 1; };
+ }, [query, fetchResults]);
 
- // Intersection Observer for infinite scrolling
  useEffect(() => {
- const observer = new IntersectionObserver(
- entries => {
- if (entries[0].isIntersecting && hasMore && !isFetching && !isInitialLoad) {
- setPage(prev => {
- const nextPage = prev + 1;
- fetchResults(nextPage, false);
- return nextPage;
- });
- }
- },
- { rootMargin: '0px 0px 800px 0px' }
- );
-
- const currentTarget = observerTarget.current;
- if (currentTarget) {
- observer.observe(currentTarget);
- }
-
- return () => {
- if (currentTarget) {
- observer.unobserve(currentTarget);
- }
- };
- }, [hasMore, isFetching, isInitialLoad, fetchResults]);
+   const target = observerTarget.current;
+   if (!target || !hasMore || isFetching || isInitialLoad || loadError) return;
+   const observer = new IntersectionObserver(entries => {
+     if (entries[0].isIntersecting) void fetchResults();
+   }, { rootMargin: '0px 0px 800px 0px' });
+   observer.observe(target);
+   return () => observer.disconnect();
+ }, [hasMore, isFetching, isInitialLoad, loadError, fetchResults]);
 
   return (
     <section className="w-full min-h-[500px]">
@@ -149,9 +124,10 @@ export const SearchResults = ({ query }: { query: string }) => {
       {/* bộ lọc — pill trắng */}
       {movies.length > 0 && (
         <div className="flex flex-wrap items-center gap-3 mb-8 px-1">
+          <p className="basis-full text-xs font-semibold text-[var(--terminal-ink-muted)]">Bộ lọc áp dụng cho các phim đã tải.</p>
           <div className="flex items-center bg-[var(--terminal-panel)] border border-[var(--terminal-border)] rounded-full pl-4 pr-3 py-2.5 shadow-[0_8px_22px_rgba(0,0,0,0.10)] hover:-translate-y-0.5 transition-transform">
             <Filter size={16} className="text-[var(--terminal-accent)] mr-2" />
-            <select 
+            <select aria-label="Lọc theo thể loại"
               value={selectedGenre} 
               onChange={(e) => setSelectedGenre(e.target.value)}
               className="bg-transparent border-none text-[0.88rem] font-bold text-[var(--terminal-ink)] outline-none cursor-pointer appearance-none pr-3"
@@ -163,7 +139,7 @@ export const SearchResults = ({ query }: { query: string }) => {
 
           <div className="flex items-center bg-[var(--terminal-panel)] border border-[var(--terminal-border)] rounded-full pl-4 pr-3 py-2.5 shadow-[0_8px_22px_rgba(0,0,0,0.10)] hover:-translate-y-0.5 transition-transform">
             <Calendar size={16} className="text-[var(--terminal-accent)] mr-2" />
-            <select 
+            <select aria-label="Lọc theo năm"
               value={selectedYear} 
               onChange={(e) => setSelectedYear(e.target.value)}
               className="bg-transparent border-none text-[0.88rem] font-bold text-[var(--terminal-ink)] outline-none cursor-pointer appearance-none pr-3"
@@ -175,7 +151,7 @@ export const SearchResults = ({ query }: { query: string }) => {
 
           <div className="flex items-center bg-[var(--terminal-panel)] border border-[var(--terminal-border)] rounded-full pl-4 pr-3 py-2.5 shadow-[0_8px_22px_rgba(0,0,0,0.10)] hover:-translate-y-0.5 transition-transform">
             <Monitor size={16} className="text-[var(--terminal-accent)] mr-2" />
-            <select 
+            <select aria-label="Lọc theo chất lượng"
               value={selectedQuality} 
               onChange={(e) => setSelectedQuality(e.target.value)}
               className="bg-transparent border-none text-[0.88rem] font-bold text-[var(--terminal-ink)] outline-none cursor-pointer appearance-none pr-3"
@@ -192,10 +168,12 @@ export const SearchResults = ({ query }: { query: string }) => {
           <div className="w-11 h-11 border-4 border-[var(--terminal-border)] border-t-[var(--terminal-accent)] rounded-full animate-spin mb-4"></div>
           <div className="text-[var(--terminal-ink-muted)] font-bold">Đang tìm kiếm...</div>
         </div>
+      ) : loadError && movies.length === 0 ? (
+        <div role="status" className="rounded-[24px] border border-[var(--terminal-border)] bg-[var(--terminal-panel)] p-10 text-center"><h3 className="text-lg font-extrabold">Chưa thể tải kết quả</h3><p className="mt-2 text-sm text-[var(--terminal-ink-muted)]">Kiểm tra kết nối rồi thử lại nhé.</p><button type="button" onClick={() => void fetchResults()} className="pixel-button mt-5 px-5 py-2.5 text-sm">Thử lại</button></div>
       ) : movies.length > 0 ? (
         <>
           {filteredMovies.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5 md:gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5 md:gap-6">
               {filteredMovies.map((item, idx) => (
                 <MovieCard 
                   key={`${item.slug}-${idx}`} 
@@ -212,9 +190,11 @@ export const SearchResults = ({ query }: { query: string }) => {
               <Filter size={42} className="text-[var(--terminal-accent)] mb-4 opacity-50" />
               <h3 className="text-lg font-extrabold text-[var(--terminal-ink)] mb-2">Không có kết quả phù hợp bộ lọc</h3>
               <p className="text-[var(--terminal-ink-muted)] max-w-[400px] font-semibold">Thử thay đổi bộ lọc để xem thêm phim nhé.</p>
+              <button type="button" onClick={() => { setSelectedGenre(''); setSelectedYear(''); setSelectedQuality(''); }} className="pixel-button mt-5 px-5 py-2.5 text-sm">Xóa bộ lọc</button>
             </div>
           )}
           
+          {loadError && <div role="status" className="mt-6 text-center text-sm text-[var(--terminal-ink-muted)]">Không thể tải thêm kết quả. <button type="button" onClick={() => void fetchResults()} className="font-bold text-[var(--terminal-ink)] underline">Thử lại</button></div>}
           {hasMore && (
             <div ref={observerTarget} className="flex justify-center py-10">
               {isFetching && (

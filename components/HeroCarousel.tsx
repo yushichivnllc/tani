@@ -9,6 +9,7 @@ export const HeroCarousel = () => {
   const { setCurrentMovieSlug } = useAppContext();
   const [movies, setMovies] = useState<any[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const dragDistance = useRef(0);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
@@ -54,6 +55,7 @@ export const HeroCarousel = () => {
 
   // Mouse drag to scroll
   const handleMouseDown = (e: React.MouseEvent) => {
+    dragDistance.current = 0;
     setIsDragging(true);
     setStartX(e.pageX - (scrollRef.current?.offsetLeft || 0));
     setScrollLeft(scrollRef.current?.scrollLeft || 0);
@@ -63,6 +65,7 @@ export const HeroCarousel = () => {
     e.preventDefault();
     const x = e.pageX - (scrollRef.current?.offsetLeft || 0);
     const walk = (x - startX) * 1.5;
+    dragDistance.current = Math.max(dragDistance.current, Math.abs(walk));
     if (scrollRef.current) scrollRef.current.scrollLeft = scrollLeft - walk;
   };
   const handleMouseUp = () => setIsDragging(false);
@@ -78,12 +81,14 @@ export const HeroCarousel = () => {
         </div>
         <div className="flex items-center gap-2.5">
           <button
+            type="button" aria-label="Xem đề cử trước" disabled={!canScrollLeft}
             onClick={() => scroll('left')}
             className={`w-10 h-10 rounded-full bg-[var(--terminal-panel)] shadow-[0_10px_24px_rgba(0,0,0,0.14)] flex items-center justify-center transition-all hover:-translate-y-0.5 cursor-pointer ${canScrollLeft ? 'opacity-100' : 'opacity-35 pointer-events-none'}`}
           >
             <ChevronLeft className="w-5 h-5 text-[var(--terminal-ink)]" />
           </button>
           <button
+            type="button" aria-label="Xem đề cử tiếp theo" disabled={!canScrollRight}
             onClick={() => scroll('right')}
             className={`w-10 h-10 rounded-full bg-[var(--terminal-panel)] shadow-[0_10px_24px_rgba(0,0,0,0.14)] flex items-center justify-center transition-all hover:-translate-y-0.5 cursor-pointer ${canScrollRight ? 'opacity-100' : 'opacity-35 pointer-events-none'}`}
           >
@@ -103,10 +108,11 @@ export const HeroCarousel = () => {
         onMouseLeave={handleMouseUp}
       >
         {movies.map((movie, i) => (
-          <div
+          <button type="button"
             key={movie.slug}
-            className={`flex-shrink-0 w-[158px] md:w-[218px] group cursor-pointer rounded-[22px] p-2.5 border border-[var(--terminal-border)] transition-transform duration-300 hover:-translate-y-1.5 ${['tint-yellow', 'tint-pink', 'tint-lavender', 'tint-green', 'tint-sky', 'tint-orange'][i % 6]}`}
+            className={`text-left flex-shrink-0 w-[158px] md:w-[218px] group cursor-pointer rounded-[22px] p-2.5 border border-[var(--terminal-border)] transition-transform duration-300 hover:-translate-y-1.5 ${['tint-yellow', 'tint-pink', 'tint-lavender', 'tint-green', 'tint-sky', 'tint-orange'][i % 6]}`}
             onClick={() => {
+              if (dragDistance.current > 8) { dragDistance.current = 0; return; }
               setCurrentMovieSlug(movie.slug);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
@@ -144,7 +150,7 @@ export const HeroCarousel = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </button>
         ))}
       </div>
     </section>
