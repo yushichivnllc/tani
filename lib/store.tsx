@@ -360,7 +360,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
 
   const [accents, setAccents] = useState<Record<InterfaceStyle, string>>(() => {
     if (typeof window === 'undefined') return DEFAULT_ACCENTS;
-    return { classic: readStyleAccent('classic', localStorage), pixel: readStyleAccent('pixel', localStorage), spotlight: readStyleAccent('spotlight', localStorage), winxp: readStyleAccent('winxp', localStorage) };
+    return { classic: readStyleAccent('classic', localStorage), pixel: readStyleAccent('pixel', localStorage), spotlight: readStyleAccent('spotlight', localStorage), winxp: readStyleAccent('winxp', localStorage), bluebyte: readStyleAccent('bluebyte', localStorage) };
   });
   const accent = accents[interfaceStyle];
   const setAccent = useCallback((hex: string) => {

@@ -1129,3 +1129,112 @@ html[data-style="winxp"] :is(.film-detail-card, .episode-panel) { gap: 10px; }
   html[data-style="winxp"] .explore-grid { padding: 8px 4px; }
   html[data-style="winxp"] .explore-card > div:first-child { width: min(100%, 96px); }
 }
+
+/* Blue Byte: cream paper, navy pixel-inspired typography and dotted blue rules. */
+html[data-style="bluebyte"] {
+  --terminal-bg: #f0efe7;
+  --terminal-bg-2: #e2edf2;
+  --terminal-panel: #f8f8f1;
+  --terminal-panel-2: #dcebf4;
+  --terminal-ink: #092f61;
+  --terminal-ink-muted: #365c80;
+  --terminal-ink-faint: #567b99;
+  --terminal-muted: #365c80;
+  --terminal-border: #9bbfd6;
+  --terminal-border-strong: #487fa6;
+  --terminal-radius: 4px;
+  --terminal-radius-lg: 5px;
+  --terminal-radial: radial-gradient(circle at 92% 3%, #d8e9f5, transparent 34%), linear-gradient(#f3f2e9, #eeeee7);
+  --ui-glass-surface: rgba(244, 247, 241, .92);
+  --ui-glass-card: rgba(237, 245, 248, .94);
+  --ui-glass-shine: rgba(255,255,255,.52);
+  --ui-glass-inset: rgba(255,255,255,.85);
+}
+html[data-style="bluebyte"][data-theme="dark"] {
+  --terminal-bg: #0e1e30;
+  --terminal-bg-2: #142c40;
+  --terminal-panel: #192f43;
+  --terminal-panel-2: #203b50;
+  --terminal-ink: #e7f3f9;
+  --terminal-ink-muted: #b4d0df;
+  --terminal-ink-faint: #9cbed0;
+  --terminal-muted: #b4d0df;
+  --terminal-border: #416e8b;
+  --terminal-border-strong: #76a9c8;
+  --terminal-radial: radial-gradient(circle at 92% 3%, #284d68, transparent 36%), linear-gradient(#102235, #0e1d2d);
+  --ui-glass-surface: rgba(25, 47, 67, .94);
+  --ui-glass-card: rgba(30, 55, 75, .96);
+  --ui-glass-shine: rgba(180, 224, 246, .10);
+  --ui-glass-inset: rgba(180, 224, 246, .22);
+}
+html[data-style="bluebyte"] :is(.site-header-shell, .site-bottom-bar, .film-detail-card, .episode-panel, .ranking-card, .style-store-dialog, .settings-dialog, .download-entry, .film-player-frame) {
+  border: 1px solid var(--terminal-border-strong);
+  border-radius: 4px !important;
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--terminal-ink) 65%, transparent);
+}
+html[data-style="bluebyte"] :is(.pixel-title, .film-detail-card h1, .film-detail-card h2) {
+  font-family: 'Courier New', ui-monospace, monospace;
+  font-weight: 900;
+  letter-spacing: -.055em;
+  line-height: 1;
+}
+html[data-style="bluebyte"] :is(.recommendation-section, #explore-section) > div:first-child { padding-bottom: 14px; border-bottom: 1px dashed var(--terminal-border-strong); }
+html[data-style="bluebyte"] :is(.pixel-button, .pixel-badge, .explore-tab) { border-radius: 3px; font-family: 'Courier New', monospace; font-weight: 800; }
+html[data-style="bluebyte"] .pixel-button { border: 1px solid var(--terminal-ink); box-shadow: 2px 2px 0 var(--terminal-ink); }
+html[data-style="bluebyte"] .pixel-button .btn-orb { border-radius: 2px; }
+html[data-style="bluebyte"] :is(.movie-card, .explore-card) { border: 1px solid var(--terminal-border-strong); border-radius: 4px; background: var(--terminal-panel-2); box-shadow: 2px 2px 0 var(--terminal-border); }
+html[data-style="bluebyte"] :is(.movie-card > div:first-child, .explore-card > div:first-child) { border-radius: 2px; }
+html[data-style="bluebyte"] .explore-tabs { gap: 4px; border-bottom: 1px dashed var(--terminal-border-strong); }
+html[data-style="bluebyte"] .explore-tab { min-height: 40px; justify-content: center; padding: 7px 12px; border: 1px solid var(--terminal-border); background: var(--terminal-panel); }
+html[data-style="bluebyte"] .explore-tab[aria-pressed="true"] { background: var(--terminal-accent); border-color: var(--terminal-accent); }
+html[data-style="bluebyte"] .explore-tab[aria-pressed="true"] span:first-child { color: var(--terminal-accent-contrast); }
+html[data-style="bluebyte"] .explore-tab span:last-child { display: none; }
+html[data-style="bluebyte"] .site-bottom-bar span { border-radius: 3px; }
+html[data-style="bluebyte"] :is(button, a, input, select):focus-visible { outline: 2px dashed var(--terminal-accent); outline-offset: 3px; }
+
+/* Blue Byte uses square corners throughout, not a mix of pills and rectangles. */
+html[data-style="bluebyte"] { --terminal-radius: 0px; --terminal-radius-lg: 0px; }
+html[data-style="bluebyte"] :is([class*="rounded"], button, input, select, textarea, [role="dialog"], .pixel-shell, .pixel-badge, .film-player-frame, .site-header-shell, .site-bottom-bar, .avatar-menu-popup, .movie-card, .explore-card, .ranking-card, .download-entry, .settings-dialog, .style-store-dialog) {
+  border-radius: 0 !important;
+}
+
+/* Blue Byte: keep every decorative surface in a coherent blue palette. */
+html[data-style="bluebyte"] {
+  --terminal-bg: #edf5fa;
+  --terminal-bg-2: #dcebf6;
+  --terminal-panel: #f5faff;
+  --terminal-panel-2: #d6e9f7;
+  --terminal-pink: #377daf;
+  --terminal-purple: #306eaa;
+  --terminal-yellow: #6ba7d0;
+  --terminal-orange: #4b8ab8;
+  --terminal-radial: radial-gradient(circle at 92% 3%, #c6e3f6, transparent 38%), linear-gradient(#edf7fd, #e2eff8);
+  --ui-glass-surface: rgba(236, 247, 255, .92);
+  --ui-glass-card: rgba(224, 240, 252, .95);
+}
+html[data-style="bluebyte"][data-theme="dark"] {
+  --terminal-bg: #0e1e30;
+  --terminal-bg-2: #142c40;
+  --terminal-panel: #192f43;
+  --terminal-panel-2: #203b50;
+  --terminal-pink: #8cc4e6;
+  --terminal-purple: #8bbbe3;
+  --terminal-yellow: #9fcde9;
+  --terminal-orange: #7ab4dc;
+  --terminal-radial: radial-gradient(circle at 92% 3%, #284d68, transparent 36%), linear-gradient(#102235, #0e1d2d);
+  --ui-glass-surface: rgba(25, 47, 67, .94);
+  --ui-glass-card: rgba(30, 55, 75, .96);
+}
+html[data-style="bluebyte"] :is(.site-search-submit, .avatar-menu-trigger, .site-sidebar-logo, .avatar-menu-popup, .pixel-badge-dark, .pixel-badge-dark:hover, .pixel-button .btn-orb, .movie-rating, .rank-play-orb) {
+  background: #092f61;
+  color: #fff;
+  border-color: #092f61;
+}
+html[data-style="bluebyte"] .site-sidebar .tile { background: var(--terminal-panel-2); color: var(--terminal-ink); box-shadow: 2px 2px 0 var(--terminal-border-strong); }
+html[data-style="bluebyte"] .site-sidebar :is(.tile-blue, .tile-yellow) { background: var(--terminal-accent); color: var(--terminal-accent-contrast); }
+html[data-style="bluebyte"] :is(.tint-yellow, .tint-pink, .tint-lavender, .tint-green, .tint-sky, .tint-orange) { background: var(--terminal-panel-2); }
+html[data-style="bluebyte"] .movie-favorite { color: #174b7c; }
+html[data-style="bluebyte"] .movie-favorite:hover { color: #003b79; }
+html[data-style="bluebyte"] .movie-favorite svg { fill: none; }
+html[data-style="bluebyte"] .movie-favorite svg[class*="fill-"] { fill: currentColor; }
+html[data-style="bluebyte"] .rank-freshness-dot { background: #5196c7; }

@@ -6,7 +6,7 @@ import { Check, Eye, MonitorPlay, Moon, Palette, Sun, X } from 'lucide-react';
 import { useAppContext } from '@/lib/store';
 import { VIDEO_FILTER_DEFAULTS, VIDEO_FILTER_LIMITS, type VideoFilters } from '@/lib/video-settings';
 
-const ACCENT_PRESETS = ['#c6f432', '#ff7900', '#ffca05', '#4ade80', '#22d3ee', '#38bdf8', '#a78bfa', '#f472b6', '#facc15', '#fb7185'];
+const ACCENT_PRESETS = ['#003b79', '#c6f432', '#ff7900', '#ffca05', '#4ade80', '#22d3ee', '#38bdf8', '#a78bfa', '#f472b6', '#facc15', '#fb7185'];
 
 export const SettingsPanel = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
   const { theme, toggleTheme, accent, setAccent, menuSize, setMenuSize, videoFilters, setVideoFilters, reduceMotion, setReduceMotion, reduceTransparency, setReduceTransparency } = useAppContext();
@@ -88,7 +88,7 @@ export const SettingsPanel = ({ open, onClose }: { open: boolean; onClose: () =>
           <div className="flex flex-wrap items-center gap-3">
             {ACCENT_PRESETS.map((hex) => (
               <button key={hex} type="button" aria-label={`Màu ${hex}`} aria-pressed={accent.toLowerCase() === hex} title={hex} onClick={() => setAccent(hex)} className="grid h-10 w-10 place-items-center rounded-full border border-black/15 transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--terminal-accent)]" style={{ background: hex }}>
-                {accent.toLowerCase() === hex && <Check size={18} className="text-[#111211]" strokeWidth={3} />}
+                {accent.toLowerCase() === hex && <Check size={18} className={hex === '#003b79' ? 'text-white' : 'text-[#111211]'} strokeWidth={3} />}
               </button>
             ))}
             <label className="relative grid h-10 w-10 cursor-pointer place-items-center overflow-hidden rounded-full border border-dashed border-[var(--terminal-ink-muted)] text-[var(--terminal-ink)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--terminal-accent)]" title="Chọn màu tùy ý">
