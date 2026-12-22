@@ -885,14 +885,15 @@ export const HeroPlayer = () => {
  {/* Custom Controls Overlay */}
   <div 
   className={`absolute bottom-0 left-0 w-full px-5 pb-5 pt-12 bg-gradient-to-t from-[var(--terminal-overlay-strong)] via-[var(--terminal-overlay-strong)] to-transparent transition-opacity duration-300 z-30 flex flex-col gap-3
-  ${showControls || !isPlaying || showEpMenu || showSpeedMenu || showSubMenu ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+  focus-within:opacity-100 focus-within:pointer-events-auto ${showControls || !isPlaying || showEpMenu || showSpeedMenu || showSubMenu ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
   >
  {/* Seek Bar */}
  <div className="w-full flex items-center gap-3">
   <span className="text-[var(--terminal-ink-soft)] text-[0.8rem] font-medium font-mono min-w-[45px]">{formatTime(progress)}</span>
-  <div className="relative flex-1 h-1.5 group/seekbar cursor-pointer flex items-center">
+  <div className="relative flex-1 h-1.5 group/seekbar cursor-pointer flex items-center focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-[var(--terminal-accent)]">
   <input 
-  type="range" 
+  type="range"
+  aria-label="Vị trí phát video"
   min="0" 
   max={duration || 100} 
   value={progress} 
@@ -916,7 +917,7 @@ export const HeroPlayer = () => {
  <div className="flex items-center gap-4 max-md:gap-1">
   {/* Play/Pause Area */}
   <div className="flex items-center gap-2 md:gap-4">
-  <button onClick={() => skipTime(-10)} className="text-[var(--terminal-ink-soft)] hover:text-[var(--terminal-green)] transition-colors focus:outline-none max-md:hidden">
+  <button type="button" aria-label="Lùi 10 giây" onClick={() => skipTime(-10)} className="text-[var(--terminal-ink-soft)] hover:text-[var(--terminal-green)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--terminal-accent)] max-md:hidden">
   <RotateCcw size={22} />
   </button>
   <button
@@ -928,10 +929,10 @@ export const HeroPlayer = () => {
   >
   <SkipBack size={22} />
   </button>
-  <button onClick={togglePlay} className="text-white hover:text-[var(--terminal-green)] transition-colors hover:scale-110 active:scale-95">
+  <button type="button" aria-label={isPlaying ? "Tạm dừng" : "Phát video"} onClick={togglePlay} className="text-white hover:text-[var(--terminal-green)] transition-colors hover:scale-110 active:scale-95">
   {isPlaying ? <Pause size={28} className="fill-white group-hover:fill-[var(--terminal-green)]" /> : <Play size={28} className="fill-white group-hover:fill-[var(--terminal-green)]" />}
   </button>
-  <button onClick={() => skipTime(10)} className="text-[var(--terminal-ink-soft)] hover:text-[var(--terminal-green)] transition-colors focus:outline-none max-md:hidden">
+  <button type="button" aria-label="Tiến 10 giây" onClick={() => skipTime(10)} className="text-[var(--terminal-ink-soft)] hover:text-[var(--terminal-green)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--terminal-accent)] max-md:hidden">
   <RotateCw size={22} />
   </button>
   <button
@@ -947,12 +948,13 @@ export const HeroPlayer = () => {
  
   {/* Volume */}
   <div className="flex items-center gap-2 group/vol relative">
-  <button onClick={toggleMute} className="text-[var(--terminal-ink-soft)] hover:text-[var(--terminal-green)] transition-colors">
+  <button type="button" aria-label={isMuted || volume === 0 ? "Bật tiếng" : "Tắt tiếng"} onClick={toggleMute} className="text-[var(--terminal-ink-soft)] hover:text-[var(--terminal-green)] transition-colors">
   {isMuted || volume === 0 ? <VolumeX size={24} /> : <Volume2 size={24} />}
   </button>
-  <div className="w-0 overflow-hidden group-hover/vol:w-24 transition-all duration-300 flex items-center h-8">
+  <div className="w-0 overflow-hidden group-hover/vol:w-24 group-focus-within/vol:w-24 transition-all duration-300 flex items-center h-8">
   <input 
   type="range" 
+  aria-label="Âm lượng"
   min="0" max="1" step="0.05" 
   value={isMuted ? 0 : volume} 
   onChange={handleVolumeChange}
@@ -1066,7 +1068,7 @@ export const HeroPlayer = () => {
  </button>}
 
  {/* Fullscreen */}
- <button onClick={toggleFullscreen} className="text-[var(--terminal-ink-soft)] hover:text-[var(--terminal-green)] transition-colors hover:scale-110 active:scale-95">
+ <button type="button" aria-label={isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"} onClick={toggleFullscreen} className="text-[var(--terminal-ink-soft)] hover:text-[var(--terminal-green)] transition-colors hover:scale-110 active:scale-95">
  {isFullscreen ? <Minimize size={24} /> : <Maximize size={24} />}
  </button>
  </div>

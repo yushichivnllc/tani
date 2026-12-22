@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Play, Loader2, Heart, Star, ChevronRight } from 'lucide-react';
+import { Play, Loader2, Heart, Star } from 'lucide-react';
 import { useAppContext } from '@/lib/store';
 import { fetchMoviesByGenre, getApiItems, isApiSuccess, normalizeMovies, onImgError } from '@/lib/api';
 
@@ -30,9 +30,8 @@ export const MovieCard = ({ item, onClick }: { item: any, onClick: () => void })
   return (
     <div 
       className={`explore-card flex flex-col relative group select-none rounded-[22px] overflow-hidden shadow-[0_12px_30px_rgba(0,0,0,0.12)] transition-transform duration-300 hover:-translate-y-1.5 cursor-pointer ${tint}`}
-      onClick={onClick}
     >
-      <div className="relative w-full aspect-[4/5] md:aspect-[3/4] overflow-hidden rounded-[16px] m-2.5 mb-0">
+      <div className="relative aspect-[4/5] md:aspect-[3/4] overflow-hidden rounded-[16px] mx-2.5 mt-2.5">
 
         {/* 1 chip duy nhất: điểm đánh giá */}
         {rating ? (
@@ -50,11 +49,12 @@ export const MovieCard = ({ item, onClick }: { item: any, onClick: () => void })
         </div>
 
         <button 
-          className={`movie-favorite absolute bottom-3 right-3 z-[25] transition-all duration-300 w-9 h-9 rounded-full flex items-center justify-center bg-white/90 shadow-[0_8px_20px_rgba(0,0,0,0.18)] cursor-pointer opacity-0 group-hover:opacity-100 ${isLiked ? 'text-[#ff4d4f] opacity-100' : 'text-[var(--terminal-ink-muted)] hover:text-[#ff4d4f]'}`}
+          className={`movie-favorite absolute bottom-3 right-3 z-[25] transition-all duration-300 w-9 h-9 rounded-full flex items-center justify-center bg-white/90 shadow-[0_8px_20px_rgba(0,0,0,0.18)] cursor-pointer opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-md:opacity-100 ${isLiked ? 'text-[#ff4d4f] opacity-100' : 'text-[var(--terminal-ink-muted)] hover:text-[#ff4d4f]'}`}
           onClick={(e) => {
             e.stopPropagation();
             toggleFavorite(item);
           }}
+          type="button" aria-label={isLiked ? `Bỏ ${item.name} khỏi yêu thích` : `Thêm ${item.name} vào yêu thích`} aria-pressed={isLiked}
           title={isLiked ? "Bỏ Lưu" : "Lưu Phim"}
         >
           <Heart size={15} className={isLiked ? "fill-[#ff4d4f]" : ""} />
@@ -85,6 +85,7 @@ export const MovieCard = ({ item, onClick }: { item: any, onClick: () => void })
           {item.year ? <span className="shrink-0">{item.year}</span> : null}
         </div>
       </div>
+      <button type="button" aria-label={`Xem ${item.name}`} onClick={onClick} className="absolute inset-0 z-[21] w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--terminal-accent)]" />
     </div>
   );
 };
@@ -105,10 +106,11 @@ export const ExploreSection = () => {
   const { preferences, setCurrentMovieSlug } = useAppContext();
   const [currentTabSlug, setCurrentTabSlug] = useState('');
   const [movies, setMovies] = useState<any[]>([]);
-  const [apiPage, setApiPage] = useState(1);
   const [isFetching, setIsFetching] = useState(false);
   const [hasMoreData, setHasMoreData] = useState(true);
-  const observerTarget = useRef(null);
+  const [loadError, setLoadError] = useState(false);
+  const observerTarget = useRef<HTMLDivElement>(null);
+  const requestRef = useRef({ generation: 0, page: 1, busy: false, hasMore: true });
 
   const sortedGenres = [...ALL_GENRES].sort((a, b) => (preferences.includes(b.slug) ? 1 : 0) - (preferences.includes(a.slug) ? 1 : 0));
 
@@ -121,53 +123,54 @@ export const ExploreSection = () => {
   }, [preferences]);
 
   const fetchMoreData = useCallback(async () => {
-    if (isFetching || !hasMoreData || !currentTabSlug) return;
+    const request = requestRef.current;
+    if (request.busy || !request.hasMore || !currentTabSlug) return;
+    const generation = request.generation;
+    const page = request.page;
+    request.busy = true;
     setIsFetching(true);
+    setLoadError(false);
     try {
-      const data = await fetchMoviesByGenre(currentTabSlug, apiPage);
+      const data = await fetchMoviesByGenre(currentTabSlug, page);
+      if (requestRef.current.generation !== generation) return;
+      if (!isApiSuccess(data)) throw new Error('Không thể tải phim');
       const items = getApiItems(data);
-      if (isApiSuccess(data) && items.length > 0) {
+      if (items.length) {
         setMovies(prev => [...prev, ...normalizeMovies(items)]);
-        setApiPage(prev => prev + 1);
+        request.page += 1;
       } else {
+        request.hasMore = false;
         setHasMoreData(false);
       }
-    } catch (error) {
-      console.error(error);
+    } catch {
+      if (requestRef.current.generation === generation) setLoadError(true);
     } finally {
-      setIsFetching(false);
-    }
-  }, [currentTabSlug, apiPage, isFetching, hasMoreData]);
-
-  useEffect(() => {
-    if (currentTabSlug) {
-      setMovies([]);
-      setApiPage(1);
-      setHasMoreData(true);
-      fetchMoreData();
+      if (requestRef.current.generation === generation) {
+        request.busy = false;
+        setIsFetching(false);
+      }
     }
   }, [currentTabSlug]);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      entries => {
-        if (entries[0].isIntersecting) {
-          fetchMoreData();
-        }
-      },
-      { rootMargin: '0px 0px 800px 0px' }
-    );
+    if (!currentTabSlug) return;
+    requestRef.current = { generation: requestRef.current.generation + 1, page: 1, busy: false, hasMore: true };
+    setMovies([]);
+    setHasMoreData(true);
+    setLoadError(false);
+    void fetchMoreData();
+    return () => { requestRef.current.generation += 1; };
+  }, [currentTabSlug, fetchMoreData]);
 
-    if (observerTarget.current) {
-      observer.observe(observerTarget.current);
-    }
-
-    return () => {
-      if (observerTarget.current) {
-        observer.unobserve(observerTarget.current);
-      }
-    };
-  }, [fetchMoreData]);
+  useEffect(() => {
+    const target = observerTarget.current;
+    if (!target || loadError || !hasMoreData || isFetching) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) void fetchMoreData();
+    }, { rootMargin: '0px 0px 800px 0px' });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [fetchMoreData, loadError, hasMoreData, isFetching]);
 
   const handleTabClick = (slug: string) => {
     setCurrentTabSlug(slug);
@@ -181,9 +184,7 @@ export const ExploreSection = () => {
           <h2 className="pixel-title text-[1.75rem] md:text-[2.25rem] leading-none flex items-center gap-3"><span className="w-3 h-3 rounded-[5px] bg-[var(--terminal-accent)] shadow-[0_0_14px_rgba(var(--terminal-accent-rgb),0.7)] inline-block"></span>Khám phá thể loại</h2>
           <p className="text-[0.92rem] text-[var(--terminal-ink-muted)] font-semibold mt-1.5">Chọn thể loại bạn thích và cuộn để xem thêm</p>
         </div>
-        <button className="pixel-badge pixel-badge-dark text-[0.8rem] cursor-pointer shrink-0 ml-4">
-          Xem tất cả <ChevronRight size={14} />
-        </button>
+
       </div>
 
       <div aria-hidden="true" className="xp-address"><span>Địa chỉ</span><span>▣ &nbsp;Tani / Thư viện / {sortedGenres.find(g => g.slug === currentTabSlug)?.name || 'Tất cả'}</span></div>
@@ -204,7 +205,7 @@ export const ExploreSection = () => {
         ))}
       </div>
 
-      <div className="explore-grid grid grid-cols-2 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-5 md:gap-6">
+      <div className="explore-grid grid grid-cols-2 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-5 md:gap-6">
         {movies.length === 0 && isFetching ? (
           Array.from({ length: 10 }).map((_, idx) => (
             <MovieCardSkeleton key={`skeleton-${idx}`} />
@@ -225,6 +226,8 @@ export const ExploreSection = () => {
           <Loader2 size={22} className="animate-spin inline-block mr-2.5 align-middle" /> Đang tải thêm...
         </div>
       )}
+      {loadError && <div role="status" className="mt-6 rounded-[20px] border border-[var(--terminal-border)] bg-[var(--terminal-panel)] p-6 text-center text-[var(--terminal-ink)]"><p className="font-bold">Chưa thể tải danh sách phim.</p><p className="mt-1 text-sm text-[var(--terminal-ink-muted)]">Kiểm tra kết nối rồi thử lại nhé.</p><button type="button" onClick={() => void fetchMoreData()} className="pixel-button mt-4 px-5 py-2.5 text-sm">Thử lại</button></div>}
+      {!isFetching && !loadError && !hasMoreData && movies.length === 0 && <p className="mt-4 rounded-[20px] border border-[var(--terminal-border)] bg-[var(--terminal-panel)] p-6 text-center text-sm text-[var(--terminal-ink-muted)]">Chưa có phim trong thể loại này. Hãy thử chọn thể loại khác.</p>}
       <div ref={observerTarget} className="h-2.5 w-full"></div>
     </section>
   );

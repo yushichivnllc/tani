@@ -76,6 +76,15 @@ export function StyleStore({ open, onClose }: { open: boolean; onClose: () => vo
             </div>
             <div className="p-4"><h3 className="font-black">Blue Byte <span className="ml-1 rounded bg-[#0a326a] px-2 py-0.5 text-[9px] font-black text-white">MỚI</span></h3><p className="mt-1 text-xs text-[var(--terminal-ink-muted)]">Xanh navy, nền kem và nét pixel hoài cổ.</p><button type="button" aria-pressed={interfaceStyle === 'bluebyte'} onClick={() => apply('bluebyte')} className="mt-4 flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-[var(--terminal-accent)] text-sm font-black text-[var(--terminal-accent-contrast)] hover:brightness-95">{interfaceStyle === 'bluebyte' ? <><Check size={16} /> Đang sử dụng</> : 'Áp dụng miễn phí'}</button></div>
           </article>
+          <article className="style-store-card overflow-hidden rounded-[18px] border border-[var(--terminal-border)] bg-[var(--terminal-bg-2)] sm:col-span-2">
+            <div aria-hidden="true" className="neon-grid-preview relative h-48 overflow-hidden bg-[#080908] p-5 text-white sm:p-6">
+              <div className="neon-preview-block neon-preview-block-lime" /><div className="neon-preview-block neon-preview-block-purple" /><div className="neon-preview-dots" />
+              <div className="relative z-10 flex justify-between font-mono text-[9px] font-bold tracking-[.2em]"><span>TANI / 06</span><span>FORM + FUNCTION</span></div>
+              <strong className="relative z-10 mt-7 block font-mono text-[28px] font-black uppercase leading-[.95] tracking-[-.06em] sm:text-[38px]">Phim hay.<br /><span className="text-[#d6ff00]">Không giới hạn.</span></strong>
+              <span className="relative z-10 mt-3 inline-block border border-white/60 px-2 py-1 font-mono text-[9px]">DIGITAL / EXPERIENCE ↗</span>
+            </div>
+            <div className="p-4"><h3 className="font-black">Neon Grid <span className="ml-1 bg-[#d6ff00] px-2 py-0.5 text-[9px] font-black text-black">MỚI</span></h3><p className="mt-1 text-xs text-[var(--terminal-ink-muted)]">Lưới kỹ thuật số, sắc neon và những khối pixel táo bạo.</p><button type="button" aria-pressed={interfaceStyle === 'neongrid'} onClick={() => apply('neongrid')} className="mt-4 flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-[var(--terminal-accent)] text-sm font-black text-[var(--terminal-accent-contrast)] hover:brightness-95">{interfaceStyle === 'neongrid' ? <><Check size={16} /> Đang sử dụng</> : 'Áp dụng miễn phí'}</button></div>
+          </article>
         </div>
         <p className="mt-4 text-xs leading-relaxed text-[var(--terminal-ink-muted)]">Các giao diện hỗ trợ chế độ sáng và tối; mỗi phong cách có màu nhấn riêng. Bạn có thể quay lại giao diện mặc định bất cứ lúc nào.</p>
       </div>

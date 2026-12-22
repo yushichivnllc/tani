@@ -83,3 +83,18 @@ test('Blue Byte and its independent accent are restored', async () => {
   assert.equal(readStyleAccent('bluebyte', storage), '#123456');
   assert.equal(readStyleAccent('classic', storage), '#c6f432');
 });
+
+test('Neon Grid restores its style and keeps an independent customizable accent', async () => {
+  const { readStyleAccent, accentStorageKey } = await import('../lib/interface-style.ts');
+  const data = new Map();
+  const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+  const attrs = new Map();
+  const root = { setAttribute: (key, value) => attrs.set(key, value), removeAttribute: key => attrs.delete(key) };
+  applyInterfaceStyle('neongrid', root, storage);
+  assert.equal(readInterfaceStyle(storage), 'neongrid');
+  assert.equal(attrs.get('data-style'), 'neongrid');
+  assert.equal(readStyleAccent('neongrid', storage), '#d6ff00');
+  storage.setItem(accentStorageKey('neongrid'), '#123456');
+  assert.equal(readStyleAccent('neongrid', storage), '#123456');
+  assert.equal(readStyleAccent('classic', storage), '#c6f432');
+});

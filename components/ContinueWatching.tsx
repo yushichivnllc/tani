@@ -6,7 +6,7 @@ import { useAppContext } from '@/lib/store';
 import { resolveImage, FALLBACK_POSTER, onImgError } from '@/lib/api';
 
 export const ContinueWatching = () => {
-  const { history, setCurrentMovieSlug } = useAppContext();
+  const { history, setCurrentMovieSlug, openSidePanel } = useAppContext();
 
   if (!history || history.length === 0) return null;
 
@@ -22,7 +22,7 @@ export const ContinueWatching = () => {
           <h2 className="pixel-title text-[1.55rem] md:text-[1.9rem] leading-none flex items-center gap-2.5"><span className="w-2.5 h-2.5 rounded-[4px] bg-[var(--terminal-accent)] shadow-[0_0_12px_rgba(var(--terminal-accent-rgb),0.7)] inline-block"></span>Xem tiếp</h2>
           <p className="text-[0.88rem] text-[var(--terminal-ink-muted)] font-semibold mt-1.5">Tiếp tục từ nơi bạn dừng lại</p>
         </div>
-        <button className="pixel-badge text-[0.78rem] cursor-pointer">
+        <button type="button" onClick={() => openSidePanel('history')} className="pixel-badge text-[0.78rem] cursor-pointer">
           Xem tất cả <ChevronRight size={13} />
         </button>
       </div>
@@ -30,16 +30,16 @@ export const ContinueWatching = () => {
       {/* danh sách hàng — hàng trắng bo tròn */}
       <div className="flex flex-col gap-3">
         {recentHistory.map((item, idx) => (
-          <div
+          <button type="button"
             key={`${item.slug}-${idx}`}
-            className="group flex items-center gap-4 bg-[var(--terminal-panel)] border border-[var(--terminal-border)] rounded-[18px] p-3 pr-5 shadow-[0_10px_28px_rgba(0,0,0,0.10)] cursor-pointer transition-transform duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_38px_rgba(0,0,0,0.16)]"
+            className="group w-full text-left flex items-center gap-4 bg-[var(--terminal-panel)] border border-[var(--terminal-border)] rounded-[18px] p-3 pr-5 shadow-[0_10px_28px_rgba(0,0,0,0.10)] cursor-pointer transition-transform duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_38px_rgba(0,0,0,0.16)]"
             onClick={() => {
               setCurrentMovieSlug(item.slug);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           >
             {/* ảnh thumb */}
-            <div className="relative w-[128px] shrink-0 aspect-[16/10] overflow-hidden rounded-[13px]">
+            <div className="relative w-[88px] sm:w-[128px] shrink-0 aspect-[16/10] overflow-hidden rounded-[13px]">
               <img
                 src={item.snapshot || resolveImage(item.thumb_url) || FALLBACK_POSTER}
                 alt={item.name}
@@ -84,7 +84,7 @@ export const ContinueWatching = () => {
             </div>
 
             <ChevronRight size={18} className="text-[var(--terminal-ink-faint)] shrink-0 transition-transform group-hover:translate-x-0.5" />
-          </div>
+          </button>
         ))}
       </div>
     </section>

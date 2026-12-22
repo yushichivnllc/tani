@@ -43,7 +43,7 @@ export const BottomNav = () => {
         );
 
         return (
-          <Link key={item.id} href={item.path} aria-label={item.label} title={item.label} className="flex h-11 w-11 shrink-0 items-center justify-center group">
+          <Link key={item.id} href={item.path} aria-current={isActive ? 'page' : undefined} aria-label={item.label} title={item.label} className="flex h-11 w-11 shrink-0 items-center justify-center group">
             {inner}
           </Link>
         );
