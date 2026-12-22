@@ -1,8 +1,8 @@
-export type InterfaceStyle = 'classic' | 'pixel' | 'spotlight' | 'winxp';
+export type InterfaceStyle = 'classic' | 'pixel' | 'spotlight' | 'winxp' | 'bluebyte';
 export const INTERFACE_STYLE_KEY = 'tanime_interface_style';
 
 export function readInterfaceStyle(storage: Pick<Storage, 'getItem'>): InterfaceStyle {
-  try { const style = storage.getItem(INTERFACE_STYLE_KEY); return style === 'fresh' ? 'spotlight' : style === 'pixel' || style === 'spotlight' || style === 'winxp' ? style : 'classic'; }
+  try { const style = storage.getItem(INTERFACE_STYLE_KEY); return style === 'fresh' ? 'spotlight' : style === 'pixel' || style === 'spotlight' || style === 'winxp' || style === 'bluebyte' ? style : 'classic'; }
   catch { return 'classic'; }
 }
 
@@ -12,7 +12,7 @@ export function applyInterfaceStyle(style: InterfaceStyle, root: Pick<Element, '
   try { storage?.setItem(INTERFACE_STYLE_KEY, style); } catch { /* Style remains active in this session. */ }
 }
 
-export const DEFAULT_ACCENTS: Record<InterfaceStyle, string> = { classic: '#c6f432', pixel: '#ff7900', spotlight: '#ffca05', winxp: '#8b27d7' };
+export const DEFAULT_ACCENTS: Record<InterfaceStyle, string> = { classic: '#c6f432', pixel: '#ff7900', spotlight: '#ffca05', winxp: '#8b27d7', bluebyte: '#003b79' };
 export function readStyleAccent(style: InterfaceStyle, storage: Pick<Storage, 'getItem'>): string {
   try {
     const value = storage.getItem(style === 'classic' ? 'tanime_accent' : `tanime_accent_${style}`);

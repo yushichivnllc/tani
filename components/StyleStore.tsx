@@ -67,6 +67,15 @@ export function StyleStore({ open, onClose }: { open: boolean; onClose: () => vo
             </div>
             <div className="p-4"><h3 className="font-black">Windows XP <span className="ml-1 rounded bg-[#8b27d7] px-2 py-0.5 text-[9px] font-black text-white">MỚI</span></h3><p className="mt-1 text-xs text-[var(--terminal-ink-muted)]">Cửa sổ pixel cổ điển với sắc tím, hồng và xanh điện.</p><button type="button" aria-pressed={interfaceStyle === 'winxp'} onClick={() => apply('winxp')} className="mt-4 flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-[var(--terminal-accent)] text-sm font-black text-[var(--terminal-accent-contrast)] hover:brightness-95">{interfaceStyle === 'winxp' ? <><Check size={16} /> Đang sử dụng</> : 'Áp dụng miễn phí'}</button></div>
           </article>
+          <article className="style-store-card overflow-hidden rounded-[18px] border border-[var(--terminal-border)] bg-[var(--terminal-bg-2)] sm:col-span-2">
+            <div aria-hidden="true" className="relative h-44 overflow-hidden bg-[#f1f0e8] p-5 text-[#092c5c]">
+              <div className="flex items-center justify-between font-mono text-[9px] font-bold tracking-wider"><span>TANI / BLUE BYTE</span><span>✦ &nbsp; ✚</span></div>
+              <strong className="mt-3 block font-mono text-[29px] font-black leading-[.86] tracking-[-.07em] sm:text-4xl">PHIM HAY.<br />MỖI NGÀY.</strong>
+              <span className="mt-3 inline-block border-2 border-[#0a326a] bg-[#0a326a] px-3 py-1 font-mono text-[9px] font-bold text-white">KHÁM PHÁ →</span>
+              <div className="absolute bottom-5 right-5 w-28 border-2 border-[#0a326a] bg-[#cee3f3] p-2 shadow-[3px_3px_0_#0a326a]"><div className="border-b border-dotted border-[#4287bd] pb-1 font-mono text-[9px] font-bold">✦ TANI.EXE</div><div className="mt-1 font-mono text-[11px] font-bold">PLAY.<br />ENJOY. ♥</div></div>
+            </div>
+            <div className="p-4"><h3 className="font-black">Blue Byte <span className="ml-1 rounded bg-[#0a326a] px-2 py-0.5 text-[9px] font-black text-white">MỚI</span></h3><p className="mt-1 text-xs text-[var(--terminal-ink-muted)]">Xanh navy, nền kem và nét pixel hoài cổ.</p><button type="button" aria-pressed={interfaceStyle === 'bluebyte'} onClick={() => apply('bluebyte')} className="mt-4 flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-[var(--terminal-accent)] text-sm font-black text-[var(--terminal-accent-contrast)] hover:brightness-95">{interfaceStyle === 'bluebyte' ? <><Check size={16} /> Đang sử dụng</> : 'Áp dụng miễn phí'}</button></div>
+          </article>
         </div>
         <p className="mt-4 text-xs leading-relaxed text-[var(--terminal-ink-muted)]">Các giao diện hỗ trợ chế độ sáng và tối; mỗi phong cách có màu nhấn riêng. Bạn có thể quay lại giao diện mặc định bất cứ lúc nào.</p>
       </div>

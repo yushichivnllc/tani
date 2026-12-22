@@ -36,7 +36,7 @@ export const MovieCard = ({ item, onClick }: { item: any, onClick: () => void })
 
         {/* 1 chip duy nhất: điểm đánh giá */}
         {rating ? (
-          <span className="absolute top-3 right-3 z-[15] flex items-center gap-1 bg-[#171716] text-white text-[0.72rem] font-bold px-2.5 py-1 rounded-full shadow-[0_8px_20px_rgba(0,0,0,0.3)]">
+          <span className="movie-rating absolute top-3 right-3 z-[15] flex items-center gap-1 bg-[#171716] text-white text-[0.72rem] font-bold px-2.5 py-1 rounded-full shadow-[0_8px_20px_rgba(0,0,0,0.3)]">
             <Star size={10} className="fill-[var(--terminal-accent)] text-[var(--terminal-accent)]" /> {Number(rating).toFixed(1)}
           </span>
         ) : null}
@@ -50,7 +50,7 @@ export const MovieCard = ({ item, onClick }: { item: any, onClick: () => void })
         </div>
 
         <button 
-          className={`absolute bottom-3 right-3 z-[25] transition-all duration-300 w-9 h-9 rounded-full flex items-center justify-center bg-white/90 shadow-[0_8px_20px_rgba(0,0,0,0.18)] cursor-pointer opacity-0 group-hover:opacity-100 ${isLiked ? 'text-[#ff4d4f] opacity-100' : 'text-[var(--terminal-ink-muted)] hover:text-[#ff4d4f]'}`}
+          className={`movie-favorite absolute bottom-3 right-3 z-[25] transition-all duration-300 w-9 h-9 rounded-full flex items-center justify-center bg-white/90 shadow-[0_8px_20px_rgba(0,0,0,0.18)] cursor-pointer opacity-0 group-hover:opacity-100 ${isLiked ? 'text-[#ff4d4f] opacity-100' : 'text-[var(--terminal-ink-muted)] hover:text-[#ff4d4f]'}`}
           onClick={(e) => {
             e.stopPropagation();
             toggleFavorite(item);

@@ -68,3 +68,18 @@ test('Windows XP style and its independent purple accent persist', async () => {
   assert.equal(readStyleAccent('winxp', storage), '#123456');
   assert.equal(readStyleAccent('classic', storage), '#c6f432');
 });
+
+test('Blue Byte and its independent accent are restored', async () => {
+  const { readStyleAccent, accentStorageKey } = await import('../lib/interface-style.ts');
+  const data = new Map();
+  const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+  const attrs = new Map();
+  const root = { setAttribute: (key, value) => attrs.set(key, value), removeAttribute: key => attrs.delete(key) };
+  applyInterfaceStyle('bluebyte', root, storage);
+  assert.equal(readInterfaceStyle(storage), 'bluebyte');
+  assert.equal(attrs.get('data-style'), 'bluebyte');
+  assert.equal(readStyleAccent('bluebyte', storage), '#003b79');
+  storage.setItem(accentStorageKey('bluebyte'), '#123456');
+  assert.equal(readStyleAccent('bluebyte', storage), '#123456');
+  assert.equal(readStyleAccent('classic', storage), '#c6f432');
+});

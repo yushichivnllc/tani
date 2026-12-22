@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { PlayCircle, Heart, Download, Share2, Star, Clock, MonitorPlay, Cast, Play, Pause, Volume2, VolumeX, Maximize, Minimize, Settings, Subtitles, SkipBack, SkipForward, ListVideo, Users, RotateCcw, RotateCw, Check, AlertTriangle, RefreshCw, Calendar, Globe, Layers, ArrowUpRight } from 'lucide-react';
 import { useAppContext } from '@/lib/store';
 import { videoFilterCss } from '@/lib/video-settings';
-import { shouldUseEmbed } from '@/lib/player-choice';
+import { findPreferredDirectServer, shouldUseEmbed } from '@/lib/player-choice';
 import { fetchMovieDetails, resolveImage, FALLBACK_POSTER, type Server } from '@/lib/api';
  import { adGuardedHlsConfig, cleanPlaylist, isAdUrl } from '@/lib/hlsAdBlock';
 import Hls from 'hls.js';
@@ -29,6 +29,7 @@ export const HeroPlayer = () => {
   // Dùng thanh điều khiển Tani nếu nguồn có luồng trực tiếp; embed là phương án dự phòng.
   const [useEmbed, setUseEmbed] = useState(false);
   const [streamFallback, setStreamFallback] = useState(false);
+  const [autoDirectServer, setAutoDirectServer] = useState(false);
   const [embedAttempt, setEmbedAttempt] = useState(0);
   const [playerAttempt, setPlayerAttempt] = useState(0);
   const [streamError, setStreamError] = useState(false);
@@ -217,6 +218,10 @@ export const HeroPlayer = () => {
  }
  }
  
+ const preferred = findPreferredDirectServer(serverList, targetServerIdx, targetEpIndex);
+ setAutoDirectServer(preferred.serverIndex !== targetServerIdx);
+ targetServerIdx = preferred.serverIndex;
+ targetEpIndex = preferred.episodeIndex;
  setUseEmbed(false);
  setStreamFallback(false);
  setStreamError(false);
@@ -254,6 +259,7 @@ export const HeroPlayer = () => {
  const handleSelectServer = (idx: number) => {
  if (idx === activeServerIdx || !servers[idx]) return;
  const eps = servers[idx].server_data;
+ setAutoDirectServer(false);
  setUseEmbed(false);
  setStreamFallback(false);
  setStreamError(false);
@@ -1096,6 +1102,7 @@ export const HeroPlayer = () => {
  )}
 
  </div>
+ {activeEpisode && autoDirectServer && !shouldUseEmbed(activeEpisode, useEmbed) && !isLoading && <p className="border border-[var(--terminal-border)] bg-[var(--terminal-panel)] px-3 py-2 text-xs text-[var(--terminal-ink-muted)]">Đã chọn {servers[activeServerIdx]?.server_name} để dùng trình phát Tani. Bạn vẫn có thể đổi máy chủ.</p>}
  {activeEpisode && shouldUseEmbed(activeEpisode, useEmbed) && !isLoading && <div role="status" className="flex flex-wrap items-center justify-between gap-2 border border-[var(--terminal-border)] bg-[var(--terminal-panel)] px-3 py-2 text-xs leading-relaxed text-[var(--terminal-ink-muted)]">
   <span>{streamFallback ? 'Không phát được luồng trực tiếp. Đang dùng trình phát của nguồn.' : activeEpisode.link_m3u8 ? 'Đang dùng trình phát của nguồn.' : 'Tập này chỉ có trình phát nhúng của nguồn nên không thể dùng thanh điều khiển Tani.'}</span>
   {activeEpisode.link_m3u8 && <button type="button" onClick={() => { setStreamFallback(false); setStreamError(false); setUseEmbed(false); setPlayerAttempt(p => p + 1); }} className="min-h-9 font-bold text-[var(--terminal-ink)] underline underline-offset-2">Thử trình phát Tani</button>}

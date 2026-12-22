@@ -130,7 +130,7 @@ export const HeroCarousel = () => {
               </div>
 
               {movie.tmdb?.vote_average ? (
-                <span className="absolute top-2.5 right-2.5 flex items-center gap-1 bg-[#171716] text-white text-[0.72rem] font-bold px-2.5 py-1 rounded-full shadow-[0_8px_20px_rgba(0,0,0,0.3)]">
+                <span className="movie-rating absolute top-2.5 right-2.5 flex items-center gap-1 bg-[#171716] text-white text-[0.72rem] font-bold px-2.5 py-1 rounded-full shadow-[0_8px_20px_rgba(0,0,0,0.3)]">
                   <Star size={10} className="fill-[var(--terminal-accent)] text-[var(--terminal-accent)]" /> {Number(movie.tmdb.vote_average).toFixed(1)}
                 </span>
               ) : null}
