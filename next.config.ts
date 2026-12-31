@@ -1,7 +1,13 @@
 import type {NextConfig} from 'next';
 
+// `TANI_BUILD_TARGET=apk` produces a fully static export in `out/` for the
+// Capacitor Android WebView. Default builds keep the existing Next.js server
+// behaviour (including /api/* routes) untouched.
+const isApkExport = process.env.TANI_BUILD_TARGET === 'apk';
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  ...(isApkExport ? { output: 'export', trailingSlash: true } : {}),
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -10,6 +16,7 @@ const nextConfig: NextConfig = {
   },
   // Allow access to remote images (KKPhim CDN + placeholders).
   images: {
+    unoptimized: isApkExport,
     remotePatterns: [
       {
         protocol: 'https',

@@ -5,11 +5,16 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:apk": "node scripts/generate-offline-api.mjs && TANI_BUILD_TARGET=apk next build",
     "start": "next start",
     "lint": "eslint .",
-    "clean": "next clean"
+    "clean": "next clean",
+    "apk:sync": "npm run build:apk && cap sync android",
+    "apk:assemble": "cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/core": "^8.7.2",
     "@google/genai": "^1.17.0",
     "@hookform/resolvers": "^5.2.1",
     "@supabase/supabase-js": "^2.112.3",
@@ -28,6 +33,7 @@
     "tailwind-merge": "^3.3.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
     "@tailwindcss/postcss": "4.1.11",
     "@tailwindcss/typography": "^0.5.19",
     "@types/node": "^20",

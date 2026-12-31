@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">T-ANIME</string>
+    <string name="title_activity_main">T-ANIME</string>
+    <string name="package_name">com.yushichivnllc.tanime</string>
+    <string name="custom_url_scheme">com.yushichivnllc.tanime</string>
+</resources>
