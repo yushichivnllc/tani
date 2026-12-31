@@ -1,10 +1,10 @@
-edition: BUILD-DEPLOY-AND-PRESENT-v2 | artifact_class: WEB | task_type: BUILD | default_intent: none | intent_source: explicit | adapter: bundle | server_model: static | sub_mode: BUNDLE | deliverable_status: bundle | slide_count: n/a | asset_license_audit: pass | style_spec: v1 | style_fidelity: n/a | beauty_gate: n/a | beauty_score: n/a | regime: QUIET | render_path: n/a | review: 12p·4d·12pb·clean | ambiguity: none | reasoning_confidence: 0.84 | lessons_active: 4 | lessons_applied: [L-001, L-002, L-003, L-004] | goal: Build app apk ( code file github action ) | date: 2026-12-31 | confidence: 0.84 | security: { hosting_cred_seen: no | admin_pass_seen: no | oauth_token_seen: no | rotate_advised: no }
+edition: BUILD-DEPLOY-AND-PRESENT-v2 | artifact_class: WEB | task_type: BUILD | default_intent: none | intent_source: explicit | adapter: bundle | server_model: static | sub_mode: BUNDLE | deliverable_status: bundle | slide_count: n/a | asset_license_audit: pass | style_spec: v1 | style_fidelity: n/a | beauty_gate: n/a | beauty_score: n/a | regime: QUIET | render_path: n/a | review: 18p·6d·18pb·clean | ambiguity: none | reasoning_confidence: 0.84 | lessons_active: 4 | lessons_applied: [L-001, L-002, L-003, L-004] | goal: Build app apk ( code file github action ) | date: 2026-12-31 | confidence: 0.84 | security: { hosting_cred_seen: no | admin_pass_seen: no | oauth_token_seen: no | rotate_advised: no }
 # 07_SMOKE_TEST
 
 BLUF
 - Bundle smoke đã kiểm 7/7 public static artifacts trong Android assets và snapshot 91 entries [E1-R-LOCAL].
 - Không có admin backend nên S8–S15 thuộc nhánh admin/runtime được ghi `n/a`, không giả vờ đạt 15/15 [E1/E4].
-- CI đã build/upload APK thành công ở run 52986730161 [E1-R]; runtime trên thiết bị Android vẫn là GAP [E4].
+- CI đã build/upload APK thành công ở run 52987504883 [E1-R]; runtime trên thiết bị Android vẫn là GAP [E4].
 
 ## §16.8 adapted for BUNDLE
 | # | Kiểm | Kết quả | Receipt / lý do |
@@ -29,7 +29,7 @@ BLUF
 `api/anime-ranking`: valid JSON, `entries.length = 91`, `freshness = "snapshot"` [E1-R-LOCAL]. Đây là kiểm file, không phải HTTP 200 từ WebView.
 
 ## Mở
-`CI APK receipt: run 52986730161 SUCCESS + artifact t-anime-apk [E1-R]. GAP: no Android device/emulator HTTP/DOM receipt [E4].`
+`CI APK receipt: run 52987504883 SUCCESS + artifact t-anime-apk [E1-R]. GAP: no Android device/emulator HTTP/DOM receipt [E4].`
 
 REASONING_SUMMARY
 Câu hỏi thật: Smoke test nào có thể chứng minh thật cho một static APK bundle?

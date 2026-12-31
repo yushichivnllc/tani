@@ -1,10 +1,10 @@
-edition: BUILD-DEPLOY-AND-PRESENT-v2 | artifact_class: WEB | task_type: BUILD | default_intent: none | intent_source: explicit | adapter: bundle | server_model: static | sub_mode: BUNDLE | deliverable_status: bundle | slide_count: n/a | asset_license_audit: pass | style_spec: v1 | style_fidelity: n/a | beauty_gate: n/a | beauty_score: n/a | regime: QUIET | render_path: n/a | review: 12p·4d·12pb·clean | ambiguity: scope | reasoning_confidence: 0.90 | lessons_active: 4 | lessons_applied: [L-001, L-002, L-003, L-004] | goal: Build app apk ( code file github action ) | date: 2026-12-31 | confidence: 0.90 | security: { hosting_cred_seen: no | admin_pass_seen: no | oauth_token_seen: no | rotate_advised: no }
+edition: BUILD-DEPLOY-AND-PRESENT-v2 | artifact_class: WEB | task_type: BUILD | default_intent: none | intent_source: explicit | adapter: bundle | server_model: static | sub_mode: BUNDLE | deliverable_status: bundle | slide_count: n/a | asset_license_audit: pass | style_spec: v1 | style_fidelity: n/a | beauty_gate: n/a | beauty_score: n/a | regime: QUIET | render_path: n/a | review: 18p·6d·18pb·clean | ambiguity: scope | reasoning_confidence: 0.90 | lessons_active: 4 | lessons_applied: [L-001, L-002, L-003, L-004] | goal: Build app apk ( code file github action ) | date: 2026-12-31 | confidence: 0.90 | security: { hosting_cred_seen: no | admin_pass_seen: no | oauth_token_seen: no | rotate_advised: no }
 # 00_EXEC_BRIEF
 
 BLUF
 - Đã giao code Android Capacitor, static export script và GitHub Actions builder cho GOAL `Build app apk ( code file github action )` [E1].
 - Local normal build và APK static build đều exit 0; API routes được khôi phục sau build [E1-R].
-- GitHub Actions run **52986730161** đã build và upload artifact `t-anime-apk` thành công [E1-R]; chưa cài/test trên device [E4].
+- GitHub Actions run **52987504883** đã build và upload artifact `t-anime-apk` thành công [E1-R]; chưa cài/test trên device [E4].
 
 ## Verdict và signals
 - `verdict: CI_APK_BUILT_BUNDLE` · `artifact_class: WEB` · `task_type: BUILD` · `default_intent: none` · `intent_source: explicit` [E1/E2].
@@ -30,7 +30,7 @@ Không có hosting credential, admin password hoặc OAuth token trong input/out
 | ID | Giả thuyết | Dự đoán nếu đúng | Falsifier | Trạng thái |
 | --- | --- | --- | --- | --- |
 | H1 | Capacitor static bundle là đường hợp lệ | `build:apk` tạo 10 pages + snapshot | next export reject route handler | SỐNG [E1-R] |
-| H2 | GitHub runner có thể biên dịch APK | setup JDK/SDK và Gradle thành công | runner không tải được SDK/dependency | SỐNG [E1-R: run 52986730161] |
+| H2 | GitHub runner có thể biên dịch APK | setup JDK/SDK và Gradle thành công | runner không tải được SDK/dependency | SỐNG [E1-R: run 52987504883] |
 | H3 | TWA là lựa chọn tốt hơn | có domain HTTPS + assetlinks | không có domain/SSL | CHẾT [E1] |
 | H4 | Viết WebView Kotlin thuần tiết kiệm hơn | ít dependency | tốn bảo trì và vẫn cần WebView | YẾU [E2] |
 
@@ -46,7 +46,7 @@ Không có hosting credential, admin password hoặc OAuth token trong input/out
 
 ## belief_ledger
 - Build static export: posterior 0.97 sau local build exit 0 [E1-R].
-- CI APK success: posterior 0.97 sau run 52986730161 SUCCESS + artifact metadata [E1-R].
+- CI APK success: posterior 0.97 sau run 52987504883 SUCCESS + artifact metadata [E1-R].
 - Không cần hosting deploy: posterior 0.90 từ không có adapter detect [E1].
 - TWA: posterior 0.10 do thiếu domain [E1/E2].
 
@@ -64,7 +64,7 @@ Không có hosting credential, admin password hoặc OAuth token trong input/out
 ## Self-evaluation §18
 - 8 chiều: Epistemic 4 · Accuracy 4 · Causal 4 · Decision 4 · Actionability 4 · Preservation 5 · Taste 4 · Brevity 4 [E2]; web UI taste/perf không được certify [E4].
 - Browser Evidence: OFF/not used; không gán điểm [E1].
-- Smoke: static bundle checks + CI assembleDebug/artifact có receipt; Android device runtime và admin S8–S15 n/a [E1-R-LOCAL/E1-R/E4].
+- Smoke: static bundle checks + CI assembleDebug/artifact/checksum/signing audit có receipt; Android device runtime và admin S8–S15 n/a [E1-R-LOCAL/E1-R/E4].
 - Credential audit: 0 candidate hits [E1-R-LOCAL].
 - Design Review: không tuyên bố 20/20; runtime a11y/perf GAP [E4].
 - Adapter/default intent/regression/lessons: đã ghi; ladder rungs `[2 ĐƯỜNG VÒNG, 3 GIẢ ĐỊNH]`, scope level 2 [E2].
@@ -73,7 +73,7 @@ Không có hosting credential, admin password hoặc OAuth token trong input/out
 - AAR: local build thành công, CI cần retest; lesson đã ghi ở `11_LESSONS_LEDGER` [E1-R/E4].
 
 ## Review summary
-`review: 12 lượt · D=4 · budget=12 · remaining=0 · final F 0 new defects; clean cho D-001…D-004, device/a11y GAP vẫn giữ; credential rescan 133 files/0 hits [E1-R/E2].`
+`review: 18 lượt · D=6 · budget=18 · remaining=0 · final F 0 new defects; clean cho D-001…D-006, device/a11y GAP vẫn giữ; credential rescan 133 files/0 hits [E1-R/E2].`
 
 REASONING_SUMMARY
 Câu hỏi thật: Đã giao đủ code + workflow để xây APK và có trung thực về phần chưa verify không?
@@ -95,4 +95,4 @@ LESSONS_APPLIED
 2. Nếu CI fail: ghi defect mới, sửa toolchain/dependency và tăng review budget.
 3. Nếu cần native-only: dừng wrapper assumption và lập kế hoạch native riêng sau ASK.
 
-completion_receipt: { requested: "Build app apk ( code file github action )", delivered: "Capacitor Android project + static export script + GitHub Actions APK builder + CI artifact t-anime-apk + runbook/spec", artifact_class: WEB, adapter: bundle, completion: "100%", scope_actual: "mã nguồn Android + static export + GitHub Actions + APK artifact CI; không tuyên bố device runtime", ladder_used: [1 TRỰC TIẾP, 2 ĐƯỜNG VÒNG, 3 GIẢ ĐỊNH], gaps: ["Android device install/smoke not run", "web a11y/perf unmeasured", "local artifact ZIP download blocked by sandbox"], asks: [], next_action: "tải artifact t-anime-apk từ run 52986730161 và cài trên device để smoke", render_receipt: "https://github.com/yushichivnllc/tani/actions/runs/52986730161 · artifact 18338952721 · 4457225 bytes", review_passes: 12, review_defects: 4, review_pass_budget: 12, review_status: clean }
+completion_receipt: { requested: "Build app apk ( code file github action )", delivered: "Capacitor Android project + static export script + GitHub Actions APK builder + CI artifact t-anime-apk + runbook/spec", artifact_class: WEB, adapter: bundle, completion: "100%", scope_actual: "mã nguồn Android + static export + GitHub Actions + APK artifact CI; không tuyên bố device runtime", ladder_used: [1 TRỰC TIẾP, 2 ĐƯỜNG VÒNG, 3 GIẢ ĐỊNH], gaps: ["Android device install/smoke not run", "web a11y/perf unmeasured", "local artifact ZIP download blocked by sandbox"], asks: [], next_action: "tải artifact t-anime-apk từ run 52987504883 và cài trên device để smoke", render_receipt: "https://github.com/yushichivnllc/tani/actions/runs/52987504883 · artifact 18338174144 · 4457137 bytes", review_passes: 18, review_defects: 6, review_pass_budget: 18, review_status: clean }
