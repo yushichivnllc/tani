@@ -59,15 +59,32 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Install Android platform 35 and build-tools
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Install Android platform 36 and build-tools
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Assemble debug APK
+        id: gradle_debug
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+        run: |
+          set +e
+          ./gradlew assembleDebug --no-daemon --stacktrace > "$RUNNER_TEMP/tanime-gradle-debug.log" 2>&1
+          status=$?
+          tail -n 80 "$RUNNER_TEMP/tanime-gradle-debug.log"
+          exit "$status"
+
+      - name: Report Gradle failure
+        if: ${{ always() && steps.gradle_debug.outcome == 'failure' }}
+        run: |
+          # Emit only the debug build log as annotations so a failed run remains
+          # diagnosable without printing any signing secret.
+          if [ -f "$RUNNER_TEMP/tanime-gradle-debug.log" ]; then
+            tail -n 60 "$RUNNER_TEMP/tanime-gradle-debug.log" | while IFS= read -r line; do
+              [ -z "$line" ] || echo "::error::Gradle: $line"
+            done
+          fi
 
       - name: Assemble signed release APK (when keystore secrets exist)
         if: env.HAS_SIGNING == 'true'
