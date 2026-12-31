@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "build:apk": "node scripts/generate-offline-api.mjs && TANI_BUILD_TARGET=apk next build",
+    "build:apk": "node scripts/generate-offline-api.mjs && node scripts/build-apk.mjs",
     "start": "next start",
     "lint": "eslint .",
     "clean": "next clean",

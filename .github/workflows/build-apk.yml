@@ -37,12 +37,10 @@ jobs:
 
       - name: Build static web bundle for Capacitor
         run: |
-          # API routes require a Node server; static export temporarily excludes
-          # them and restores them immediately after the export finishes.
-          mkdir -p .apk-build
-          mv app/api .apk-build/api
-          trap 'mv .apk-build/api app/api' EXIT
+          # scripts/build-apk.mjs excludes dynamic API routes and always restores
+          # them, both locally and on the runner.
           npm run build:apk
+          test -f app/api/anime-ranking/route.ts
           test -f out/index.html
           test -f out/ranking/index.html
           test -f out/api/anime-ranking
@@ -50,11 +48,11 @@ jobs:
       - name: Sync web bundle into Android project
         run: npx cap sync android
 
-      - name: Setup Java 17 (Temurin)
-        uses: actions/setup-java@v4
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
