@@ -21,7 +21,7 @@ jobs:
   build-apk:
     runs-on: ubuntu-latest
     env:
-      HAS_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      HAS_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -111,12 +111,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: t-anime-apk
-          path: apk-output/*.apk
+          path: apk-output/*
           if-no-files-found: error
           retention-days: 30
 
       - name: Write build summary
-        if: always()
+        if: success()
         run: |
           {
             echo "## T-ANIME Android APK"
