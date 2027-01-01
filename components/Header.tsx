@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Search, ArrowRight, Sparkles } from 'lucide-react';
+import { Search, ArrowRight, Sparkles, Download } from 'lucide-react';
 import { getApiItems, isApiSuccess, searchMovies, normalizeMovies, onImgError } from '@/lib/api';
 import { useAppContext } from '@/lib/store';
 import { AvatarMenu } from '@/components/AvatarMenu';
@@ -190,8 +191,17 @@ export const Header = () => {
           </div>
         </div>
 
-        {/* Actions — nút tròn trắng */}
+        {/* Actions — tải app và menu người dùng */}
         <div className="flex items-center gap-2 shrink-0">
+          <Link
+            href="/download"
+            aria-label="Tải ứng dụng Android T-ANIME"
+            title="Tải app Android"
+            className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-[var(--terminal-accent)] px-2 text-[var(--terminal-accent-contrast)] shadow-[0_8px_18px_rgba(var(--terminal-accent-rgb),0.22)] transition hover:-translate-y-0.5 hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--terminal-accent)] focus-visible:ring-offset-2 sm:px-3"
+          >
+            <Download size={17} aria-hidden="true" />
+            <span className="hidden text-xs font-black sm:inline">Tải app</span>
+          </Link>
           <AvatarMenu />
         </div>
       </div>

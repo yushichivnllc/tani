@@ -4,7 +4,7 @@ edition: BUILD-DEPLOY-AND-PRESENT-v2 | artifact_class: WEB | task_type: BUILD | 
 BLUF
 - Repo đã có đủ mã nguồn Android (Capacitor 8), cấu hình `capacitor.config.ts` và GitHub Actions `.github/workflows/build-apk.yml` để xuất APK [E1].
 - Sandbox này bị chặn `dl.google.com` nên **không biên dịch APK cục bộ**; GitHub Actions runner đã biên dịch thành công và upload artifact `t-anime-apk` ở run 52987504883 [E1-R].
-- Để có APK: đẩy nhánh này lên GitHub → mở tab **Actions → Build Android APK** → tải `t-anime-apk` (`t-anime-debug.apk`).
+- Người dùng có thể bấm **Tải app** trên header web chính để mở `/download`; trang này dùng link GitHub Release ổn định khi có sẵn và fallback tới bản CI gần nhất.
 
 
 ## 1. Cấu trúc đã giao [E1]
@@ -15,13 +15,18 @@ BLUF
 | Tài nguyên thương hiệu | `android/app/src/main/res/` | Icon launcher & splash theo palette PILO (`#171716` / `#c6f432` / `#FAFAF7`), sinh bởi `scripts/generate-android-art.py` |
 | Web tĩnh offline-API | `scripts/generate-offline-api.mjs`, `public/api/anime-ranking` | Snapshot 91 dòng cho `/ranking` khi không có server Next.js |
 | Export điều kiện | `next.config.ts` | `TANI_BUILD_TARGET=apk` → `output: 'export'`, `trailingSlash: true`, `images.unoptimized: true` |
-| CI builder | `.github/workflows/build-apk.yml` | `npm ci` → build tĩnh → `cap sync android` → JDK 21 + SDK 36 → `./gradlew assembleDebug` → upload artifact |
+| CI builder | `.github/workflows/build-apk.yml` | `npm ci` → build tĩnh → `cap sync android` → JDK 21 + SDK 36 → `./gradlew assembleDebug` → upload artifact; trên `main` còn publish `t-anime.apk` vào GitHub Release |
 
 ## 2. Chạy GitHub Action (khuyến nghị)
 1. Đẩy nhánh `arena/616b5bc2-tani` lên `origin` (đã thực hiện [E1-R]).
 2. Mở run thành công: https://github.com/yushichivnllc/tani/actions/runs/52987504883 [E1-R].
 3. Mở phần **Artifacts** → tải `t-anime-apk` (artifact id 18338174144) → giải nén `t-anime-debug.apk` [E1-R].
 4. Cài trên Android ≥ 7.0 (API 24): bật "Cài đặt từ nguồn không xác định" khi được hỏi.
+
+### Tải app từ web chính
+- Header có nút **Tải app** trỏ tới `/download`.
+- Khi workflow chạy trên `main`, nó tạo/cập nhật release `v1.0.0` với file `t-anime.apk` và `SHA256SUMS.txt`; link ổn định là `https://github.com/yushichivnllc/tani/releases/download/v1.0.0/t-anime.apk`.
+- Trước khi release đầu tiên được tạo, trang `/download` giữ fallback tới run CI `53068784691`; fallback này cần đăng nhập GitHub và artifact có thời hạn lưu trữ.
 
 ## 3. Chạy cục bộ (máy có JDK 21 + Android SDK 36)
 ```bash
@@ -34,7 +39,7 @@ cd android && ./gradlew assembleDebug
 Lưu ý: `app/api/*` là dynamic route của Next.js server; `scripts/build-apk.mjs` tự tạm chuyển ra ngoài `app/` và khôi phục ngay sau build, kể cả khi build lỗi [E1-R].
 
 ## 4. Ký bản Release (tuỳ chọn, không lưu secret trong file)
-Tạo 4 repository secrets: `ANDROID_KEYSTORE_BASE64` (keystore .jks mã hoá base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Khi có đủ, workflow tự chạy thêm `assembleRelease` và đính `t-anime-release.apk`. Không bao giờ commit `.jks` hay mật khẩu (I47).
+Tạo 4 repository secrets: `ANDROID_KEYSTORE_BASE64` (keystore .jks mã hoá base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Khi có đủ, workflow tự chạy thêm `assembleRelease`, đính `t-anime-release.apk` và dùng bản ký này làm `t-anime.apk` cho link công khai. Không bao giờ commit `.jks` hay mật khẩu (I47).
 
 ## 5. Giới hạn đã biết (trung thực)
 - [E1-R] Sandbox chặn `dl.google.com` và không có JDK/Android SDK nên không biên dịch cục bộ; CI run 52987504883 đã thành công và artifact đã được upload. Tải ZIP local bị chặn bởi mạng sandbox, nên chưa cài/test APK trên device [E4].
