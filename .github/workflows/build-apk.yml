@@ -11,7 +11,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  # The main-branch build publishes the APK as a GitHub Release asset.
+  contents: write
 
 concurrency:
   group: apk-${{ github.ref }}
@@ -103,9 +104,31 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk apk-output/t-anime-debug.apk
           if [ "${{ env.HAS_SIGNING }}" = "true" ] && [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
             cp android/app/build/outputs/apk/release/app-release.apk apk-output/t-anime-release.apk
+            cp android/app/build/outputs/apk/release/app-release.apk apk-output/t-anime.apk
+          else
+            # Keep a stable public filename; use the debug build until signing
+            # secrets are configured.
+            cp apk-output/t-anime-debug.apk apk-output/t-anime.apk
           fi
           ls -lh apk-output/
-          sha256sum apk-output/*.apk | tee apk-output/SHA256SUMS.txt
+          (cd apk-output && sha256sum *.apk) > apk-output/SHA256SUMS.txt
+          cat apk-output/SHA256SUMS.txt
+
+      - name: Publish APK to GitHub Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v1.0.0"
+          assets=(apk-output/*.apk apk-output/SHA256SUMS.txt)
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "${assets[@]}" --clobber
+          else
+            gh release create "$tag" "${assets[@]}" \
+              --title "T-ANIME Android v1.0.0" \
+              --notes "T-ANIME Android APK 1.0.0. Install on Android 7.0+ (API 24). The stable download is t-anime.apk; signing is used when repository secrets are configured."
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
