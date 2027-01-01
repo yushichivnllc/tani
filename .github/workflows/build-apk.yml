@@ -1,0 +1,128 @@
+name: Build Android APK
+
+# Builds the T-ANIME Capacitor Android shell from the Next.js static export.
+# Output: downloadable APK artifact (debug; optional signed release via secrets).
+on:
+  push:
+    branches: ['**']
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    env:
+      HAS_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build static web bundle for Capacitor
+        run: |
+          # scripts/build-apk.mjs excludes dynamic API routes and always restores
+          # them, both locally and on the runner.
+          npm run build:apk
+          test -f app/api/anime-ranking/route.ts
+          test -f out/index.html
+          test -f out/ranking/index.html
+          test -f out/api/anime-ranking
+
+      - name: Sync web bundle into Android project
+        run: npx cap sync android
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+
+      - name: Install Android platform 36 and build-tools
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Assemble debug APK
+        id: gradle_debug
+        working-directory: android
+        run: |
+          set +e
+          ./gradlew assembleDebug --no-daemon --stacktrace > "$RUNNER_TEMP/tanime-gradle-debug.log" 2>&1
+          status=$?
+          tail -n 80 "$RUNNER_TEMP/tanime-gradle-debug.log"
+          exit "$status"
+
+      - name: Report Gradle failure
+        if: ${{ always() && steps.gradle_debug.outcome == 'failure' }}
+        run: |
+          # Emit only the debug build log as annotations so a failed run remains
+          # diagnosable without printing any signing secret.
+          if [ -f "$RUNNER_TEMP/tanime-gradle-debug.log" ]; then
+            tail -n 60 "$RUNNER_TEMP/tanime-gradle-debug.log" | while IFS= read -r line; do
+              [ -z "$line" ] || echo "::error::Gradle: $line"
+            done
+          fi
+
+      - name: Assemble signed release APK (when keystore secrets exist)
+        if: env.HAS_SIGNING == 'true'
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/tanime-release.jks"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/tanime-release.jks" >> "$GITHUB_ENV"
+          cd android && ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Collect and fingerprint APKs
+        run: |
+          mkdir -p apk-output
+          cp android/app/build/outputs/apk/debug/app-debug.apk apk-output/t-anime-debug.apk
+          if [ "${{ env.HAS_SIGNING }}" = "true" ] && [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk apk-output/t-anime-release.apk
+          fi
+          ls -lh apk-output/
+          sha256sum apk-output/*.apk | tee apk-output/SHA256SUMS.txt
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: t-anime-apk
+          path: apk-output/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Write build summary
+        if: success()
+        run: |
+          {
+            echo "## T-ANIME Android APK"
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- Branch: \`${GITHUB_REF_NAME}\`"
+            echo "- Debug APK: \`t-anime-debug.apk\`"
+            if [ "${{ env.HAS_SIGNING }}" = "true" ]; then echo "- Signed release APK: \`t-anime-release.apk\`"; fi
+            echo "- Download from the **Artifacts** section of this run (retained 30 days)."
+          } >> "$GITHUB_STEP_SUMMARY"

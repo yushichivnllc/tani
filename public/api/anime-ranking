@@ -1,0 +1,827 @@
+{
+  "entries": [
+    {
+      "number": 1,
+      "title": "#Zombie Sagashitemasu",
+      "url": "https://anime-stats.net/anime/show/%23Zombie%20Sagashitemasu",
+      "mal": "6.59",
+      "al": "5.8",
+      "kitsu": "6.34",
+      "image": null
+    },
+    {
+      "number": 2,
+      "title": "Ao Ashi Season 2",
+      "url": "https://anime-stats.net/anime/show/Ao%20Ashi%20Season%202",
+      "mal": "8.36",
+      "al": "8.2",
+      "kitsu": "8.29",
+      "image": null
+    },
+    {
+      "number": 3,
+      "title": "Ao no Hako Season 2",
+      "url": "https://anime-stats.net/anime/show/Ao%20no%20Hako%20Season%202",
+      "mal": "8.34",
+      "al": "8.3",
+      "kitsu": "8.6",
+      "image": null
+    },
+    {
+      "number": 4,
+      "title": "Aoki Denshou Welsh & Shedar",
+      "url": "https://anime-stats.net/anime/show/Aoki%20Denshou%20Welsh%20%26%20Shedar",
+      "mal": "6.26",
+      "al": "5.9",
+      "kitsu": "5.36",
+      "image": null
+    },
+    {
+      "number": 5,
+      "title": "Bai Ri Cheng Wang",
+      "url": "https://anime-stats.net/anime/show/Bai%20Ri%20Cheng%20Wang",
+      "mal": "6.99",
+      "al": "6.8",
+      "kitsu": null,
+      "image": null
+    },
+    {
+      "number": 6,
+      "title": "Battle Spirits [Re]: Zekkai no Kuu",
+      "url": "https://anime-stats.net/anime/show/Battle%20Spirits%20%5BRe%5D%3A%20Zekkai%20no%20Kuu",
+      "mal": "5.46",
+      "al": "5.1",
+      "kitsu": "5.9",
+      "image": null
+    },
+    {
+      "number": 7,
+      "title": "Beyblade X",
+      "url": "https://anime-stats.net/anime/show/Beyblade%20X",
+      "mal": "6.92",
+      "al": "6.5",
+      "kitsu": "6.64",
+      "image": null
+    },
+    {
+      "number": 8,
+      "title": "Black Clover 2nd Season",
+      "url": "https://anime-stats.net/anime/show/Black%20Clover%202nd%20Season",
+      "mal": "8.9",
+      "al": "8.8",
+      "kitsu": "8.68",
+      "image": null
+    },
+    {
+      "number": 9,
+      "title": "Bonobono (2016)",
+      "url": "https://anime-stats.net/anime/show/Bonobono%20(2016)",
+      "mal": "6.47",
+      "al": "5.9",
+      "kitsu": "6.36",
+      "image": null
+    },
+    {
+      "number": 10,
+      "title": "Chitose-kun wa Ramune Bin no Naka Part 2",
+      "url": "https://anime-stats.net/anime/show/Chitose-kun%20wa%20Ramune%20Bin%20no%20Naka%20Part%202",
+      "mal": "7.63",
+      "al": "7.8",
+      "kitsu": "7.42",
+      "image": null
+    },
+    {
+      "number": 11,
+      "title": "Choujun! Choujou-senpai",
+      "url": "https://anime-stats.net/anime/show/Choujun!%20Choujou-senpai",
+      "mal": "6.74",
+      "al": "6.5",
+      "kitsu": "6.36",
+      "image": null
+    },
+    {
+      "number": 12,
+      "title": "Cyberpunk: Edgerunners 2",
+      "url": "https://anime-stats.net/anime/show/Cyberpunk%3A%20Edgerunners%202",
+      "mal": "8.1",
+      "al": "8.2",
+      "kitsu": "8.12",
+      "image": null
+    },
+    {
+      "number": 13,
+      "title": "Dark Machine: The Animation",
+      "url": "https://anime-stats.net/anime/show/Dark%20Machine%3A%20The%20Animation",
+      "mal": "5.37",
+      "al": "5.2",
+      "kitsu": "4.25",
+      "image": null
+    },
+    {
+      "number": 14,
+      "title": "Dark Summoner to Dekiteiru",
+      "url": "https://anime-stats.net/anime/show/Dark%20Summoner%20to%20Dekiteiru",
+      "mal": "6.91",
+      "al": "6.6",
+      "kitsu": "6.93",
+      "image": null
+    },
+    {
+      "number": 15,
+      "title": "Demons' Crest",
+      "url": "https://anime-stats.net/anime/show/Demons'%20Crest",
+      "mal": "6.2",
+      "al": "5.2",
+      "kitsu": "6.25",
+      "image": null
+    },
+    {
+      "number": 16,
+      "title": "Diamond no Ace: Act II Second Season Part 2",
+      "url": "https://anime-stats.net/anime/show/Diamond%20no%20Ace%3A%20Act%20II%20Second%20Season%20Part%202",
+      "mal": "8.09",
+      "al": "8.3",
+      "kitsu": "8.33",
+      "image": null
+    },
+    {
+      "number": 17,
+      "title": "Doumo, Suki na Hito ni Horegusuri wo Irai sareta Majo desu.",
+      "url": "https://anime-stats.net/anime/show/Doumo%2C%20Suki%20na%20Hito%20ni%20Horegusuri%20wo%20Irai%20sareta%20Majo%20desu.",
+      "mal": "7.79",
+      "al": "7.6",
+      "kitsu": "7.7",
+      "image": null
+    },
+    {
+      "number": 18,
+      "title": "Dragon Ball Super: Beerus",
+      "url": "https://anime-stats.net/anime/show/Dragon%20Ball%20Super%3A%20Beerus",
+      "mal": "8.14",
+      "al": "8",
+      "kitsu": "8.07",
+      "image": null
+    },
+    {
+      "number": 19,
+      "title": "FX Senshi Kurumi-chan",
+      "url": "https://anime-stats.net/anime/show/FX%20Senshi%20Kurumi-chan",
+      "mal": "6.97",
+      "al": "6.7",
+      "kitsu": null,
+      "image": null
+    },
+    {
+      "number": 20,
+      "title": "Funbarus",
+      "url": "https://anime-stats.net/anime/show/Funbarus",
+      "mal": "4.93",
+      "al": null,
+      "kitsu": null,
+      "image": null
+    },
+    {
+      "number": 21,
+      "title": "Gensou Suikoden",
+      "url": "https://anime-stats.net/anime/show/Gensou%20Suikoden",
+      "mal": "6.27",
+      "al": "5.7",
+      "kitsu": "5.94",
+      "image": null
+    },
+    {
+      "number": 22,
+      "title": "Hotaru no Yomeiri",
+      "url": "https://anime-stats.net/anime/show/Hotaru%20no%20Yomeiri",
+      "mal": "7.78",
+      "al": "7.7",
+      "kitsu": "8.09",
+      "image": null
+    },
+    {
+      "number": 23,
+      "title": "Hotel Inhumans 2nd Season",
+      "url": "https://anime-stats.net/anime/show/Hotel%20Inhumans%202nd%20Season",
+      "mal": "6.91",
+      "al": "6.1",
+      "kitsu": "7",
+      "image": null
+    },
+    {
+      "number": 24,
+      "title": "Hua Xianzi: Mofa Xiang Dui Lun",
+      "url": "https://anime-stats.net/anime/show/Hua%20Xianzi%3A%20Mofa%20Xiang%20Dui%20Lun",
+      "mal": "6.41",
+      "al": "6.1",
+      "kitsu": "5.5",
+      "image": null
+    },
+    {
+      "number": 25,
+      "title": "Hyouken no Majutsushi ga Sekai wo Suberu II",
+      "url": "https://anime-stats.net/anime/show/Hyouken%20no%20Majutsushi%20ga%20Sekai%20wo%20Suberu%20II",
+      "mal": "6.35",
+      "al": "6.5",
+      "kitsu": "7.07",
+      "image": null
+    },
+    {
+      "number": 26,
+      "title": "Juuou Mujin Dandivine",
+      "url": "https://anime-stats.net/anime/show/Juuou%20Mujin%20Dandivine",
+      "mal": "5.15",
+      "al": "4.9",
+      "kitsu": "6.25",
+      "image": null
+    },
+    {
+      "number": 27,
+      "title": "Kanata kara",
+      "url": "https://anime-stats.net/anime/show/Kanata%20kara",
+      "mal": "6.45",
+      "al": "7",
+      "kitsu": "6.34",
+      "image": null
+    },
+    {
+      "number": 28,
+      "title": "Kanojo no Tomodachi",
+      "url": "https://anime-stats.net/anime/show/Kanojo%20no%20Tomodachi",
+      "mal": "5.46",
+      "al": "4.8",
+      "kitsu": "5.44",
+      "image": null
+    },
+    {
+      "number": 29,
+      "title": "Kashita Maryoku wa \"Revo Barai\" de Kyousei Choushuu",
+      "url": "https://anime-stats.net/anime/show/Kashita%20Maryoku%20wa%20%26quot%3BRevo%20Barai%26quot%3B%20de%20Kyousei%20Choushuu",
+      "mal": "6.19",
+      "al": "6.2",
+      "kitsu": "5.95",
+      "image": null
+    },
+    {
+      "number": 30,
+      "title": "Keroro Gunsou☆",
+      "url": "https://anime-stats.net/anime/show/Keroro%20Gunsou%E2%98%86",
+      "mal": "6.61",
+      "al": "6",
+      "kitsu": "6.72",
+      "image": null
+    },
+    {
+      "number": 31,
+      "title": "Kikansha no Mahou wa Tokubetsu desu 2nd Season",
+      "url": "https://anime-stats.net/anime/show/Kikansha%20no%20Mahou%20wa%20Tokubetsu%20desu%202nd%20Season",
+      "mal": "6.98",
+      "al": "6.9",
+      "kitsu": "7.31",
+      "image": null
+    },
+    {
+      "number": 32,
+      "title": "Kizu darake Seijo yori Houfuku wo Komete Season 2",
+      "url": "https://anime-stats.net/anime/show/Kizu%20darake%20Seijo%20yori%20Houfuku%20wo%20Komete%20Season%202",
+      "mal": "6.74",
+      "al": "6.2",
+      "kitsu": "6",
+      "image": null
+    },
+    {
+      "number": 33,
+      "title": "Koori no Jouheki 2nd Season",
+      "url": "https://anime-stats.net/anime/show/Koori%20no%20Jouheki%202nd%20Season",
+      "mal": "8.47",
+      "al": "8.4",
+      "kitsu": "8.49",
+      "image": null
+    },
+    {
+      "number": 34,
+      "title": "Koupen-chan",
+      "url": "https://anime-stats.net/anime/show/Koupen-chan",
+      "mal": "7.77",
+      "al": "7",
+      "kitsu": null,
+      "image": null
+    },
+    {
+      "number": 35,
+      "title": "Kusuriya no Hitorigoto 3rd Season",
+      "url": "https://anime-stats.net/anime/show/Kusuriya%20no%20Hitorigoto%203rd%20Season",
+      "mal": "8.59",
+      "al": "8.5",
+      "kitsu": "8.68",
+      "image": null
+    },
+    {
+      "number": 36,
+      "title": "Kyoufu Collector",
+      "url": "https://anime-stats.net/anime/show/Kyoufu%20Collector",
+      "mal": "5.42",
+      "al": "5.1",
+      "kitsu": "4.82",
+      "image": null
+    },
+    {
+      "number": 37,
+      "title": "Kyouran Reijou Nia Liston: Byoujaku Reijou ni Tensei shita Kamigoroshi no Bujin no Karei Naru Musouroku",
+      "url": "https://anime-stats.net/anime/show/Kyouran%20Reijou%20Nia%20Liston%3A%20Byoujaku%20Reijou%20ni%20Tensei%20shita%20Kamigoroshi%20no%20Bujin%20no%20Karei%20Naru%20Musouroku",
+      "mal": "7.37",
+      "al": "7.4",
+      "kitsu": "7.44",
+      "image": null
+    },
+    {
+      "number": 38,
+      "title": "Magic Knight Rayearth (2026)",
+      "url": "https://anime-stats.net/anime/show/Magic%20Knight%20Rayearth%20(2026)",
+      "mal": "7.15",
+      "al": "6.9",
+      "kitsu": "7.31",
+      "image": null
+    },
+    {
+      "number": 39,
+      "title": "Magical★Explorer",
+      "url": "https://anime-stats.net/anime/show/Magical%E2%98%85Explorer",
+      "mal": "6.81",
+      "al": "6.9",
+      "kitsu": "7.28",
+      "image": null
+    },
+    {
+      "number": 40,
+      "title": "Mahou Shoujo Ikusei Keikaku: Restart",
+      "url": "https://anime-stats.net/anime/show/Mahou%20Shoujo%20Ikusei%20Keikaku%3A%20Restart",
+      "mal": "6.69",
+      "al": "6.2",
+      "kitsu": "6.93",
+      "image": null
+    },
+    {
+      "number": 41,
+      "title": "Mahou no Shimai Lulutto Lilly Part 2",
+      "url": "https://anime-stats.net/anime/show/Mahou%20no%20Shimai%20Lulutto%20Lilly%20Part%202",
+      "mal": "7.07",
+      "al": "6.4",
+      "kitsu": "7",
+      "image": null
+    },
+    {
+      "number": 42,
+      "title": "Marronnier Oukoku no Shichinin no Kishi",
+      "url": "https://anime-stats.net/anime/show/Marronnier%20Oukoku%20no%20Shichinin%20no%20Kishi",
+      "mal": "6.55",
+      "al": "7.1",
+      "kitsu": "6.33",
+      "image": null
+    },
+    {
+      "number": 43,
+      "title": "Mazenchu",
+      "url": "https://anime-stats.net/anime/show/Mazenchu",
+      "mal": "5.47",
+      "al": "3.33",
+      "kitsu": null,
+      "image": null
+    },
+    {
+      "number": 44,
+      "title": "Mezametara Saikyou Soubi to Uchuusenmochi Datta node, Ikkodate Mezashite Youhei toshite Jiyuu ni Ikitai",
+      "url": "https://anime-stats.net/anime/show/Mezametara%20Saikyou%20Soubi%20to%20Uchuusenmochi%20Datta%20node%2C%20Ikkodate%20Mezashite%20Youhei%20toshite%20Jiyuu%20ni%20Ikitai",
+      "mal": "6.81",
+      "al": "6.8",
+      "kitsu": "6.52",
+      "image": null
+    },
+    {
+      "number": 45,
+      "title": "Nezumi-kun no Chokki (TV) 2nd Season",
+      "url": "https://anime-stats.net/anime/show/Nezumi-kun%20no%20Chokki%20(TV)%202nd%20Season",
+      "mal": "7.01",
+      "al": "2.75",
+      "kitsu": null,
+      "image": null
+    },
+    {
+      "number": 46,
+      "title": "Ninjala (TV)",
+      "url": "https://anime-stats.net/anime/show/Ninjala%20(TV)",
+      "mal": "5.53",
+      "al": "4.8",
+      "kitsu": "5.3",
+      "image": null
+    },
+    {
+      "number": 47,
+      "title": "Odekake Kozame 2nd Season",
+      "url": "https://anime-stats.net/anime/show/Odekake%20Kozame%202nd%20Season",
+      "mal": "7.41",
+      "al": "7.61",
+      "kitsu": "5.5",
+      "image": null
+    },
+    {
+      "number": 48,
+      "title": "Ojisan wa Kawaii Mono ga Osuki.",
+      "url": "https://anime-stats.net/anime/show/Ojisan%20wa%20Kawaii%20Mono%20ga%20Osuki.",
+      "mal": "6.6",
+      "al": "6.3",
+      "kitsu": "6.36",
+      "image": null
+    },
+    {
+      "number": 49,
+      "title": "Onegai AiPri",
+      "url": "https://anime-stats.net/anime/show/Onegai%20AiPri",
+      "mal": "6.22",
+      "al": "5.8",
+      "kitsu": null,
+      "image": null
+    },
+    {
+      "number": 50,
+      "title": "Origami Ninja Koyankinte",
+      "url": "https://anime-stats.net/anime/show/Origami%20Ninja%20Koyankinte",
+      "mal": "5.45",
+      "al": "3.89",
+      "kitsu": "4",
+      "image": null
+    },
+    {
+      "number": 51,
+      "title": "Oshiri Tantei 10th Season",
+      "url": "https://anime-stats.net/anime/show/Oshiri%20Tantei%2010th%20Season",
+      "mal": "6.75",
+      "al": "3.33",
+      "kitsu": null,
+      "image": null
+    },
+    {
+      "number": 52,
+      "title": "Pan Dorobou",
+      "url": "https://anime-stats.net/anime/show/Pan%20Dorobou",
+      "mal": "6.59",
+      "al": "5.2",
+      "kitsu": "5.5",
+      "image": null
+    },
+    {
+      "number": 53,
+      "title": "Pan no Akachan (TV)",
+      "url": "https://anime-stats.net/anime/show/Pan%20no%20Akachan%20(TV)",
+      "mal": "6.29",
+      "al": "5.63",
+      "kitsu": null,
+      "image": null
+    },
+    {
+      "number": 54,
+      "title": "Pokemon (Shinsaku Anime)",
+      "url": "https://anime-stats.net/anime/show/Pokemon%20(Shinsaku%20Anime)",
+      "mal": "7.4",
+      "al": "7.3",
+      "kitsu": "7.55",
+      "image": null
+    },
+    {
+      "number": 55,
+      "title": "Psyren",
+      "url": "https://anime-stats.net/anime/show/Psyren",
+      "mal": "6.71",
+      "al": "6.9",
+      "kitsu": "6.38",
+      "image": null
+    },
+    {
+      "number": 56,
+      "title": "Punirunes: Puni 4",
+      "url": "https://anime-stats.net/anime/show/Punirunes%3A%20Puni%204",
+      "mal": "5.37",
+      "al": "5.8",
+      "kitsu": null,
+      "image": null
+    },
+    {
+      "number": 57,
+      "title": "Ranma ½ (2024) 3rd Season",
+      "url": "https://anime-stats.net/anime/show/Ranma%20%C2%BD%20(2024)%203rd%20Season",
+      "mal": "7.91",
+      "al": "7.9",
+      "kitsu": "7.9",
+      "image": null
+    },
+    {
+      "number": 58,
+      "title": "Rilakkuma",
+      "url": "https://anime-stats.net/anime/show/Rilakkuma",
+      "mal": "6.69",
+      "al": "6.5",
+      "kitsu": "7.35",
+      "image": null
+    },
+    {
+      "number": 59,
+      "title": "Romelia Senki",
+      "url": "https://anime-stats.net/anime/show/Romelia%20Senki",
+      "mal": "7.43",
+      "al": "7.4",
+      "kitsu": "7.44",
+      "image": null
+    },
+    {
+      "number": 60,
+      "title": "Sasaki to Pii-chan Season 2",
+      "url": "https://anime-stats.net/anime/show/Sasaki%20to%20Pii-chan%20Season%202",
+      "mal": "7.19",
+      "al": "7",
+      "kitsu": "7.51",
+      "image": null
+    },
+    {
+      "number": 61,
+      "title": "Seitokai ni mo Ana wa Aru!",
+      "url": "https://anime-stats.net/anime/show/Seitokai%20ni%20mo%20Ana%20wa%20Aru!",
+      "mal": "7.85",
+      "al": "7.5",
+      "kitsu": "8.04",
+      "image": null
+    },
+    {
+      "number": 62,
+      "title": "Sekai Saikyou no Majo, Hajimemashita",
+      "url": "https://anime-stats.net/anime/show/Sekai%20Saikyou%20no%20Majo%2C%20Hajimemashita",
+      "mal": "7.09",
+      "al": "7.1",
+      "kitsu": "7.25",
+      "image": null
+    },
+    {
+      "number": 63,
+      "title": "Shin Tennis no Oujisama: U-17 World Cup Kesshou Member Ketteisen",
+      "url": "https://anime-stats.net/anime/show/Shin%20Tennis%20no%20Oujisama%3A%20U-17%20World%20Cup%20Kesshou%20Member%20Ketteisen",
+      "mal": "6.82",
+      "al": "5.8",
+      "kitsu": "6.75",
+      "image": null
+    },
+    {
+      "number": 64,
+      "title": "Shinja Zero no Megami-sama to Hajimeru Isekai Kouryaku",
+      "url": "https://anime-stats.net/anime/show/Shinja%20Zero%20no%20Megami-sama%20to%20Hajimeru%20Isekai%20Kouryaku",
+      "mal": "6.54",
+      "al": "6.5",
+      "kitsu": "6.47",
+      "image": null
+    },
+    {
+      "number": 65,
+      "title": "Shiotaiou no Satou-san ga Ore ni dake Amai",
+      "url": "https://anime-stats.net/anime/show/Shiotaiou%20no%20Satou-san%20ga%20Ore%20ni%20dake%20Amai",
+      "mal": "6.5",
+      "al": "6.5",
+      "kitsu": "6.25",
+      "image": null
+    },
+    {
+      "number": 66,
+      "title": "Shirotan",
+      "url": "https://anime-stats.net/anime/show/Shirotan",
+      "mal": "7.02",
+      "al": "5.89",
+      "kitsu": null,
+      "image": null
+    },
+    {
+      "number": 67,
+      "title": "Shou 3 Ashibe QQ Goma-chan",
+      "url": "https://anime-stats.net/anime/show/Shou%203%20Ashibe%20QQ%20Goma-chan",
+      "mal": "5.27",
+      "al": "4.8",
+      "kitsu": null,
+      "image": null
+    },
+    {
+      "number": 68,
+      "title": "Shuiro no Kamen",
+      "url": "https://anime-stats.net/anime/show/Shuiro%20no%20Kamen",
+      "mal": "6.85",
+      "al": "6.7",
+      "kitsu": "6.64",
+      "image": null
+    },
+    {
+      "number": 69,
+      "title": "Sora wa Akai Kawa no Hotori",
+      "url": "https://anime-stats.net/anime/show/Sora%20wa%20Akai%20Kawa%20no%20Hotori",
+      "mal": "5.67",
+      "al": "6.1",
+      "kitsu": "5.32",
+      "image": null
+    },
+    {
+      "number": 70,
+      "title": "Tank Chair",
+      "url": "https://anime-stats.net/anime/show/Tank%20Chair",
+      "mal": "6.26",
+      "al": "6.1",
+      "kitsu": "6.4",
+      "image": null
+    },
+    {
+      "number": 71,
+      "title": "Tantei wa Mou, Shindeiru. Season 2",
+      "url": "https://anime-stats.net/anime/show/Tantei%20wa%20Mou%2C%20Shindeiru.%20Season%202",
+      "mal": "6.84",
+      "al": "6.9",
+      "kitsu": "7.29",
+      "image": null
+    },
+    {
+      "number": 72,
+      "title": "Tanuki to Kitsune (TV)",
+      "url": "https://anime-stats.net/anime/show/Tanuki%20to%20Kitsune%20(TV)",
+      "mal": "6.15",
+      "al": null,
+      "kitsu": null,
+      "image": null
+    },
+    {
+      "number": 73,
+      "title": "Tempal: Item no Chikara",
+      "url": "https://anime-stats.net/anime/show/Tempal%3A%20Item%20no%20Chikara",
+      "mal": "7.76",
+      "al": "7.9",
+      "kitsu": "7.94",
+      "image": null
+    },
+    {
+      "number": 74,
+      "title": "Tensei Goblin dakedo Shitsumon Aru?",
+      "url": "https://anime-stats.net/anime/show/Tensei%20Goblin%20dakedo%20Shitsumon%20Aru%3F",
+      "mal": "6.52",
+      "al": "6.4",
+      "kitsu": "6.63",
+      "image": null
+    },
+    {
+      "number": 75,
+      "title": "Tensei Kizoku, Kantei Skill de Nariagaru 3rd Season",
+      "url": "https://anime-stats.net/anime/show/Tensei%20Kizoku%2C%20Kantei%20Skill%20de%20Nariagaru%203rd%20Season",
+      "mal": "7.35",
+      "al": "6.8",
+      "kitsu": "7.39",
+      "image": null
+    },
+    {
+      "number": 76,
+      "title": "Tensei shita Daiseijo wa, Seijo de Aru Koto wo Hitakakusu",
+      "url": "https://anime-stats.net/anime/show/Tensei%20shita%20Daiseijo%20wa%2C%20Seijo%20de%20Aru%20Koto%20wo%20Hitakakusu",
+      "mal": "7.03",
+      "al": "6.9",
+      "kitsu": "6.69",
+      "image": null
+    },
+    {
+      "number": 77,
+      "title": "Tensei shitara Ken deshita II",
+      "url": "https://anime-stats.net/anime/show/Tensei%20shitara%20Ken%20deshita%20II",
+      "mal": "7.5",
+      "al": "7.5",
+      "kitsu": "7.69",
+      "image": null
+    },
+    {
+      "number": 78,
+      "title": "Tetsuryou! Meet with Tetsudou Musume",
+      "url": "https://anime-stats.net/anime/show/Tetsuryou!%20Meet%20with%20Tetsudou%20Musume",
+      "mal": "6.51",
+      "al": "6",
+      "kitsu": "6.3",
+      "image": null
+    },
+    {
+      "number": 79,
+      "title": "Toaru Anbu no Item",
+      "url": "https://anime-stats.net/anime/show/Toaru%20Anbu%20no%20Item",
+      "mal": "7.4",
+      "al": "6.6",
+      "kitsu": "7.11",
+      "image": null
+    },
+    {
+      "number": 80,
+      "title": "Tokyo Revengers: Santen Sensou-hen",
+      "url": "https://anime-stats.net/anime/show/Tokyo%20Revengers%3A%20Santen%20Sensou-hen",
+      "mal": "7.85",
+      "al": "7.8",
+      "kitsu": "8.14",
+      "image": null
+    },
+    {
+      "number": 81,
+      "title": "Tougen Anki: Nikko Kegon no Taki-hen",
+      "url": "https://anime-stats.net/anime/show/Tougen%20Anki%3A%20Nikko%20Kegon%20no%20Taki-hen",
+      "mal": "7.3",
+      "al": "7.3",
+      "kitsu": "7.13",
+      "image": null
+    },
+    {
+      "number": 82,
+      "title": "Tsuihou sareta Cheat Fuyo Majutsushi wa Kimama na Second Life wo Ouka suru. Ore wa Buki dake ja Naku, Arayuru Mono ni \"Kyouka Point\" wo Fuyo Dekiru shi, Ore no Ishi de Itsudemo Kouka wo Kaijo Dekiru kedo, Nokotta Hitotachi Daijoubu?",
+      "url": "https://anime-stats.net/anime/show/Tsuihou%20sareta%20Cheat%20Fuyo%20Majutsushi%20wa%20Kimama%20na%20Second%20Life%20wo%20Ouka%20suru.%20Ore%20wa%20Buki%20dake%20ja%20Naku%2C%20Arayuru%20Mono%20ni%20%22Kyouka%20Point%22%20wo%20Fuyo%20Dekiru%20shi%2C%20Ore%20no%20Ishi%20de%20Itsudemo%20Kouka%20wo%20Kaijo%20Dekiru%20kedo%2C%20Nokotta%20Hitotachi%20Daijoubu%3F",
+      "mal": "7.33",
+      "al": "7.3",
+      "kitsu": "7.5",
+      "image": null
+    },
+    {
+      "number": 83,
+      "title": "Tsuihou sareta Tensei Juukishi wa Game Chishiki de Musou suru",
+      "url": "https://anime-stats.net/anime/show/Tsuihou%20sareta%20Tensei%20Juukishi%20wa%20Game%20Chishiki%20de%20Musou%20suru",
+      "mal": "6.82",
+      "al": "6.8",
+      "kitsu": "6.67",
+      "image": null
+    },
+    {
+      "number": 84,
+      "title": "Uchi no Otouto-domo ga Sumimasen",
+      "url": "https://anime-stats.net/anime/show/Uchi%20no%20Otouto-domo%20ga%20Sumimasen",
+      "mal": "7.13",
+      "al": "7",
+      "kitsu": "7.21",
+      "image": null
+    },
+    {
+      "number": 85,
+      "title": "Umayuru: Full Gate!",
+      "url": "https://anime-stats.net/anime/show/Umayuru%3A%20Full%20Gate!",
+      "mal": "7.44",
+      "al": "7.1",
+      "kitsu": "7",
+      "image": null
+    },
+    {
+      "number": 86,
+      "title": "Vertex Force",
+      "url": "https://anime-stats.net/anime/show/Vertex%20Force",
+      "mal": "5.53",
+      "al": "5.4",
+      "kitsu": "5.78",
+      "image": null
+    },
+    {
+      "number": 87,
+      "title": "Yasei no Last Boss ga Arawareta! 2nd Season",
+      "url": "https://anime-stats.net/anime/show/Yasei%20no%20Last%20Boss%20ga%20Arawareta!%202nd%20Season",
+      "mal": "7.64",
+      "al": "7.6",
+      "kitsu": "7.65",
+      "image": null
+    },
+    {
+      "number": 88,
+      "title": "Yowaki Max Reijou nanoni, Ratsuwan Konyakusha-sama no Kake ni Notte Shimatta",
+      "url": "https://anime-stats.net/anime/show/Yowaki%20Max%20Reijou%20nanoni%2C%20Ratsuwan%20Konyakusha-sama%20no%20Kake%20ni%20Notte%20Shimatta",
+      "mal": "6.82",
+      "al": "6.7",
+      "kitsu": "6.14",
+      "image": null
+    },
+    {
+      "number": 89,
+      "title": "Yozakura-san Chi no Daisakusen 2nd Season Part 2",
+      "url": "https://anime-stats.net/anime/show/Yozakura-san%20Chi%20no%20Daisakusen%202nd%20Season%20Part%202",
+      "mal": "7.56",
+      "al": "7.4",
+      "kitsu": "8",
+      "image": null
+    },
+    {
+      "number": 90,
+      "title": "Yuruyuru Zukan",
+      "url": "https://anime-stats.net/anime/show/Yuruyuru%20Zukan",
+      "mal": "5.79",
+      "al": "4.9",
+      "kitsu": null,
+      "image": null
+    },
+    {
+      "number": 91,
+      "title": "Yuusanchi! from Yuu-hachi",
+      "url": "https://anime-stats.net/anime/show/Yuusanchi!%20from%20Yuu-hachi",
+      "mal": "6.73",
+      "al": "5.39",
+      "kitsu": "7",
+      "image": null
+    }
+  ],
+  "updatedAt": "1970-01-01T00:00:00.000Z",
+  "source": "https://anime-stats.net/anime/current-anime/boards",
+  "freshness": "snapshot",
+  "snapshotSeason": "Thu 2026"
+}

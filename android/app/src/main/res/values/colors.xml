@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pilo_ink">#171716</color>
+    <color name="pilo_lime">#C6F432</color>
+    <color name="pilo_paper">#FAFAF7</color>
+    <color name="colorPrimary">@color/pilo_paper</color>
+    <color name="colorPrimaryDark">@color/pilo_paper</color>
+    <color name="colorAccent">@color/pilo_lime</color>
+</resources>
