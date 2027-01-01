@@ -1,0 +1,10 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aar
+*.ap_
+*.aab
+*.class
+.DS_Store

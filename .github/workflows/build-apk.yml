@@ -8,6 +8,11 @@ on:
     paths-ignore:
       - 'docs/**'
       - '**.md'
+      # Native APK has its own Gradle-only workflow and release/artifact namespace.
+      - 'native-android/**'
+      - '.github/workflows/build-native-apk.yml'
+      # Workflow-only edits can be run manually with workflow_dispatch.
+      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
 permissions:

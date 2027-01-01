@@ -61,3 +61,7 @@ lib/api.ts           # KKPhim API client + chuẩn hoá dữ liệu phim
 lib/hlsAdBlock.ts    # Anti-Ads cho file m3u8 (hls.js loader + playlist sanitizer)
 lib/store.tsx        # global state (theme, favorites, history, watch party…)
 ```
+
+## APK native độc lập
+
+`native-android/` là project Android viết bằng Java/Android SDK, không dùng Next.js, Capacitor hay WebView. Workflow **Build Native Android APK** chỉ chạy Gradle và tạo artifact `t-anime-native.apk`; project web và project Capacitor cũ được giữ riêng để không ảnh hưởng lẫn nhau. Xem `native-android/README.md` để biết cách build và giới hạn phát HLS.
