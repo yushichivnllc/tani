@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="paper">#FAFAF7</color>
+    <color name="ink">#171716</color>
+    <color name="lime">#C6F432</color>
+    <color name="muted">#66665F</color>
+    <color name="border">#E2E2DA</color>
+    <color name="poster_placeholder">#D9D9D0</color>
+</resources>

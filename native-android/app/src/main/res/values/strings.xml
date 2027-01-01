@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">T-ANIME</string>
+    <string name="native_badge">ANDROID · NATIVE</string>
+    <string name="search_hint">Tìm tên phim…</string>
+    <string name="search">Tìm</string>
+    <string name="home">Phim mới</string>
+    <string name="series">Phim bộ</string>
+    <string name="cartoons">Hoạt hình</string>
+    <string name="back">Quay lại</string>
+    <string name="episodes">Chọn tập</string>
+    <string name="open_external">Mở bằng ứng dụng khác</string>
+</resources>

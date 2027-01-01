@@ -1,0 +1,79 @@
+name: Build Native Android APK
+
+# Native Android only: no Node.js, npm, Next.js, Capacitor, or WebView bundle.
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'native-android/**'
+      - '.github/workflows/build-native-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-native-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+
+      - name: Install Android platform 36 and build-tools
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Assemble native debug APK
+        working-directory: native-android
+        run: ./gradlew clean assembleDebug --no-daemon --stacktrace
+
+      - name: Verify native-only sources
+        run: |
+          set -euo pipefail
+          ! grep -R -E 'com\.getcapacitor|android\.webkit\.WebView|<WebView|next/dist' native-android/app/src/main native-android/app/build.gradle native-android/settings.gradle
+          test -f native-android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Package native APK and checksum
+        run: |
+          set -euo pipefail
+          mkdir -p native-apk-output
+          cp native-android/app/build/outputs/apk/debug/app-debug.apk native-apk-output/t-anime-native.apk
+          (cd native-apk-output && sha256sum t-anime-native.apk) > native-apk-output/SHA256SUMS.txt
+          ls -lh native-apk-output/
+
+      - name: Upload native APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: t-anime-native-apk
+          path: native-apk-output/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Write build summary
+        if: success()
+        run: |
+          {
+            echo "## T-ANIME native Android APK"
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- Branch: \`${GITHUB_REF_NAME}\`"
+            echo "- APK: \`t-anime-native.apk\`"
+            echo "- Build: native Java/Android SDK only; no Next.js or Capacitor."
+            echo "- Download from the **Artifacts** section of this run (retained 30 days)."
+          } >> "$GITHUB_STEP_SUMMARY"
